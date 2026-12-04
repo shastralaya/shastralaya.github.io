@@ -84,3 +84,11 @@
   needs to run it and let GitHub Actions build the real source-backed website;
   Windows PowerShell execution and production push are not claimed as tested
   in this environment. No remote repository or VPS changes were made here.
+
+
+## 2026-12-04 - V1.4: mobile reading, lighter search, sharing, offline
+
+- **Trigger:** Review of the live site; owner asked for all 13 suggested improvements to be implemented and pushed to `main`.
+- **Text integrity:** No source bytes, licences or `sources.json` entries changed. Gītā IAST is a deterministic machine transliteration displayed beside (never instead of) the Devanagari and is labelled as such. `check.py` still reconstructs every source line.
+- **Check changes:** HTML count now includes `404.html`; three site-owned PNGs (share card, two app icons) are the only raster files allowed; per-text search indexes are verified against the published text list and the Gītā's 701 verses.
+- **Verification:** 33 offline tests pass; full synthetic build passes `check.py`; Chromium at 1360, 390 and 320 px shows no horizontal overflow or script errors, toolbar no longer overlaps text on phones, Latin→Devanagari and Devanagari→IAST search work.

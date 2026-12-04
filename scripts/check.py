@@ -50,12 +50,16 @@ def check(out: Path) -> dict:
     gretil=json.loads((out/'gretil-build.json').read_text(encoding='utf-8'))
     if len(english)!=8 or len(gretil)!=21:
         raise ValueError('Book source inventory differs from 8 English + 21 Sanskrit e-texts')
-    expected=30 + len(gretil) + sum(b['pages'] for b in english + gretil)
+    expected=31 + len(gretil) + sum(b['pages'] for b in english + gretil)  # includes 404.html
     if len(html_files)!=expected:
         raise ValueError(f'Unexpected HTML page count: {len(html_files)} (expected {expected})')
-    if any(p.suffix.lower() in ('.pdf','.png','.jpg','.jpeg','.mp3') for p in files):
+    # The only raster images allowed are the site's own share card and app icons.
+    allowed_images={'assets/og-image.png','assets/icon-192.png','assets/icon-512.png'}
+    if any(p.suffix.lower() in ('.pdf','.png','.jpg','.jpeg','.mp3') and p.relative_to(out).as_posix() not in allowed_images for p in files):
         raise ValueError('No scans/photographs/audio belong in the initial text-first build')
-    for rel in ['index.html','assets/style.css','assets/app.js','assets/favicon.svg','gita/index.html','search/index.html','search/verses.json','sources/index.html','sitemap.xml','robots.txt','.nojekyll']:
+    for rel in ['index.html','assets/style.css','assets/app.js','assets/favicon.svg','gita/index.html','search/index.html','search/verses.json','search/index.json','sources/index.html','sitemap.xml','robots.txt','.nojekyll',
+                '404.html','sw.js','manifest.webmanifest','assets/og-image.png','assets/icon-192.png','assets/icon-512.png',
+                'assets/fonts/noto-serif-devanagari-devanagari-400-normal.woff2','assets/fonts/OFL.txt']:
         if not (out/rel).is_file():raise ValueError(f'Missing required file {rel}')
     data=json.loads((out/'search/verses.json').read_text(encoding='utf-8'))
     if len(data)!=701 or sorted(set(row['chapter'] for row in data))!=list(range(1,19)):
@@ -68,6 +72,17 @@ def check(out: Path) -> dict:
         for row in (v for v in data if v['chapter']==n):
             if row['text'].splitlines()[0].strip().replace('&','&amp;').replace('<','&lt;').replace('>','&gt;') not in page:
                 raise ValueError(f'Gita verse {n}.{row["verse"]} text not rendered')
+    # Every searchable text has exactly one per-book index, and it covers the
+    # Gītā's 701 verses and every non-blank IAST source line.
+    shards=json.loads((out/'search/index.json').read_text(encoding='utf-8'))
+    if [s['id'] for s in shards]!=['gita']+[b['slug'] for b in gretil]:
+        raise ValueError('Search index list differs from the published Sanskrit texts')
+    for shard in shards:
+        if not re.fullmatch(r'/search/index/[a-z0-9-]+\.[0-9a-f]{12}\.json',shard['file']):
+            raise ValueError(f'Unsafe search index path {shard["file"]}')
+        rows=json.loads((out/shard['file'].lstrip('/')).read_text(encoding='utf-8'))
+        if len(rows)!=shard['rows']:raise ValueError(f'{shard["id"]}: search row count differs')
+        if shard['id']=='gita' and len(rows)!=701:raise ValueError('Gītā search index incomplete')
     originals=[p for p in (out/'downloads').glob('*.txt')]
     if len(originals)!=29:raise ValueError('Expected exactly eight English plus twenty-one Sanskrit originals')
     for family,records in [('texts',english),('works',gretil)]:

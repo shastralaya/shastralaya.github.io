@@ -88,3 +88,35 @@ original source and technical page boundaries are unchanged.
 
 The navigation does not claim that technical reading pages are traditional
 chapters, nor change the edition, translation, source lines, or downloads.
+
+
+## V1.4 reading, search and sharing improvements (December 2026)
+
+- **Phones:** the site header scrolls away and the reading toolbar sits at the
+  very top as one compact row, so it never overlaps the text. The brand
+  tagline is at least 11px (hidden below 360px).
+- **Search:** the single ~7 MB `library.json` is replaced by a small
+  `search/index.json` list plus one compact, content-addressed index per text
+  (`search/index/<id>.<hash>.json`), downloaded only when that text is
+  searched. A "Search in" selector narrows the search to one text, and
+  `?q=` / `&book=` URLs are shareable. Latin typing finds Devanagari Gītā
+  verses (with or without diacritics, e.g. `karmanye`, `dharmakshetre`), and
+  Devanagari typing finds IAST works.
+- **Gītā:** an optional IAST line under each verse (off by default, labelled as
+  machine transliteration by `scripts/translit.py`). The Devanagari source is
+  unchanged and remains the text that `check.py` verifies.
+- **Fonts:** Noto Serif Devanagari (SIL OFL 1.1, Devanagari subset, two
+  weights) is self-hosted in `src/assets/fonts/` with its licence.
+- **Home:** works are grouped onto shelves (a browsing aid, not a claim about
+  school or lineage); whole cards are clickable; a "Continue reading" strip
+  shows the last four books opened in this browser.
+- **Reader controls:** toggles keep fixed labels and use `aria-pressed`; the
+  numeric page jump moved into the sidebar for long books; the Gītā sidebar no
+  longer duplicates its chapter list in a dropdown.
+- **Sharing/SEO:** Open Graph + Twitter cards (`assets/og-image.png`),
+  schema.org `WebSite`/`Book` JSON-LD, `lang="sa-Latn"` on IAST titles, and
+  sitemap `<lastmod>` from the published commit date.
+- **404 page** with search and library links (`noindex`).
+- **Offline reading:** `sw.js` (same-origin GET only, no third parties) keeps
+  every page you open for offline rereading; a web app manifest allows
+  installing the library.

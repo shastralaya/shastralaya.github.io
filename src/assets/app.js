@@ -40,6 +40,7 @@
     const update=()=>{
       const needle=normalized(search.value.trim());let visible=0;
       for(const card of cards){const hit=(filter==='all'||card.dataset.kind===filter)&&normalized(card.dataset.search||card.textContent).includes(needle);card.hidden=!hit;if(hit)visible++;}
+      for(const shelf of document.querySelectorAll('[data-shelf]'))shelf.hidden=!shelf.querySelector('.book-card:not([hidden])');
       count.textContent=`Showing ${visible} ${visible===1?'edition':'editions'}`;
       if(empty)empty.hidden=visible!==0;
     };
@@ -62,10 +63,6 @@
     location.assign(`${base}${number}/`);
   });
   for(const input of document.querySelectorAll('[data-page-jump-form] input'))input.addEventListener('input',()=>input.setCustomValidity(''));
-  document.querySelector('[data-chapter-jump]')?.addEventListener('change',e=>{
-    const target=e.currentTarget.value;
-    if(/^\/gita\/(?:[1-9]|1[0-8])\/$/.test(target))location.assign(target);
-  });
   // Shared reading preferences: explicit settings survive page navigation.
   const readingPage=document.querySelector('[data-reading-page]');
   if(readingPage){
@@ -87,7 +84,6 @@
     const setLines=()=>{
       readingPage.classList.toggle('reader-original-lines',originalLines);
       linesButton?.setAttribute('aria-pressed',String(originalLines));
-      if(linesButton)linesButton.textContent=originalLines?'Flowing text':'Original lines';
     };
     setLines();
     linesButton?.addEventListener('click',()=>{
@@ -99,7 +95,6 @@
     const setWide=()=>{
       readingPage.classList.toggle('reader-wide',wide);
       widthButton?.setAttribute('aria-pressed',String(wide));
-      if(widthButton)widthButton.textContent=wide?'Narrower page':'Wider page';
     };
     setWide();
     widthButton?.addEventListener('click',()=>{
@@ -109,15 +104,23 @@
     const setFocus=on=>{
       document.body.classList.toggle('focus-reading',on);
       focusButton?.setAttribute('aria-pressed',String(on));
-      if(focusButton)focusButton.textContent=on?'Exit focus':'Focus';
     };
     focusButton?.addEventListener('click',()=>setFocus(!document.body.classList.contains('focus-reading')));
     document.addEventListener('keydown',e=>{
       if(e.key==='Escape'&&document.body.classList.contains('focus-reading'))setFocus(false);
     });
+    // Optional machine IAST line under each Gītā verse; off unless chosen.
+    const iastButton=readingPage.querySelector('[data-iast-toggle]');
+    if(iastButton){
+      let iast=storage.get('shastralaya-iast')==='true';
+      const setIast=()=>{readingPage.classList.toggle('show-iast',iast);iastButton.setAttribute('aria-pressed',String(iast));};
+      setIast();
+      iastButton.addEventListener('click',()=>{iast=!iast;storage.set('shastralaya-iast',String(iast));setIast();});
+    }
     // The bookmark records the last opened page, never a guessed chapter.
     if(book&&Number.isInteger(part)&&part>=1&&part<=total){
       storage.set(`shastralaya-last:${book}`,String(part));
+      storage.set(`shastralaya-last-at:${book}`,String(Date.now()));
       const bar=document.createElement('div');bar.className='reading-progress';bar.setAttribute('aria-hidden','true');document.body.append(bar);
       let ticking=false;
       const update=()=>{
@@ -138,6 +141,27 @@
     link.textContent=`Continue from ${book==='gita'?'chapter':'reading page'} ${number} →`;
     node.append('Your last place: ',link);node.hidden=false;
   }
+  // Home: the most recently opened books, from this browser's own bookmarks.
+  const strip=document.querySelector('[data-continue-strip]');
+  if(strip){
+    const recent=[];
+    for(const card of document.querySelectorAll('.book-card[data-book-id]')){
+      const id=card.dataset.bookId,href=card.dataset.bookHref||'';
+      const number=Number(storage.get(`shastralaya-last:${id}`));
+      if(!id||!Number.isSafeInteger(number)||number<1||!/^\/(?:gita|texts\/[a-z0-9-]+|works\/[a-z0-9-]+)\/$/.test(href))continue;
+      recent.push({id,href,number,title:card.dataset.bookTitle||id,at:Number(storage.get(`shastralaya-last-at:${id}`))||0});
+    }
+    recent.sort((a,b)=>b.at-a.at);
+    const list=strip.querySelector('[data-continue-list]');
+    for(const item of recent.slice(0,4)){
+      const li=document.createElement('li'),link=document.createElement('a');
+      link.href=`${item.href}${item.number}/`;
+      const title=document.createElement('strong');title.textContent=item.title;
+      const where=document.createElement('span');where.textContent=`${item.id==='gita'?'Chapter':'Reading page'} ${item.number} →`;
+      link.append(title,where);li.append(link);list.append(li);
+    }
+    strip.hidden=recent.length===0;
+  }
   for(const b of document.querySelectorAll('[data-copy-verse]'))b.addEventListener('click',async()=>{
     const article=b.closest('.verse');
     const verse=article?.querySelector('.verse-devanagari')?.textContent;
@@ -146,52 +170,118 @@
     try{await navigator.clipboard.writeText(text);const old=b.textContent;b.textContent='Copied ✓';setTimeout(()=>b.textContent=old,1700)}
     catch{b.textContent='Select and copy the text';}
   });
+  // Devanagari -> IAST, mirroring scripts/translit.py, so Devanagari queries
+  // also find IAST works. Used for matching only; results show the source.
+  const DV={vowels:{'अ':'a','आ':'ā','इ':'i','ई':'ī','उ':'u','ऊ':'ū','ऋ':'ṛ','ॠ':'ṝ','ऌ':'ḷ','ॡ':'ḹ','ए':'e','ऐ':'ai','ओ':'o','औ':'au'},
+    matras:{'ा':'ā','ि':'i','ी':'ī','ु':'u','ू':'ū','ृ':'ṛ','ॄ':'ṝ','ॢ':'ḷ','ॣ':'ḹ','े':'e','ै':'ai','ो':'o','ौ':'au'},
+    cons:{'क':'k','ख':'kh','ग':'g','घ':'gh','ङ':'ṅ','च':'c','छ':'ch','ज':'j','झ':'jh','ञ':'ñ','ट':'ṭ','ठ':'ṭh','ड':'ḍ','ढ':'ḍh','ण':'ṇ','त':'t','थ':'th','द':'d','ध':'dh','न':'n','प':'p','फ':'ph','ब':'b','भ':'bh','म':'m','य':'y','र':'r','ल':'l','ळ':'ḷ','व':'v','श':'ś','ष':'ṣ','स':'s','ह':'h'},
+    other:{'ं':'ṃ','ः':'ḥ','ँ':'m','ऽ':"'",'।':'|','॥':'||','ॐ':'oṃ','०':'0','१':'1','२':'2','३':'3','४':'4','५':'5','६':'6','७':'7','८':'8','९':'9'}};
+  const toIast=text=>{
+    let out='';const chars=[...String(text)];
+    for(let i=0;i<chars.length;i++){
+      const ch=chars[i];
+      if(DV.cons[ch]){
+        out+=DV.cons[ch];let j=i+1;while(chars[j]==='़'||chars[j]==='‌'||chars[j]==='‍')j++;
+        if(DV.matras[chars[j]]){out+=DV.matras[chars[j]];i=j;}
+        else if(chars[j]==='्'){i=j;}
+        else{out+='a';i=j-1;}
+      }else if(DV.vowels[ch])out+=DV.vowels[ch];
+      else if(DV.other[ch])out+=DV.other[ch];
+      else if(!DV.matras[ch]&&ch!=='्'&&ch!=='़')out+=ch;
+    }
+    return out;
+  };
+  // Folding for search: no diacritics, no spaces or punctuation, and common
+  // ASCII spellings (sh, ri, aa...) treated as their IAST letters.
+  const fold=s=>normalized(s).replace(/[^a-z0-9]+/g,'')
+    .replace(/aa/g,'a').replace(/ii|ee/g,'i').replace(/uu|oo/g,'u').replace(/sh/g,'s').replace(/ch/g,'c').replace(/ri/g,'r');
   const verseSearch=document.querySelector('[data-verse-search]');
   if(verseSearch){
     const status=document.querySelector('[data-verse-status]');
     const target=document.querySelector('[data-verse-results]');
-    let records=[];
-    let loaded=false;
-    let pending=0;
-    const render=()=>{
-      if(!loaded)return;
-      const q=normalized(verseSearch.value.trim());
-      target.replaceChildren();
-      if(q.length<2){status.textContent='Enter at least two characters or a Gītā verse reference.';return;}
-      let found=0;
-      for(const row of records){
-        const haystack=normalized(row.text+' '+row.book+' '+row.ref);
-        if(!(row.kind==='gita'&&row.ref===q)&&!haystack.includes(q))continue;
-        found++;
-        if(found>60)continue;
-        const link=document.createElement('a');
-        link.className='search-result';
-        link.href=row.url;
-        const ref=document.createElement('strong');
-        ref.textContent=row.book+' · '+row.ref;
-        const excerpt=document.createElement('p');
-        excerpt.className=row.kind==='gretil'?'iast-line':'';
-        excerpt.lang=row.kind==='gretil'?'sa-Latn':'sa';
-        excerpt.textContent=row.text;
-        link.append(ref,excerpt);target.append(link);
-      }
-      status.textContent=`${found} ${found===1?'passage':'passages'} found${found>60?' · showing first 60':''}`;
-    };
-    status.textContent='Loading published source index…';
-    fetch('/search/library.json',{cache:'force-cache'}).then(r=>{
-      if(!r.ok)throw Error('Corpus index unavailable');
-      return r.json();
-    }).then(rows=>{
-      if(!Array.isArray(rows)||rows.length<701)throw Error('Corpus index incomplete');
-      records=rows;
-      loaded=true;
-      let timer;
-      verseSearch.addEventListener('input',()=>{
-        clearTimeout(timer);timer=setTimeout(render,110);
+    const scope=document.querySelector('[data-search-scope]');
+    const form=document.querySelector('[data-search-form]');
+    const LIMIT=60;
+    let books=[];const loaded=new Map();const pending=new Map();let generation=0;
+    const loadBook=book=>{
+      if(loaded.has(book.id))return Promise.resolve(loaded.get(book.id));
+      if(pending.has(book.id))return pending.get(book.id);
+      const job=fetch(book.file).then(r=>{if(!r.ok)throw Error('Index unavailable');return r.json();}).then(rows=>{
+        if(!Array.isArray(rows))throw Error('Index malformed');
+        // Pre-fold each row once; later keystrokes only compare strings.
+        const prepared=rows.map(row=>book.kind==='gita'
+          ?{ref:`${row[0]}.${row[1]}`,text:row[2],url:`/gita/${row[0]}/#v${row[1]}`,hay:fold(row[3])+'\n'+row[2]}
+          :{ref:`Line ${row[0]}`,text:row[2],url:`${book.base}${row[1]}/#l${row[0]}`,hay:fold(row[2])});
+        loaded.set(book.id,prepared);pending.delete(book.id);return prepared;
       });
-      status.textContent='Search the complete published Sanskrit reading collection.';
-      render();
-    }).catch(()=>status.textContent='The source index could not be loaded. Try again later.');
+      pending.set(book.id,job);return job;
+    };
+    const syncUrl=()=>{
+      const params=new URLSearchParams();
+      if(verseSearch.value.trim())params.set('q',verseSearch.value.trim());
+      if(scope?.value)params.set('book',scope.value);
+      const query=params.toString();
+      history.replaceState(null,'',query?`?${query}`:location.pathname);
+    };
+    const render=async()=>{
+      const run=++generation;
+      const raw=verseSearch.value.trim();
+      target.replaceChildren();
+      if(raw.length<2){status.textContent='Enter at least two characters or a Gītā verse reference.';return;}
+      const isRef=/^\d{1,2}\.\d{1,2}$/.test(raw);
+      const folded=fold(/[ऀ-ॿ]/.test(raw)?toIast(raw):raw);
+      const devanagari=/[ऀ-ॿ]/.test(raw)?raw.replace(/\s+/g,' '):'';
+      if(!isRef&&folded.length<2&&!devanagari){status.textContent='Enter at least two letters.';return;}
+      const chosen=scope?.value?books.filter(b=>b.id===scope.value):books;
+      let found=0,done=0;
+      const show=(book,rows)=>{
+        for(const row of rows){
+          const hit=book.kind==='gita'&&isRef?row.ref===raw:
+            (folded.length>=2&&row.hay.includes(folded))||(devanagari&&row.text.includes(devanagari));
+          if(!hit)continue;
+          found++;if(found>LIMIT)continue;
+          const link=document.createElement('a');link.className='search-result';link.href=row.url;
+          const ref=document.createElement('strong');ref.textContent=`${book.book} · ${row.ref}`;
+          const excerpt=document.createElement('p');
+          excerpt.className=book.kind==='gita'?'':'iast-line';excerpt.lang=book.kind==='gita'?'sa':'sa-Latn';
+          excerpt.textContent=row.text;link.append(ref,excerpt);target.append(link);
+        }
+      };
+      const report=()=>{
+        const more=done<chosen.length?` · searching ${chosen.length-done} more ${chosen.length-done===1?'text':'texts'}…`:'';
+        status.textContent=`${found} ${found===1?'passage':'passages'} found${found>LIMIT?` · showing first ${LIMIT}`:''}${more}`;
+      };
+      report();
+      // Gītā first (small, most searched), then the rest as each index arrives.
+      for(const book of chosen){
+        if(isRef&&book.kind!=='gita'){done++;report();continue;}
+        try{
+          const rows=await loadBook(book);
+          if(run!==generation)return;
+          show(book,rows);
+        }catch{
+          if(run!==generation)return;
+          const note=document.createElement('p');note.className='hint';note.textContent=`${book.book}: index could not be loaded.`;target.append(note);
+        }
+        done++;report();
+      }
+    };
+    let timer;
+    const schedule=()=>{clearTimeout(timer);timer=setTimeout(()=>{syncUrl();render();},160);};
+    status.textContent='Loading the list of searchable texts…';
+    fetch('/search/index.json').then(r=>{if(!r.ok)throw Error('Search list unavailable');return r.json();}).then(list=>{
+      books=list.filter(b=>b&&typeof b.id==='string'&&/^[a-z0-9-]+$/.test(b.id)&&/^\/search\/index\/[a-z0-9-]+\.[0-9a-f]{12}\.json$/.test(b.file)&&/^\/(?:gita|works\/[a-z0-9-]+)\/$/.test(b.base));
+      if(!books.some(b=>b.kind==='gita'))throw Error('Search list incomplete');
+      for(const book of books){const option=document.createElement('option');option.value=book.id;option.textContent=book.book;scope?.append(option);}
+      const params=new URLSearchParams(location.search);
+      if(params.get('q'))verseSearch.value=params.get('q');
+      if(scope&&params.get('book')&&books.some(b=>b.id===params.get('book')))scope.value=params.get('book');
+      verseSearch.addEventListener('input',schedule);
+      scope?.addEventListener('change',()=>{syncUrl();render();});
+      form?.addEventListener('submit',event=>{event.preventDefault();syncUrl();render();});
+      status.textContent='Search the published Sanskrit collection.';
+      if(verseSearch.value.trim())render();
+    }).catch(()=>status.textContent='The search list could not be loaded. Try again later.');
   }
 
 
@@ -280,5 +370,10 @@
     centerOrnament();
     document.fonts?.ready?.then(centerOrnament).catch(()=>{});
     window.addEventListener('resize',centerOrnament,{passive:true});
+  }
+
+  // Offline reading: pages you open are kept by the service worker.
+  if('serviceWorker' in navigator&&location.protocol==='https:'){
+    addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
   }
 })();
