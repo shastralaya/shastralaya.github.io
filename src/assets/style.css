@@ -335,3 +335,118 @@ body.focus-reading .literary-reader.reading-with-sidebar{
 }
 @media(max-width:360px){.brand-words small{display:none}.reading-toolbar .font-tools button,.reader-tool-button{padding:6px 7px;font-size:.7rem}}
 @media print{.verse-iast{display:none!important}.show-iast .verse-iast{display:block!important}}
+
+
+/* V1.5 (December 2026): Pothi. Palm-leaf paper by day, candlelight by night.
+   EB Garamond (SIL OFL 1.1, fonts/OFL-EBGaramond.txt) is self-hosted, Latin + Latin Extended for IAST. */
+@font-face{font-family:'EB Garamond';font-style:normal;font-weight:400;font-display:swap;src:url(/assets/fonts/eb-garamond-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'EB Garamond';font-style:normal;font-weight:400;font-display:swap;src:url(/assets/fonts/eb-garamond-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'EB Garamond';font-style:italic;font-weight:400;font-display:swap;src:url(/assets/fonts/eb-garamond-latin-400-italic.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'EB Garamond';font-style:italic;font-weight:400;font-display:swap;src:url(/assets/fonts/eb-garamond-latin-ext-400-italic.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'EB Garamond';font-style:normal;font-weight:500 800;font-display:swap;src:url(/assets/fonts/eb-garamond-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'EB Garamond';font-style:normal;font-weight:500 800;font-display:swap;src:url(/assets/fonts/eb-garamond-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+:root{
+  --paper:#efe4c9;--paper-2:#e6d7b4;--card:#f8f0dc;--ink:#2b1d12;--muted:#6b5440;--line:#c9b28a;--accent:#9c2a1c;--deep:#6e3d17;--deep-2:#5a3214;
+  --leaf-edge:#b9996a;--leaf-1:#eadbb9;--leaf-2:#e0cfa9;--glow:rgba(0,0,0,0);
+  --serif:'EB Garamond',Georgia,'Iowan Old Style','Palatino Linotype',Palatino,serif;--shadow:0 14px 40px rgba(60,35,10,.08);
+}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --paper:#120d08;--paper-2:#1a130c;--card:#221911;--ink:#f1e2c2;--muted:#b9a481;--line:#4a3720;--accent:#e88a5a;--deep:#f0b860;--deep-2:#f0b860;
+  --leaf-edge:#5a4226;--leaf-1:#1c150e;--leaf-2:#17110b;--glow:rgba(240,160,70,.15);--shadow:0 18px 50px rgba(0,0,0,.45);
+}
+body{font-family:var(--serif);font-size:17.5px;background-color:var(--paper);background-image:radial-gradient(ellipse 75% 55% at 50% -8%,var(--glow),rgba(0,0,0,0) 70%);background-attachment:fixed;background-repeat:no-repeat}
+::selection{background:#e9c08f;color:#2b1d12}
+:root[data-theme=dark] ::selection{background:#7a4420;color:#fff3e0}
+.site-header{background:color-mix(in srgb,var(--paper) 90%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.brand-symbol{background:var(--accent);color:var(--paper)}
+.brand-words small,.nav{font-family:var(--serif)}
+.nav{font-size:1rem;font-weight:500}
+.eyebrow{font-weight:600;color:var(--accent);letter-spacing:.18em}
+h1,h2{letter-spacing:-.02em}
+em{color:var(--accent)}
+.button-primary,.page-jump button,:root[data-theme=dark] .page-jump button{background:var(--accent);color:var(--paper);border-color:var(--accent)}
+.button-primary:hover{background:var(--deep-2);color:var(--paper)}
+.button{border-radius:999px;font-size:1rem;font-weight:500}
+.hero{text-align:left}
+.art-script{color:var(--accent)}
+.art-caption,.art-circle:after{color:var(--deep)}
+.divider-ornament span{color:var(--accent)}
+/* Every card is a palm leaf: rounded ends, a ruled inner border, two string holes. */
+.book-card,.continue-list a,.chapter-card,.part-list a,.side-card,.reading-sidebar-desktop,.search-result{
+  border-color:var(--leaf-edge);
+}
+.book-card{border-radius:30px;min-height:0;padding:26px 44px 22px;
+  box-shadow:inset 0 0 0 4px var(--card),inset 0 0 0 5px var(--line);
+  background-image:radial-gradient(circle at 20px 50%,var(--paper) 0 4.5px,var(--leaf-edge) 5px 6px,rgba(0,0,0,0) 6.5px),radial-gradient(circle at calc(100% - 20px) 50%,var(--paper) 0 4.5px,var(--leaf-edge) 5px 6px,rgba(0,0,0,0) 6.5px)}
+.book-card:hover{box-shadow:inset 0 0 0 4px var(--card),inset 0 0 0 5px var(--accent),var(--shadow),0 0 60px var(--glow)}
+.card-link::after{border-radius:30px}
+.book-card h3{font-size:1.65rem}
+.book-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.book-description{font-size:.98rem}
+.card-link{font-size:1rem;font-weight:500;border-top-color:var(--line)}
+.shelf-title{font-size:1.75rem;border-bottom:2px solid var(--ink)}
+.shelf-title>span[aria-hidden]{background:transparent;border:1px solid var(--leaf-edge)}
+.continue-list a{border-radius:22px;border-left-width:1px;padding:14px 22px}
+.chapter-card,.part-list a{border-radius:22px}
+.side-card,.reading-sidebar-desktop,.reading-sidebar-mobile{border-radius:16px}
+.filter-tabs{border-radius:999px}.filter-tab{border-radius:999px;font-size:.95rem}
+.search-input-wrap input,.search-box-large input,.search-field-scope select{border-radius:999px;padding-inline:22px;border-color:var(--leaf-edge)}
+.reading-toolbar{border-radius:999px;border-color:var(--leaf-edge);background:color-mix(in srgb,var(--paper-2) 92%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.reader-tool-button,.font-tools button{border-radius:999px;font-family:var(--serif);font-size:.9rem;font-weight:500;background:transparent;border-color:var(--leaf-edge)}
+.reader-tool-button[aria-pressed=true]{background:var(--accent);color:var(--paper);border-color:var(--accent)}
+.reading-toolbar-label{color:var(--accent);font-weight:600}
+.reader-paper,.english-content,.source-original{border-radius:18px;border-color:var(--leaf-edge);box-shadow:inset 0 0 0 4px var(--card),inset 0 0 0 5px var(--line)}
+.site-footer{background:transparent}
+/* Gītā verses: one leaf per śloka, centred, rubricated. */
+.reader-main .verses{max-width:860px}
+.verse{position:relative;text-align:center;background:var(--card);border:1px solid var(--leaf-edge);border-radius:34px;padding:30px 60px 24px;margin:0 0 18px;
+  box-shadow:inset 0 0 0 4px var(--card),inset 0 0 0 5px var(--line);
+  background-image:radial-gradient(circle at 24px 50%,var(--paper) 0 5px,var(--leaf-edge) 5.5px 6.5px,rgba(0,0,0,0) 7px),radial-gradient(circle at calc(100% - 24px) 50%,var(--paper) 0 5px,var(--leaf-edge) 5.5px 6.5px,rgba(0,0,0,0) 7px)}
+.verse:target{background-color:var(--card);box-shadow:inset 0 0 0 4px var(--card),inset 0 0 0 5px var(--accent),0 0 70px var(--glow)}
+.verse-meta{justify-content:center;color:var(--accent);font-family:var(--serif);letter-spacing:.2em}
+.verse-permalink{color:var(--muted)}
+.verse-devanagari{margin:12px 0 8px}
+.verse-iast{margin:0 0 10px}
+.copy-verse{font-family:var(--serif);font-size:.9rem}
+/* One leaf: a single verse, centred on the screen, the rest of the bundle stacked behind. */
+body.leaf-reading .site-header,body.leaf-reading .site-footer,body.leaf-reading .reader-side,body.leaf-reading .chapter-heading,
+body.leaf-reading .chapter-nav,body.leaf-reading .end-note,body.leaf-reading .reading-progress{display:none}
+body.leaf-reading .reader-layout{grid-template-columns:minmax(0,1fr);max-width:1040px;margin-inline:auto;padding-block:0}
+body.leaf-reading .reading-toolbar{top:0;margin:14px 0 0}
+.leaf-mode .verse{display:none}
+.leaf-mode .verses{max-width:none;min-height:calc(100dvh - 90px);display:flex;flex-direction:column;justify-content:center;padding:44px 0 120px;box-sizing:border-box}
+.leaf-mode .verse.leaf-current{display:block;padding:clamp(34px,6vh,64px) clamp(48px,7vw,90px);margin:0;
+  box-shadow:inset 0 0 0 4px var(--card),inset 0 0 0 5px var(--line),
+    0 -11px 0 -5px var(--leaf-1),0 -11px 0 -4px var(--leaf-edge),0 -22px 0 -10px var(--leaf-2),0 -22px 0 -9px var(--line),
+    0 11px 0 -5px var(--leaf-1),0 11px 0 -4px var(--leaf-edge),0 22px 0 -10px var(--leaf-2),0 22px 0 -9px var(--line),
+    0 30px 80px rgba(0,0,0,.18),0 0 120px var(--glow)}
+.leaf-mode .verse-devanagari{font-size:calc(var(--reading-size) * 1.45);line-height:2}
+.leaf-mode .verse-iast{font-size:calc(var(--reading-size) * 1.05)}
+.leaf-bar{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:4px;max-width:calc(100% - 20px);
+  padding:6px;background:color-mix(in srgb,var(--paper-2) 94%,transparent);border:1px solid var(--leaf-edge);border-radius:999px;box-shadow:var(--shadow);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.leaf-bar button{min-height:44px;padding:0 18px;border:0;border-radius:999px;background:transparent;color:var(--ink);font-family:var(--serif);font-size:1rem;white-space:nowrap}
+.leaf-bar button:hover{background:var(--card);color:var(--accent)}
+.leaf-count{padding:0 10px;color:var(--muted);font-size:.92rem;white-space:nowrap}
+@media(max-width:990px){.book-grid{grid-template-columns:1fr}}
+@media(max-width:700px){
+  body{font-size:17px}
+  .book-card{padding:22px 34px 18px;border-radius:24px}
+  .verse{padding:22px 34px 18px;border-radius:26px;background-image:radial-gradient(circle at 14px 50%,var(--paper) 0 4px,var(--leaf-edge) 4.5px 5.5px,rgba(0,0,0,0) 6px),radial-gradient(circle at calc(100% - 14px) 50%,var(--paper) 0 4px,var(--leaf-edge) 4.5px 5.5px,rgba(0,0,0,0) 6px)}
+  .book-card{background-image:radial-gradient(circle at 14px 50%,var(--paper) 0 4px,var(--leaf-edge) 4.5px 5.5px,rgba(0,0,0,0) 6px),radial-gradient(circle at calc(100% - 14px) 50%,var(--paper) 0 4px,var(--leaf-edge) 4.5px 5.5px,rgba(0,0,0,0) 6px)}
+  .reading-toolbar,.reader-main .reading-toolbar{border-radius:999px}
+  .leaf-mode .verse.leaf-current{padding:30px 30px 24px}
+  .leaf-mode .verse-devanagari{font-size:calc(var(--reading-size) * 1.2)}
+  .leaf-mode .verses{min-height:calc(100dvh - 70px);padding:30px 0 100px}
+  .leaf-bar{width:calc(100% - 20px);justify-content:space-between}
+  .leaf-bar [data-leaf-exit]{display:none}
+  .leaf-bar button{padding:0 12px}
+  .leaf-count{font-size:.85rem;padding:0 4px}
+}
+@media print{body{background-image:none}.leaf-bar{display:none!important}.leaf-mode .verse{display:block!important}}
+body.leaf-reading .reader-width-button{display:none}
+.leaf-mode .verse.leaf-current{max-width:900px;width:100%;margin-inline:auto;box-sizing:border-box}
+.collection-stat span,.shelf-count{font-family:var(--serif)}
+.verse{--holes:radial-gradient(circle at 24px 50%,var(--paper) 0 5px,var(--leaf-edge) 5.5px 6.5px,rgba(0,0,0,0) 7px),radial-gradient(circle at calc(100% - 24px) 50%,var(--paper) 0 5px,var(--leaf-edge) 5.5px 6.5px,rgba(0,0,0,0) 7px);background-image:var(--holes)}
+.verse:target{background-image:var(--holes)}
+@media(max-width:700px){.verse{--holes:radial-gradient(circle at 14px 50%,var(--paper) 0 4px,var(--leaf-edge) 4.5px 5.5px,rgba(0,0,0,0) 6px),radial-gradient(circle at calc(100% - 14px) 50%,var(--paper) 0 4px,var(--leaf-edge) 4.5px 5.5px,rgba(0,0,0,0) 6px)}}

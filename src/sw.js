@@ -15,6 +15,8 @@ const PRECACHE = [
   '/assets/style.css', '/assets/app.js', '/assets/favicon.svg', '/assets/icon-192.png',
   '/assets/fonts/noto-serif-devanagari-devanagari-400-normal.woff2',
   '/assets/fonts/noto-serif-devanagari-devanagari-600-normal.woff2',
+  '/assets/fonts/eb-garamond-latin-400-normal.woff2',
+  '/assets/fonts/eb-garamond-latin-ext-400-normal.woff2',
 ];
 const PAGE_LIMIT = 400;
 

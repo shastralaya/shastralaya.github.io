@@ -11,7 +11,7 @@
     root.dataset.theme=dark?'dark':'light';
     if(persist)storage.set('shastralaya-theme',root.dataset.theme);
     const color=document.querySelector('meta[name="theme-color"]');
-    if(color)color.setAttribute('content',dark?'#151e1b':'#f8f6ef');
+    if(color)color.setAttribute('content',dark?'#120d08':'#efe4c9');
     if(toggle){
       const label=dark?'Switch to light mode':'Switch to dark mode';
       toggle.setAttribute('aria-label',label);
@@ -116,6 +116,67 @@
       const setIast=()=>{readingPage.classList.toggle('show-iast',iast);iastButton.setAttribute('aria-pressed',String(iast));};
       setIast();
       iastButton.addEventListener('click',()=>{iast=!iast;storage.set('shastralaya-iast',String(iast));setIast();});
+    }
+    // One leaf: read a single Gītā verse at a time, like turning a pothi.
+    // Arrow keys, Space and swipes turn the leaf; the URL keeps the verse.
+    const leafBook=readingPage.querySelector('[data-leaf-book]');
+    const leafButton=readingPage.querySelector('[data-leaf-toggle]');
+    const leafBar=readingPage.querySelector('[data-leaf-bar]');
+    if(leafBook&&leafButton&&leafBar){
+      const leaves=[...leafBook.querySelectorAll('.verse')];
+      const counter=leafBar.querySelector('[data-leaf-count]');
+      const prevChapter=readingPage.querySelector('[data-reader-prev]');
+      const nextChapter=readingPage.querySelector('[data-reader-next]');
+      const fromHash=()=>location.hash==='#leaf-last'?leaves.length-1:leaves.findIndex(v=>'#'+v.id===location.hash);
+      let index=Math.max(0,fromHash());
+      let leafOn=false;
+      const show=()=>{
+        leaves.forEach((v,i)=>v.classList.toggle('leaf-current',i===index));
+        const label=leaves[index]?.querySelector('.verse-meta span')?.textContent||'';
+        if(counter)counter.textContent=`${label} · ${index+1} of ${leaves.length}`;
+        if(leafOn&&leaves[index])history.replaceState(null,'','#'+leaves[index].id);
+      };
+      const setLeaf=(on,persist=false)=>{
+        leafOn=on;
+        readingPage.classList.toggle('leaf-mode',on);
+        document.body.classList.toggle('leaf-reading',on);
+        leafBar.hidden=!on;
+        leafButton.setAttribute('aria-pressed',String(on));
+        if(persist)storage.set('shastralaya-leaf',String(on));
+        show();
+        if(on)leafBook.scrollIntoView({block:'start'});
+        else leaves[index]?.scrollIntoView({block:'start'});
+      };
+      const step=delta=>{
+        const target=index+delta;
+        if(target<0){if(prevChapter)location.assign(prevChapter.getAttribute('href')+'#leaf-last');return;}
+        if(target>=leaves.length){if(nextChapter&&nextChapter.hasAttribute('data-reader-next'))location.assign(nextChapter.getAttribute('href')+'#v1');return;}
+        index=target;show();
+      };
+      leafButton.addEventListener('click',()=>setLeaf(!leafOn,true));
+      for(const b of leafBar.querySelectorAll('[data-leaf-step]'))b.addEventListener('click',()=>step(Number(b.dataset.leafStep)));
+      leafBar.querySelector('[data-leaf-exit]')?.addEventListener('click',()=>setLeaf(false,true));
+      // Capture phase, so chapter-turning arrows yield to leaf-turning ones.
+      window.addEventListener('keydown',event=>{
+        if(!leafOn||event.defaultPrevented||event.isComposing||event.ctrlKey||event.altKey||event.metaKey)return;
+        const t=event.target;
+        if(t instanceof Element&&t.closest('a,button,input,textarea,select,summary,[contenteditable]'))return;
+        let delta=0;
+        if(event.key==='ArrowRight'||event.key==='PageDown'||(event.key===' '&&!event.shiftKey))delta=1;
+        else if(event.key==='ArrowLeft'||event.key==='PageUp'||(event.key===' '&&event.shiftKey))delta=-1;
+        else if(event.key==='Escape'){setLeaf(false,true);return;}
+        if(!delta||(event.shiftKey&&event.key!==' '))return;
+        event.preventDefault();step(delta);
+      },true);
+      let touch=null;
+      leafBook.addEventListener('touchstart',e=>{if(leafOn&&e.touches.length===1)touch={x:e.touches[0].clientX,y:e.touches[0].clientY};},{passive:true});
+      leafBook.addEventListener('touchend',e=>{
+        if(!leafOn||!touch)return;
+        const dx=e.changedTouches[0].clientX-touch.x,dy=e.changedTouches[0].clientY-touch.y;touch=null;
+        if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)step(dx<0?1:-1);
+      },{passive:true});
+      window.addEventListener('hashchange',()=>{const i=fromHash();if(i>=0&&i!==index){index=i;show();}});
+      if(storage.get('shastralaya-leaf')==='true')setLeaf(true);else show();
     }
     // The bookmark records the last opened page, never a guessed chapter.
     if(book&&Number.isInteger(part)&&part>=1&&part<=total){

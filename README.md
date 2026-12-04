@@ -16,7 +16,7 @@ A **free, text-first Sanskrit reading library** at **https://shastralaya.github.
 - Home shelf with instant title filtering and Sanskrit/English categories.
 - HTML readers with original book landing pages, readable paragraphs, finite ~8.5k-character reading pages, grouped indexes, numeric page jumps and previous/next links. The original TXT stays available as an archival download, **not** the primary reader.
 - Sanskrit Gītā: actual chapters and numbered, copyable verses. Other Sanskrit witnesses: source-faithful IAST text with source-line anchors; readable segments are clearly marked as technical divisions.
-- Font size and line-layout choices, focus mode (Escape to exit), reading-width toggle, a subtle scroll-progress line and a locally stored "continue reading" link. Light/dark themes respect OS preference until manually overridden.
+- Font size and line-layout choices, focus mode (Escape to exit), reading-width toggle, a subtle scroll-progress line and a locally stored "continue reading" link. Pothi design: palm-leaf daylight and candlelit dark themes, which respect OS preference until manually overridden. Gītā chapters offer an optional "One leaf" mode (one verse at a time; ← → / Space / swipe).
 - Responsive layouts for 320px phones through large desktops; no external JS or font services.
 - Sanskrit search: exact Gītā verse references and the original text lines of the published IAST corpus. **Historical English full-book search is not implemented**; use browser Find on the open reading page and the per-book page list.
 
@@ -107,6 +107,9 @@ chapters, nor change the edition, translation, source lines, or downloads.
   unchanged and remains the text that `check.py` verifies.
 - **Fonts:** Noto Serif Devanagari (SIL OFL 1.1, Devanagari subset, two
   weights) is self-hosted in `src/assets/fonts/` with its licence.
+  EB Garamond (SIL OFL 1.1, Latin + Latin Extended for IAST, from
+  @fontsource/eb-garamond 5.3.0) is self-hosted alongside it, licence in
+  `fonts/OFL-EBGaramond.txt`.
 - **Home:** works are grouped onto shelves (a browsing aid, not a claim about
   school or lineage); whole cards are clickable; a "Continue reading" strip
   shows the last four books opened in this browser.

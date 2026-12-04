@@ -33,7 +33,7 @@ THEME_BOOTSTRAP = """<script>
   var theme = (preference === 'dark' || preference === 'light') ? preference : (systemDark ? 'dark' : 'light');
   document.documentElement.dataset.theme = theme;
   var meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = (theme === 'dark' ? '#151e1b' : '#f8f6ef');
+  if (meta) meta.content = (theme === 'dark' ? '#120d08' : '#efe4c9');
 })();
 </script>"""
 
@@ -68,12 +68,13 @@ def document(title: str, desc: str, content: str, canonical_path: str = '/', *,
     return f'''<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f8f6ef"><meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#efe4c9"><meta name="color-scheme" content="light dark">
 {THEME_BOOTSTRAP}
 <meta name="description" content="{e(desc)}">{robots}
 {social}
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg"><link rel="apple-touch-icon" href="/assets/icon-192.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preload" href="/assets/fonts/noto-serif-devanagari-devanagari-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/eb-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/style.css"><script src="/assets/app.js" defer></script>
 {json_ld(structured) if structured else ''}
 <title>{e(full_title)}</title></head>
@@ -313,22 +314,25 @@ def render_gita_chapter(chapter: int, entries: list[dict], meta: dict[int, dict]
     body=f'''<div class="wrap reader-layout"><aside class="reader-side"><a class="breadcrumb" href="/gita/">← All chapters</a><div class="side-card"><p class="eyebrow">Bhagavad Gītā</p><strong>Chapter {chapter}</strong><p lang="sa">{e(item['sanskrit'])}</p><small>{len(entries)} verses · Sanskrit</small><a href="/sources/#gita">Source &amp; rights ↗</a></div>
 {page_sidebar('/gita/',chapter,18,'Bhagavad Gītā','Chapter',{n:meta[n]['english'] for n in range(1,19)})}</aside>
 <div class="reader-main" data-reading-page data-book-id="gita" data-part="{chapter}" data-part-total="18"><div class="chapter-heading"><p class="eyebrow">अध्याय {chapter} · Chapter {chapter:02d}</p><h1 lang="sa">{e(item['sanskrit'])}</h1><p><span lang="sa-Latn">{e(to_iast(item['sanskrit']))}</span> · {e(item['english'])}</p><div class="read-tools"><span>Original Sanskrit transcription. The optional IAST line is a machine transliteration of the same Devanagari, not a separate edition.</span></div></div>
-{reader_controls(False, iast=True)}<div class="verses" data-reader-text>{''.join(verse_html)}</div><nav class="chapter-nav" aria-label="Adjacent chapters">{prev}{next_}</nav><p class="end-note">This is a named digital transcription, not a claim that all Sanskrit manuscripts agree on every reading.</p></div></div>'''
+{reader_controls(False, iast=True, leaf=True)}<div class="verses" data-reader-text data-leaf-book>{''.join(verse_html)}</div>
+<nav class="leaf-bar" data-leaf-bar aria-label="Turn the leaf" hidden><button type="button" data-leaf-step="-1">← Previous</button><span class="leaf-count" data-leaf-count role="status" aria-live="polite"></span><button type="button" data-leaf-step="1">Next →</button><button type="button" data-leaf-exit>Whole chapter</button></nav><nav class="chapter-nav" aria-label="Adjacent chapters">{prev}{next_}</nav><p class="end-note">This is a named digital transcription, not a claim that all Sanskrit manuscripts agree on every reading.</p></div></div>'''
     return document(f'Chapter {chapter}: {item["english"]}', f'Bhagavad Gītā Chapter {chapter}, Sanskrit verses from a documented digital edition.', body, f'/gita/{chapter}/')
 
 
 
-def reader_controls(show_lines: bool = True, iast: bool = False) -> str:
+def reader_controls(show_lines: bool = True, iast: bool = False, leaf: bool = False) -> str:
     """Toggle buttons keep a fixed label; aria-pressed alone carries the state."""
     lines = ('<button type="button" class="reader-tool-button" data-lines-toggle aria-pressed="false" '
              'title="Keep the source text\'s original line breaks">Original lines</button>') if show_lines else ''
     iast_button = ('<button type="button" class="reader-tool-button" data-iast-toggle aria-pressed="false" '
                    'title="Show a machine IAST transliteration under each verse">IAST</button>') if iast else ''
+    leaf_button = ('<button type="button" class="reader-tool-button" data-leaf-toggle aria-pressed="false" '
+                   'title="Read one verse at a time, like turning the leaves of a pothi (← → or Space)">One leaf</button>') if leaf else ''
     return f'''<div class="reading-toolbar" aria-label="Reading preferences">
       <div class="reading-toolbar-label"><span aria-hidden="true">✦</span> Reading room</div>
       <div class="reading-toolbar-actions">
         <div class="font-tools" role="group" aria-label="Text size"><button type="button" data-font-step="-1" aria-label="Decrease text size">A−</button><button type="button" data-font-step="1" aria-label="Increase text size">A+</button></div>
-        {lines}{iast_button}
+        {lines}{iast_button}{leaf_button}
         <button type="button" class="reader-tool-button reader-width-button" data-width-toggle aria-pressed="false">Wide page</button>
         <button type="button" class="reader-tool-button" data-focus-toggle aria-pressed="false" title="Hide everything but the text (Esc to leave)">Focus</button>
       </div>
@@ -535,6 +539,10 @@ ASSET_FILES = (
     'style.css', 'app.js', 'favicon.svg', 'og-image.png', 'icon-192.png', 'icon-512.png',
     'fonts/noto-serif-devanagari-devanagari-400-normal.woff2',
     'fonts/noto-serif-devanagari-devanagari-600-normal.woff2', 'fonts/OFL.txt',
+    'fonts/eb-garamond-latin-400-normal.woff2', 'fonts/eb-garamond-latin-ext-400-normal.woff2',
+    'fonts/eb-garamond-latin-400-italic.woff2', 'fonts/eb-garamond-latin-ext-400-italic.woff2',
+    'fonts/eb-garamond-latin-500-normal.woff2', 'fonts/eb-garamond-latin-ext-500-normal.woff2',
+    'fonts/OFL-EBGaramond.txt',
 )
 
 
@@ -561,7 +569,7 @@ def web_manifest() -> str:
         'name': 'Śāstrālaya', 'short_name': 'Śāstrālaya',
         'description': 'A free, text-first Sanskrit reading library.',
         'start_url': '/', 'scope': '/', 'display': 'standalone',
-        'background_color': '#f8f6ef', 'theme_color': '#254a3c', 'lang': 'en',
+        'background_color': '#efe4c9', 'theme_color': '#9c2a1c', 'lang': 'en',
         'icons': [
             {'src': '/assets/favicon.svg', 'sizes': 'any', 'type': 'image/svg+xml'},
             {'src': '/assets/icon-192.png', 'sizes': '192x192', 'type': 'image/png'},

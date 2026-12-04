@@ -52,6 +52,19 @@ class PageFeatureTests(unittest.TestCase):
         self.assertIn('machine transliteration', page)
         self.assertNotIn('data-chapter-jump', page)
 
+    def test_gita_one_leaf_mode_is_optional_and_labelled(self):
+        meta = {n: {'sanskrit': 'अर्जुनविषादयोगः', 'english': f'Chapter {n}', 'verses_count': 1} for n in range(1, 19)}
+        page = build.render_gita_chapter(1, [{'chapter': 1, 'verse': 1, 'text': 'धर्मक्षेत्रे कुरुक्षेत्रे'}], meta)
+        self.assertIn('data-leaf-toggle aria-pressed="false"', page)
+        self.assertIn('>One leaf</button>', page)
+        self.assertIn('data-leaf-bar aria-label="Turn the leaf" hidden', page)
+        self.assertNotIn('data-leaf-toggle', build.reader_controls())
+        js = (ROOT / 'src/assets/app.js').read_text(encoding='utf-8')
+        self.assertIn("storage.get('shastralaya-leaf')", js)
+        css = (ROOT / 'src/assets/style.css').read_text(encoding='utf-8')
+        self.assertIn('.leaf-mode .verse.leaf-current{display:block', css)
+        self.assertIn("font-family:'EB Garamond'", css)
+
     def test_reader_toggles_keep_fixed_labels(self):
         controls = build.reader_controls()
         self.assertIn('>Original lines</button>', controls)
