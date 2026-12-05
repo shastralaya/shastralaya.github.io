@@ -389,6 +389,10 @@
     };
     const openKeys=()=>{try{return new Set(JSON.parse(storage.get('shastralaya-compare')||'[]'));}catch{return new Set();}};
     const saveKeys=set=>storage.set('shastralaya-compare',JSON.stringify([...set]));
+    // One-time hint: shown on the first verse until a number has been tapped once.
+    const hint=compareHost.querySelector('[data-verse-hint]');
+    if(hint&&!storage.get('shastralaya-compare-seen'))hint.hidden=false;
+    const seen=()=>{storage.set('shastralaya-compare-seen','1');if(hint)hint.hidden=true;};
     const sheet=document.createElement('div');sheet.className='compare-sheet';sheet.hidden=true;
     sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','false');sheet.setAttribute('aria-labelledby','compare-title');
     document.body.append(sheet);
@@ -438,7 +442,7 @@
       const number=event.target.closest('.verse-number');if(!number)return;
       event.preventDefault();
       const verse=number.closest('.verse')?.id.replace(/^v/,'');
-      if(verse){history.replaceState(null,'',`#v${verse}`);open(verse);}
+      if(verse){seen();history.replaceState(null,'',`#v${verse}`);open(verse);}
     });
     document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!sheet.hidden)close();});
   }

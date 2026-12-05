@@ -451,7 +451,10 @@ def render_gita_chapter(chapter: int, entries: list[dict], meta: dict[int, dict]
             text = explanation[2].get((chapter, v['verse']))
             note = (f'<div class="commentary" lang="sa">{commentary_html(text)}</div>' if text
                     else '<p class="commentary commentary-none">No comment on this verse in the source.</p>')
-        verse_html.append(f'''<article class="verse" id="v{v['verse']}"><p class="verse-devanagari" lang="sa">{e(verse_lines(v['text']))}</p><p class="verse-iast" lang="sa-Latn" data-iast>{e(to_iast(verse_lines(v['text'])))}</p><a class="verse-number" href="#v{v['verse']}" lang="sa" aria-label="Verse {e(ref)}" data-ref="{e(ref)}">{deva_num(chapter)}·{deva_num(v['verse'])}</a>{note}</article>''')
+        # The number opens the verse and is its door to the other explanations;
+        # the first verse carries a one-line hint until the reader has used it.
+        hint = '<p class="verse-hint" data-verse-hint hidden>Tap a verse number to read it with other explanations</p>' if not verse_html else ''
+        verse_html.append(f'''<article class="verse" id="v{v['verse']}"><a class="verse-number" href="#v{v['verse']}" lang="sa" aria-label="Verse {e(ref)}: other explanations" data-ref="{e(ref)}">{deva_num(chapter)}·{deva_num(v['verse'])}</a>{hint}<p class="verse-devanagari" lang="sa">{e(verse_lines(v['text']))}</p><p class="verse-iast" lang="sa-Latn" data-iast>{e(to_iast(verse_lines(v['text'])))}</p>{note}</article>''')
     label, opts = gita_versions(key, chapter, english)
     options = reader_controls(False, iast=True, leaf=True, chapters=True, links=book_links(base, 'All chapters', 'gita', download=False))
     who = f'<p class="quiet">with the commentary of {e(explanation[1])}</p>' if explanation else ''

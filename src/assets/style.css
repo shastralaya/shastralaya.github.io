@@ -135,8 +135,9 @@ h1,h2{overflow-wrap:break-word}
 .verse{scroll-margin-top:5rem}
 .verse-devanagari{margin:0;font-family:var(--deva);font-size:calc(var(--reading-size)*1.32);line-height:1.85;white-space:pre-line;overflow-wrap:break-word}
 .verse-iast{margin:.9rem 0 0;font-size:calc(var(--reading-size)*.9);line-height:1.65;color:var(--quiet);white-space:pre-line;overflow-wrap:break-word}
-.verse-number{display:inline-block;margin-top:.9rem;font-family:var(--deva);font-size:1rem;color:var(--red)}
-.verse-number:hover{color:var(--ink)}
+.verse-number{display:inline-block;align-self:center;margin-bottom:.8rem;font-family:var(--deva);font-size:1rem;line-height:1.3;color:var(--red);border-bottom:1px dotted var(--red)}
+.verse-number:hover{color:var(--ink);border-bottom-color:var(--ink)}
+.verse-hint{margin:-.3rem 0 .9rem;font-size:.85rem;font-style:italic;color:var(--quiet)}
 .leaf-mode .verse{display:none}
 .leaf-mode .verse.leaf-current{display:block}
 @supports(display:flex){.leaf-mode .verse.leaf-current{display:flex;flex-direction:column;justify-content:center;min-height:calc(100vh - 13rem)}}
