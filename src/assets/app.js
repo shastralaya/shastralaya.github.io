@@ -587,7 +587,7 @@
   const lanesNow=()=>4;
   const isPause=err=>/Paused/.test(String(err&&err.message));
   const isQuota=err=>/quota/i.test(String(err&&(err.name||'')+err.message));
-  const dl={running:false,done:0,pages:0,watchers:new Set()};
+  const dl={running:false,done:0,pages:0,run:0,last:0,stop:null,watchers:new Set()};
   const tell=()=>{for(const f of dl.watchers)f();};
   const pauseDownloads=()=>{
     const q=loadQ();if(q){q.state='paused';saveQ(q);}
@@ -596,8 +596,11 @@
   };
   const resumeDownloads=()=>{const q=loadQ();if(!q)return;q.state='running';q.retries=0;saveQ(q);runDownloads();tell();};
   const cancelDownloads=()=>{saveQ(null);worker?.then(()=>ask({type:'pause'})).catch(()=>{});pill.hide();tell();};
-  const enqueue=(jobs,label)=>{
-    const q=loadQ()||{state:'running',jobs:[],label,pages:0,done:0};
+  // `kept` counts what is already on this device, so a fresh download of the
+  // whole library shows all of it (what is kept plus what is left), never
+  // only the part still to come.
+  const enqueue=(jobs,label,kept=0)=>{
+    const q=loadQ()||{state:'running',jobs:[],label,pages:kept,done:kept};
     if(q.jobs.length)q.label='your downloads';
     for(const j of jobs)if(!q.jobs.some(x=>x.key===j.key)){q.jobs.push(j);q.pages+=j.pages;}
     q.state='running';q.retries=0;saveQ(q);runDownloads();tell();
@@ -612,12 +615,13 @@
     const go=async()=>{
       await worker;
       const q=loadQ();if(!q||q.state!=='running'||dl.running)return;
-      dl.running=true;navigator.storage?.persist?.().catch(()=>{});
+      const mine=++dl.run;const live=()=>mine===dl.run;
+      dl.running=true;dl.last=Date.now();navigator.storage?.persist?.().catch(()=>{});
       const partial=new Map(),taken=new Set();let painted=false,failure=null;
       const paint=()=>{
         if(painted)return;painted=true;
         requestAnimationFrame(()=>{
-          painted=false;const now=loadQ();if(!now||now.state!=='running')return;
+          painted=false;const now=loadQ();if(!live()||!now||now.state!=='running')return;
           dl.pages=now.pages;dl.done=Math.min(now.pages,now.done+[...partial.values()].reduce((a,b)=>a+b,0));
           pill.progress(`Keeping ${now.label}`,dl.done,dl.pages,{action:'Pause',onAction:pauseDownloads});tell();
         });
@@ -625,15 +629,16 @@
       paint();
       const lane=async()=>{
         for(;;){
-          const cur=loadQ();if(!cur||cur.state!=='running'||failure)return;
+          const cur=loadQ();if(!live()||!cur||cur.state!=='running'||failure)return;
           const job=cur.jobs.find(j=>!taken.has(j.key));if(!job)return;taken.add(job.key);
-          const onPage=d=>{partial.set(job.key,Math.min(job.pages,d));paint();};
+          const onPage=d=>{if(!live())return;dl.last=Date.now();partial.set(job.key,Math.min(job.pages,d));paint();};
           try{
             if(job.work){
               try{await ask({type:'save-work',work:job.work,books:job.books},onPage);}
               catch(err){if(isPause(err)||isQuota(err))throw err;let at=0;for(const b of job.books){await ask({type:'save-book',base:b.base,total:b.total,lanes:lanesNow()},d=>onPage(at+d));at+=b.total+1;}}
             }else await ask({type:'save-book',base:job.base,total:job.total,lanes:lanesNow()},onPage);
             for(const b of job.books||[job])storage.set(keptKey(b.base),String(b.total));
+            if(!live())return;
             const after=loadQ();
             if(after){after.jobs=after.jobs.filter(j=>j.key!==job.key);after.done=Math.min(after.pages,after.done+job.pages);after.retries=0;saveQ(after);}
           }catch(err){failure=failure||err;}
@@ -641,6 +646,7 @@
         }
       };
       await Promise.all(Array.from({length:lanesNow()},lane));
+      if(!live())return;
       dl.running=false;
       const q2=loadQ();
       if(!failure&&!q2){pill.say(`Kept: ${q.label==='your downloads'?'your downloads':q.label} can be read offline.`);}
@@ -656,9 +662,21 @@
       tell();
     };
     // One tab downloads at a time; the others just show it.
-    if(navigator.locks?.request)navigator.locks.request('shastralaya-downloads',{ifAvailable:true},lock=>lock?go():null);
-    else go();
+    // A run the phone froze in the background can be dropped (see below);
+    // dropping it also lets go of the lock so a fresh run can start.
+    const guarded=()=>Promise.race([go(),new Promise(resolve=>{dl.stop=resolve;})]);
+    if(navigator.locks?.request)navigator.locks.request('shastralaya-downloads',{ifAvailable:true},lock=>lock?guarded():null);
+    else guarded();
   }
+  // Phones freeze a page and may stop its worker while the browser is in the
+  // background. Coming back, a run that has gone quiet is started afresh: it
+  // carries on from what is kept and the count stays on the whole download.
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState!=='visible')return;
+    if(dl.running&&Date.now()-dl.last>8000){dl.run++;dl.running=false;dl.stop?.();dl.stop=null;runDownloads();}
+    else if(!dl.running&&loadQ()?.state==='running')runDownloads();
+    tell();
+  });
   addEventListener('storage',event=>{if(event.key===DL){tell();if(loadQ()?.state==='running')runDownloads();}});
   if(worker&&loadQ()?.state==='running')worker.then(()=>runDownloads());
   if(worker){
@@ -826,12 +844,13 @@
         jobs.push({key:'work:gita',work:'gita',title:'Bhagavad Gītā',books:gita.map(it=>({base:it.base,total:it.total})),pages:gita.reduce((n,it)=>n+it.total+1,0)});
       for(const it of todo)if(!jobs[0]?.books?.some(b=>b.base===it.base))jobs.push(jobOf(it));
       status.textContent=`About ${fmt(need)} to download${room.free?`; ${fmt(room.free)} free for Śāstrālaya on this device`:''}.`;
-      enqueue(jobs,'the library');
+      const kept=items.filter(it=>isWhole(it.have,it.total)).reduce((n,it)=>n+it.total+1,0);
+      enqueue(jobs,'the library',kept);
     });
     dl.watchers.add(()=>{
       const q=loadQ();
       if(pauseRow)pauseRow.hidden=!q;
-      if(q?.state==='running'){allButton.disabled=false;allButton.textContent='Pause';status.textContent=`Keeping ${q.label} · ${dl.done.toLocaleString()} of ${q.pages.toLocaleString()} pages`;lock(true);}
+      if(q?.state==='running'){allButton.disabled=false;allButton.textContent='Pause';status.textContent=`Keeping ${q.label} · ${Math.min(q.pages,Math.max(dl.done,q.done)).toLocaleString()} of ${q.pages.toLocaleString()} pages`;lock(true);}
       else if(q){allButton.disabled=false;allButton.textContent='Resume';status.textContent=q.why||`Paused at ${Math.min(q.done,q.pages).toLocaleString()} of ${q.pages.toLocaleString()} pages. Resume whenever you like; nothing kept is lost.`;lock(false);}
       if(!dl.running){lock(Boolean(q&&q.state==='running'));refresh();}
     });
