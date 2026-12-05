@@ -229,3 +229,54 @@ button,input,select{font:inherit;color:inherit}
 .search-form input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
 .result-count{text-align:center}
 @media(max-width:600px){.verse-devanagari{font-size:calc(var(--reading-size)*1.15)}.frontispiece-verse{font-size:1.3rem}}
+
+/* Ways to read a work: one quiet line that opens to a short list. */
+.versions{position:relative;display:inline-block;margin:1rem auto 0;text-align:left}
+.versions>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:baseline;gap:.6rem;padding:.35rem .9rem;border:1px solid var(--rule);border-radius:999px;font-size:1rem;color:var(--quiet)}
+.versions>summary::-webkit-details-marker{display:none}
+.versions>summary:hover{color:var(--ink);border-color:var(--quiet)}
+.versions-label{color:var(--ink)}
+.versions-change{font-family:var(--display);font-style:italic;color:var(--red)}
+.versions>.versions-list{position:absolute;z-index:15;left:50%;transform:translateX(-50%);top:calc(100% + .4rem);width:min(22rem,92vw);max-height:60vh;overflow:auto;padding:.4rem;border:1px solid var(--rule);border-radius:12px;background:var(--paper) var(--grain);box-shadow:0 10px 36px rgba(0,0,0,.12)}
+.versions-list{list-style:none;margin:0;padding:0}
+.versions-list a{display:flex;flex-direction:column;padding:.5rem .7rem;border-radius:8px}
+.versions-list a:hover{background:color-mix(in srgb,var(--rule) 45%,transparent)}
+.versions-list a[aria-current=page] .version-name{color:var(--red)}
+.versions-list small{font-size:.9rem;color:var(--quiet)}
+.versions-open{max-width:32rem;margin:0 auto}
+.chapter-head .versions{display:block;width:max-content;max-width:100%}
+.reader-head .versions{margin-top:.6rem}
+.reading-with{margin:1rem 0 0;color:var(--quiet);font-style:italic}
+
+/* A commentary under its verse. */
+.commentary{text-align:left;margin:1.1rem 0 0;padding-top:1rem;border-top:1px solid var(--rule);font-size:calc(var(--reading-size)*.86);line-height:1.85}
+.commentary p{margin:0 0 .8rem}
+.commentary-none{color:var(--quiet);font-family:var(--text);font-style:italic;font-size:1rem}
+.verse-number{cursor:pointer}
+
+/* Compare: what each commentary says on one verse. */
+.compare-sheet{position:fixed;z-index:30;left:50%;bottom:0;transform:translateX(-50%);width:min(40rem,100vw);max-height:78vh;display:flex;flex-direction:column;border:1px solid var(--rule);border-bottom:0;border-radius:16px 16px 0 0;background:var(--paper) var(--grain);box-shadow:0 -12px 40px rgba(0,0,0,.16)}
+.compare-head{display:flex;align-items:baseline;gap:1rem;padding:1rem 1.25rem .6rem;border-bottom:1px solid var(--rule)}
+.compare-head h2{margin:0;flex:1;font-family:var(--display);font-weight:500;font-size:1.35rem}
+.compare-link{font-size:.95rem;color:var(--quiet)}
+.compare-close{border:0;background:none;font-size:1.6rem;line-height:1;cursor:pointer;color:var(--quiet);width:2.5rem;height:2.5rem}
+.compare-scroll{overflow:auto;padding:.4rem 1.25rem 1.5rem}
+.compare-english{text-align:left;margin:.6rem 0}
+.compare-english a{color:var(--red)}
+.compare-item{border-bottom:1px solid var(--rule)}
+.compare-item>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;padding:.7rem 0}
+.compare-item>summary::-webkit-details-marker{display:none}
+.compare-item[open]>summary .version-name{color:var(--red)}
+.compare-item small{font-size:.9rem;color:var(--quiet)}
+.compare-body{padding:0 0 1rem}
+.compare-body .commentary{margin:0;padding:0;border:0}
+
+/* Keeping offline: a quiet pill with a thin progress line. */
+.keep-progress{position:fixed;z-index:40;left:50%;bottom:max(1rem,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:.8rem;max-width:calc(100vw - 2rem);padding:.55rem 1rem;border-radius:999px;background:var(--ink);color:var(--paper);font-size:.95rem;box-shadow:0 8px 26px rgba(0,0,0,.2)}
+.keep-progress .keep-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.keep-bar{display:none;width:5rem;height:3px;border-radius:3px;background:color-mix(in srgb,var(--paper) 30%,transparent);overflow:hidden}
+.keep-progress.is-running .keep-bar{display:block}
+.keep-bar>span{display:block;height:100%;width:0;background:var(--paper);transition:width .25s ease}
+.keep-action{border:0;background:none;color:var(--paper);font:inherit;text-decoration:underline;cursor:pointer;padding:0}
+body.comparing .keep-progress{bottom:calc(78vh + 1rem)}
+@media (prefers-reduced-motion:reduce){.keep-bar>span{transition:none}}

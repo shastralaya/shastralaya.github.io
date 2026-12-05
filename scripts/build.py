@@ -17,7 +17,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'scripts'))
-from fetch import validate_gita, validate_pg, validate_git_file, english_files  # noqa: E402
+from fetch import validate_gita, validate_pg, validate_git_file, english_files, MAX_COMMENTARY  # noqa: E402
 from gretil import validate_text as validate_gretil, segment as segment_gretil  # noqa: E402
 from translit import to_iast  # noqa: E402
 
@@ -42,6 +42,7 @@ THEME_BOOTSTRAP = """<script>
 SEARCH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>'
 THEME_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>'
 MORE_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>'
+INSTALL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg>'
 DEVA_DIGITS = str.maketrans('0123456789', '०१२३४५६७८९')
 
 
@@ -109,7 +110,7 @@ def document(title: str, desc: str, content: str, canonical_path: str = '/', *,
 <title>{e(full_title)}</title></head>
 <body{offline}><a class="skip-link" href="#main">Skip to the text</a>
 <header class="site-header">{left}<div class="header-actions">
-<a class="icon-button" href="/search/" aria-label="Search" title="Search">{SEARCH_ICON}</a>
+<button type="button" class="icon-button" data-install-header hidden aria-label="Install the Śāstrālaya app" title="Install the app">{INSTALL_ICON}</button><a class="icon-button" href="/search/" aria-label="Search" title="Search">{SEARCH_ICON}</a>
 <button type="button" class="icon-button theme-toggle" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">{THEME_ICON}</button>{options}
 </div></header>
 <main id="main">{content}</main>
@@ -176,7 +177,7 @@ def chapter_metadata(raw: bytes) -> dict[int, dict]:
 # Home-shelf groups. Grouping is a browsing aid only; it makes no claim about
 # a work's doctrinal school or textual relationship to its neighbours.
 HOME_GROUPS = [
-    ('gita', 'Bhagavad Gītā &amp; its commentaries', 'गी'),
+    ('gita', 'Bhagavad Gītā', 'गी'),
     ('upanishad', 'Upaniṣads', 'उ'),
     ('darshana', 'Vedānta &amp; Yoga', 'द'),
     ('bhakti', 'Purāṇa, Bhakti &amp; Vaiṣṇava works', 'भ'),
@@ -187,6 +188,86 @@ GROUP_OF_SLUG = {
     'brahma-sutra': 'darshana', 'mandukya-karika': 'darshana', 'patanjali-yoga-sutra': 'darshana',
 }
 ORNAMENT = '<div class="ornament" aria-hidden="true">॥</div>'
+
+# One work, many ways to read it. The Gītā's classical Sanskrit commentaries
+# come from the same pinned gita/gita data as its verses, keyed by the same
+# verse records, so each comment sits under the verse its source assigns it to.
+# (key, author name in the source data, name, work / school)
+GITA_COMMENTARIES = [
+    ('shankara', 'Sri Shankaracharya', 'Śaṅkara', 'Gītā-bhāṣya · Advaita'),
+    ('ramanuja', 'Sri Ramanujacharya', 'Rāmānuja', 'Gītā-bhāṣya · Viśiṣṭādvaita'),
+    ('madhva', 'Sri Madhavacharya', 'Madhva', 'Gītā-bhāṣya · Dvaita'),
+    ('sridhara', 'Sri Sridhara Swami', 'Śrīdhara Svāmī', 'Subodhinī'),
+    ('madhusudana', 'Sri Madhusudan Saraswati', 'Madhusūdana Sarasvatī', 'Gūḍhārtha-dīpikā · Advaita'),
+    ('abhinavagupta', 'Sri Abhinavgupta', 'Abhinavagupta', 'Gītārtha-saṅgraha · Kashmir Śaiva'),
+    ('vallabha', 'Sri Vallabhacharya', 'Vallabha', 'Śuddhādvaita'),
+    ('purushottama', 'Sri Purushottamji', 'Puruṣottama', 'Amṛta-taraṅgiṇī · Śuddhādvaita'),
+    ('vedanta-desika', 'Sri Vedantadeshikacharya Venkatanatha', 'Vedānta Deśika', 'Tātparya-candrikā, on Rāmānuja'),
+    ('jayatirtha', 'Sri Jayatritha', 'Jayatīrtha', 'Prameya-dīpikā, on Madhva'),
+    ('anandagiri', 'Sri Anandgiri', 'Ānandagiri', 'Gloss on Śaṅkara'),
+    ('dhanapati', 'Sri Dhanpati', 'Dhanapati', 'Bhāṣyotkarṣa-dīpikā, on Śaṅkara'),
+    ('nilakantha', 'Sri Neelkanth', 'Nīlakaṇṭha', 'Bhāvadīpa · Advaita'),
+]
+GITA_GRETIL = ('gita-four-commentaries', 'ramanuja-gita-bhashya')
+# Paramananda's English for the Upaniṣads the library also has in Sanskrit.
+UPANISHAD_ENGLISH = {'isha-upanishad-sankara': 'isa', 'katha-upanishad': 'katha'}
+
+
+def read_commentaries(raw: bytes, verse_raw: bytes, verse_records: list[dict]) -> dict[str, dict[tuple[int, int], str]]:
+    """Classical Sanskrit commentaries only, mapped by the source's own verse ids."""
+    rows = json.loads(raw.decode('utf-8-sig'))
+    verses = json.loads(verse_raw.decode('utf-8-sig'))
+    by_id = {r['id']: (r['chapter_number'], r['verse_number']) for r in verses if isinstance(r, dict) and isinstance(r.get('id'), int)}
+    if len(by_id) != len(verse_records):
+        raise ValueError('Gita verse ids do not cover every verse')
+    wanted = {author: key for key, author, _, _ in GITA_COMMENTARIES}
+    result: dict[str, dict[tuple[int, int], str]] = {key: {} for key, *_ in GITA_COMMENTARIES}
+    for row in rows:
+        if not isinstance(row, dict) or row.get('lang') != 'sanskrit' or row.get('authorName') not in wanted:
+            continue
+        key = wanted[row['authorName']]
+        ref = by_id.get(row.get('verse_id'))
+        text = row.get('description')
+        if ref is None or not isinstance(text, str):
+            raise ValueError(f'Gita commentary {key}: record without a known verse')
+        if ref in result[key]:
+            raise ValueError(f'Gita commentary {key}: two comments on {ref[0]}.{ref[1]}')
+        if not re.search('[\u0900-\u097f]', text):
+            continue  # an editor's English note such as "did not comment on this sloka"
+        result[key][ref] = text.strip()
+    for key, texts in result.items():
+        if len(texts) < 600:
+            raise ValueError(f'Gita commentary {key}: only {len(texts)} verses present')
+    return result
+
+
+def version_picker(label: str, options: list[tuple[str, str, str, bool]], *, remember: bool = False) -> str:
+    """One quiet line: what you are reading, and the other ways to read it.
+    options = (name, detail, href, current)."""
+    items = ''.join(
+        f'<li><a href="{e(href)}"{" aria-current=\"page\"" if cur else ""}{" data-version-choice" if remember else ""}>'
+        f'<span class="version-name">{e(name)}</span>{f"<small>{e(detail)}</small>" if detail else ""}</a></li>'
+        for name, detail, href, cur in options)
+    return (f'<details class="versions" data-versions><summary><span class="versions-label">{e(label)}</span>'
+            f'<span class="versions-change">Change</span></summary><ul class="versions-list" role="list">{items}</ul></details>')
+
+
+def gita_versions(current: str, chapter: int | None, english: dict | None) -> tuple[str, list]:
+    """Every way to read the Gītā, pointing at the same chapter where there is one."""
+    at = lambda base: f'{base}{chapter}/' if chapter else base
+    opts = [('Sanskrit verses only', 'Devanagari and IAST', at('/gita/'), current == '')]
+    if english:
+        opts.append((english['translator'], 'English translation and commentary', at(english['base']), current == 'swarupananda'))
+    for key, _, name, work in GITA_COMMENTARIES:
+        opts.append((name, f'Sanskrit commentary · {work}', at(f'/gita/{key}/'), current == key))
+    if not chapter:
+        for slug in GITA_GRETIL:
+            opts.append(({'gita-four-commentaries': 'Four commentaries, complete edition',
+                          'ramanuja-gita-bhashya': 'Rāmānuja’s bhāṣya, complete edition'}[slug],
+                         'Sanskrit, IAST, GRETIL', f'/works/{slug}/', current == slug))
+    names = {o[2]: o[0] for o in opts}
+    label = next((f'Reading: {o[0]}' for o in opts if o[3]), 'Reading')
+    return label, opts
 
 
 def gretil_group(book: dict) -> str:
@@ -203,13 +284,17 @@ def shelf_item(title: str, href: str, book_id: str, side: str = '', *, title_lan
             f'<span{tl}>{e(title)}</span>{side_html}</a></li>')
 
 
-def render_home(manifest: dict, chapters: dict[int, dict], count: int, first_verse: str = '') -> str:
+def render_home(manifest: dict, chapters: dict[int, dict], count: int, first_verse: str = '', kena_href: str = '') -> str:
     groups: dict[str, list[str]] = {key: [] for key, _, _ in HOME_GROUPS}
     groups['gita'].append(shelf_item('Bhagavad Gītā', '/gita/', 'gita', 'श्रीमद्भगवद्गीता', title_lang='sa-Latn', side_lang='sa'))
     for b in manifest['gretil']:
-        groups[gretil_group(b)].append(shelf_item(b['title'], '/works/' + b['slug'] + '/', b['slug'], title_lang='sa-Latn'))
-    for b in manifest['english']:
-        groups['english'].append(shelf_item(b['title'], '/texts/' + b['slug'] + '/', b['slug'], b['translator']))
+        if b['slug'] in GITA_GRETIL:
+            continue  # read inside the Gītā, not a separate entry
+        side = 'with English' if b['slug'] in UPANISHAD_ENGLISH else ''
+        groups[gretil_group(b)].append(shelf_item(b['title'], '/works/' + b['slug'] + '/', b['slug'], side, title_lang='sa-Latn'))
+    groups['gita'][0] = shelf_item('Bhagavad Gītā', '/gita/', 'gita', f'English &amp; {len(GITA_COMMENTARIES)} commentaries', title_lang='sa-Latn')
+    if kena_href:
+        groups['upanishad'].append(shelf_item('Kenopaniṣad', kena_href, 'kena', 'English, Swami Paramananda', title_lang='sa-Latn'))
     shelves = ''.join(
         f'<section class="shelf" data-shelf aria-labelledby="shelf-{key}"><h2 id="shelf-{key}">{name}</h2>'
         f'<ul class="shelf-list" role="list">{"".join(groups[key])}</ul></section>'
@@ -220,7 +305,7 @@ def render_home(manifest: dict, chapters: dict[int, dict], count: int, first_ver
 <a class="frontispiece" href="/gita/1/" data-frontispiece>{verse}<span class="frontispiece-caption" data-frontispiece-caption>Begin with the Bhagavad Gītā</span></a>
 {ORNAMENT}
 <div class="shelves" id="collection">{shelves}</div>
-<p class="note">{count} texts. Shelves are a browsing aid, not a claim about school or lineage. <a href="/sources/">How the texts are chosen</a></p>'''
+<p class="note">{count} works. Each opens once, with its translations and commentaries inside. Shelves are a browsing aid, not a claim about school or lineage. <a href="/sources/">How the texts are chosen</a></p>'''
     site = {'@context': 'https://schema.org', '@type': 'WebSite', 'name': 'Śāstrālaya', 'url': SITE_ORIGIN + '/',
             'description': 'Free, text-first Sanskrit scriptures and attributed historical English editions.',
             'inLanguage': ['en', 'sa'],
@@ -249,23 +334,47 @@ def begin_block(first: str, book_id: str) -> str:
 
 def render_gita_index(meta: dict[int, dict], verses: list[dict], gita: dict, english: dict | None = None) -> str:
     items = ''.join(
-        f'<li><a href="/gita/{n}/"><span class="num" lang="sa" aria-hidden="true">{deva_num(n)}</span>'
+        f'<li><a href="/gita/{n}/" data-gita-chapter="{n}"><span class="num" lang="sa" aria-hidden="true">{deva_num(n)}</span>'
         f'<span class="name" lang="sa-Latn"><span class="visually-hidden">Chapter {n}: </span>{e(title_case(to_iast(meta[n]["sanskrit"])))}</span>'
         f'<span class="gloss">{e(meta[n]["english"])} · {gita["verse_counts"][n-1]} verses</span></a></li>'
         for n in range(1, 19))
-    english_note = ''
-    if english:
-        english_note = (f'<p class="note companion-note">In English: <a href="/texts/{e(english["slug"])}/">{e(english["translator"])}’s translation and commentary</a>, '
-                        'kept as a separate edition. It is not aligned verse by verse with this Sanskrit text.</p>')
+    _, opts = gita_versions('', None, english)
+    ways = ''.join(
+        f'<li><a href="{e(href)}" data-version-choice><span class="version-name">{e(name)}</span><small>{e(detail)}</small></a></li>'
+        for name, detail, href, _ in opts)
     body = f'''<div class="page"><header class="cover"><p class="deva-title" lang="sa">श्रीमद्भगवद्गीता</p><h1 lang="sa-Latn">Bhagavad Gītā</h1>
-<p class="byline">Sanskrit, in eighteen chapters</p></header>
-{begin_block('/gita/1/', 'gita')}{english_note}
+<p class="byline">Eighteen chapters, with an explanation of your choice</p></header>
+<p class="center reading-with" data-gita-reading hidden>Reading with <span data-gita-reading-name></span></p>
+{begin_block('/gita/1/', 'gita')}
 <h2 class="contents-title smallcaps">Chapters</h2><ol class="chapter-list">{items}</ol>
-<div class="provenance"><p>All {len(verses)} verse records from the <em>gita/gita</em> digital transcription. {e(gita['disclaimer'])}</p>
-<p><a href="/sources/#gita">Edition and licence</a> · <a href="/downloads/gita-verses.json" download>Download the exact source</a></p><p class="offline-note" data-offline-note hidden></p></div></div>'''
-    desc='Read all 18 chapters of a source-attributed Sanskrit Bhagavad Gītā.'
+<h2 class="contents-title smallcaps" id="ways">Ways to read</h2>
+<p class="note contents-note">Choose once; every chapter opens that way until you choose again. Commentaries sit under the verse their source gives them to. The English translation follows the Gītā chapter by chapter, not verse by verse.</p>
+<ul class="versions-list versions-open" role="list">{ways}</ul>
+<div class="provenance"><p>All {len(verses)} verse records and the Sanskrit commentaries from the <em>gita/gita</em> digital transcription. {e(gita['disclaimer'])} {e(gita['commentary_note'])}</p>
+<p><a href="/sources/#gita">Edition and licence</a> · <a href="/downloads/gita-verses.json" download>Download the exact verse source</a></p><p class="offline-note" data-offline-note hidden></p></div></div>'''
+    desc='Read all 18 chapters of the Bhagavad Gītā in Sanskrit, with Swami Swarupananda’s English or a classical Sanskrit commentary.'
     return document('Bhagavad Gītā', desc, body, '/gita/', og_type='book', offline_book=('/gita/', 18),
                     structured=book_ld('Bhagavad Gītā', '/gita/', 'sa', desc, license_url=gita['license_url'], alt='श्रीमद्भगवद्गीता'))
+
+
+def render_gita_explanation_index(key: str, name: str, work: str, meta: dict[int, dict], english: dict | None) -> str:
+    """The landing page of one way of reading the Gītā (also the offline book's base)."""
+    base = f'/gita/{key}/'
+    items = ''.join(
+        f'<li><a href="{base}{n}/"><span class="num" lang="sa" aria-hidden="true">{deva_num(n)}</span>'
+        f'<span class="name" lang="sa-Latn"><span class="visually-hidden">Chapter {n}: </span>{e(title_case(to_iast(meta[n]["sanskrit"])))}</span>'
+        f'<span class="gloss">{e(meta[n]["english"])}</span></a></li>' for n in range(1, 19))
+    label, opts = gita_versions(key, None, english)
+    body = f'''<div class="page"><header class="cover"><p class="deva-title" lang="sa">श्रीमद्भगवद्गीता</p><h1 lang="sa-Latn">Bhagavad Gītā</h1>
+<p class="byline">with the commentary of {e(name)}</p><p class="note">{e(work)}. Sanskrit verses, each followed by the commentary on it.</p></header>
+<div class="center">{version_picker(label, opts, remember=True)}</div>
+{begin_block(base + '1/', 'gita-' + key)}
+<h2 class="contents-title smallcaps">Chapters</h2><ol class="chapter-list">{items}</ol>
+<div class="provenance"><p>Commentary text as given in the pinned <em>gita/gita</em> data, which takes it from the IIT Kanpur Gita Supersite transcription. Not a critical edition.</p>
+<p><a href="/sources/#gita">Edition and licence</a></p><p class="offline-note" data-offline-note hidden></p></div></div>'''
+    desc = f'The Bhagavad Gītā with the Sanskrit commentary of {name}, chapter by chapter.'
+    return document(f'Bhagavad Gītā · {name}', desc, body, base, og_type='book', offline_book=(base, 18),
+                    crumb=('Bhagavad Gītā', '/gita/'))
 
 
 def offline_row(chapters: bool = False) -> str:
@@ -310,28 +419,47 @@ def pager(prefix: str, index: int, total: int, unit: str, *, last_label: str = '
     """Previous and next, as real links; refuses a page outside its book."""
     if not 1 <= index <= total:
         raise ValueError('Reader page outside its published range')
-    if not re.fullmatch(r'/(?:gita|texts/[a-z0-9-]+|works/[a-z0-9-]+)/', prefix):
+    if not re.fullmatch(r'/(?:gita(?:/[a-z-]+)?|texts/[a-z0-9-]+|works/[a-z0-9-]+)/', prefix):
         raise ValueError('Invalid reader URL prefix')
     prev = f'<a data-reader-prev href="{prefix}{index-1}/" rel="prev">← {unit} {index-1}</a>' if index > 1 else f'<a href="{prefix}">← {last_label}</a>'
     next_ = f'<a data-reader-next href="{prefix}{index+1}/" rel="next">{unit} {index+1} →</a>' if index < total else f'<a href="{prefix}">{last_label} →</a>'
     return f'<nav class="pager" aria-label="{unit}s">{prev}{next_}</nav>'
 
 
-def render_gita_chapter(chapter: int, entries: list[dict], meta: dict[int, dict]) -> str:
+def commentary_html(text: str) -> str:
+    paras = [x.strip() for x in re.split(r'\n\s*\n|\n', text) if x.strip()]
+    return ''.join(f'<p>{e(x)}</p>' for x in paras)
+
+
+def render_gita_chapter(chapter: int, entries: list[dict], meta: dict[int, dict], *,
+                        explanation: tuple[str, str, dict] | None = None, english: dict | None = None) -> str:
+    """A Gītā chapter: the verses, and under each, the chosen commentary if any."""
     item = meta[chapter]
+    key = explanation[0] if explanation else ''
+    base = f'/gita/{key}/' if key else '/gita/'
     verse_html = []
     for v in entries:
         ref = f'{chapter}.{v["verse"]}'
-        verse_html.append(f'''<article class="verse" id="v{v['verse']}"><p class="verse-devanagari" lang="sa">{e(verse_lines(v['text']))}</p><p class="verse-iast" lang="sa-Latn" data-iast>{e(to_iast(verse_lines(v['text'])))}</p><a class="verse-number" href="#v{v['verse']}" lang="sa" aria-label="Verse {e(ref)}" data-ref="{e(ref)}">{deva_num(chapter)}·{deva_num(v['verse'])}</a></article>''')
-    options = reader_controls(False, iast=True, leaf=True, chapters=True, links=book_links('/gita/', 'All chapters', 'gita', download=False))
-    body=f'''<div class="page" data-reading-page data-book-id="gita" data-part="{chapter}" data-part-total="{len(meta)}" data-reading-base="/gita/">
-<header class="chapter-head"><p class="chapter-numeral" lang="sa" aria-hidden="true">{deva_num(chapter)}</p><h1 lang="sa-Latn"><span class="visually-hidden">Chapter {chapter}: </span>{e(title_case(to_iast(item['sanskrit'])))}</h1><p class="deva-sub" lang="sa">{e(item['sanskrit'])}</p><p class="gloss">{e(item['english'])}</p></header>
-{ORNAMENT}<div class="verses" data-reader-text data-leaf-book>{''.join(verse_html)}</div>
+        note = ''
+        if explanation:
+            text = explanation[2].get((chapter, v['verse']))
+            note = (f'<div class="commentary" lang="sa">{commentary_html(text)}</div>' if text
+                    else '<p class="commentary commentary-none">No comment on this verse in the source.</p>')
+        verse_html.append(f'''<article class="verse" id="v{v['verse']}"><p class="verse-devanagari" lang="sa">{e(verse_lines(v['text']))}</p><p class="verse-iast" lang="sa-Latn" data-iast>{e(to_iast(verse_lines(v['text'])))}</p><a class="verse-number" href="#v{v['verse']}" lang="sa" aria-label="Verse {e(ref)}" data-ref="{e(ref)}">{deva_num(chapter)}·{deva_num(v['verse'])}</a>{note}</article>''')
+    label, opts = gita_versions(key, chapter, english)
+    options = reader_controls(False, iast=True, leaf=True, chapters=True, links=book_links(base, 'All chapters', 'gita', download=False))
+    who = f'<p class="quiet">with the commentary of {e(explanation[1])}</p>' if explanation else ''
+    body=f'''<div class="page" data-reading-page data-book-id="gita" data-part="{chapter}" data-part-total="{len(meta)}" data-reading-base="{base}">
+<header class="chapter-head"><p class="chapter-numeral" lang="sa" aria-hidden="true">{deva_num(chapter)}</p><h1 lang="sa-Latn"><span class="visually-hidden">Chapter {chapter}: </span>{e(title_case(to_iast(item['sanskrit'])))}</h1><p class="deva-sub" lang="sa">{e(item['sanskrit'])}</p><p class="gloss">{e(item['english'])}</p>{who}
+{version_picker(label, opts, remember=True)}</header>
+{ORNAMENT}<div class="verses" data-reader-text data-leaf-book data-chapter="{chapter}" data-compare="{e(json.dumps([[k, n, w] for k, _, n, w in GITA_COMMENTARIES], ensure_ascii=False))}" data-compare-english="{e(english_base(english) + str(chapter) + '/' if english else '')}">{''.join(verse_html)}</div>
 <nav class="leaf-bar" data-leaf-bar aria-label="Turn the leaf" hidden><button type="button" data-leaf-step="-1">← Previous</button><span class="leaf-count" data-leaf-count role="status" aria-live="polite"></span><button type="button" data-leaf-step="1">Next →</button><button type="button" data-leaf-exit>Whole chapter</button></nav>
-{pager('/gita/', chapter, 18, 'Chapter', last_label='All chapters')}
+{pager(base, chapter, 18, 'Chapter', last_label='All chapters')}
 <p class="end-note">Devanagari from a named digital transcription. The IAST line is a machine transliteration of the same Devanagari, not a separate edition. <a href="/sources/#gita">Edition</a></p></div>'''
-    return document(f'Chapter {chapter}: {item["english"]}', f'Bhagavad Gītā Chapter {chapter}, Sanskrit verses from a documented digital edition.', body, f'/gita/{chapter}/',
-                    crumb=('Bhagavad Gītā', '/gita/'), options=options, offline_book=('/gita/', 18), offline_chapter=chapter)
+    title = f'Chapter {chapter}: {item["english"]}' + (f' · {explanation[1]}' if explanation else '')
+    desc = f'Bhagavad Gītā Chapter {chapter}, Sanskrit verses' + (f' with the commentary of {explanation[1]}.' if explanation else ' from a documented digital edition.')
+    return document(title, desc, body, f'{base}{chapter}/', crumb=('Bhagavad Gītā', '/gita/'), options=options,
+                    offline_book=(base, 18), offline_chapter=chapter)
 
 
 def reading_paragraphs(page: dict, lang: str = 'en', poetic: bool = False) -> str:
@@ -462,35 +590,44 @@ def english_segments(book: dict, text: str) -> list[dict]:
     return segment_gretil(text)
 
 
-def related_edition(book: dict, companions: dict[str,str]) -> str:
+def related_edition(book: dict, companions: dict[str,str], english: dict | None = None) -> str:
+    """Other ways to read the same work, as one quiet picker. Nothing is
+    aligned or merged: each choice opens its own edition."""
     slug=book['slug']
-    if slug in ('katha-upanishad','isha-upanishad-sankara'):
-        key='katha' if slug=='katha-upanishad' else 'isa'
-        label='Kaṭha' if key=='katha' else 'Īśā'
+    if slug in GITA_GRETIL:
+        label, opts = gita_versions(slug, None, english)
+        return f'<div class="center">{version_picker(label, opts, remember=True)}</div>'
+    if slug in UPANISHAD_ENGLISH:
+        key=UPANISHAD_ENGLISH[slug]
         link=companions.get(key,'/texts/upanishads-paramananda/')
-        return f'<p class="note companion-note">Swami Paramananda’s 1919 English rendering of the {label} Upaniṣad is <a href="{e(link)}">kept separately</a>. It reflects the translator’s own tradition and is not a certified line-by-line match to this Sanskrit text.</p>'
-    related={
-      'gita-four-commentaries':('/gita/','The Bhagavad Gītā mūla in another digital edition'),
-      'ramanuja-gita-bhashya':('/gita/','The Bhagavad Gītā mūla in another digital edition'),
-    }
-    if slug not in related:return ''
-    link,label=related[slug]
-    return f'<p class="note companion-note">{e(label)} is <a href="{e(link)}">kept as a separate edition</a>. It is not aligned verse by verse or merged with this one.</p>'
+        opts=[(book['title'], 'Sanskrit, IAST', f'/works/{slug}/', True),
+              ('Swami Paramananda', 'English translation and commentary, 1919', link, False)]
+        return (f'<div class="center">{version_picker("Reading: Sanskrit", opts)}</div>'
+                '<p class="note companion-note center">Paramananda’s English follows his own edition; it is not matched line by line to this Sanskrit text.</p>')
+    return ''
+
+
+def english_base(book: dict) -> str:
+    return book.get('base') or f"/texts/{book['slug']}/"
 
 
 def render_english_index(book: dict, pages: list[dict], sections: dict[str,str] | None = None) -> str:
-    prefix=f"/texts/{book['slug']}/"
+    prefix=english_base(book)
     companions=''
     if book['slug']=='upanishads-paramananda' and sections and all(sections.get(k) for k in ('isa','katha','kena')):
         companions=('<p class="note companion-note">Go straight to the ' + ', the '.join(f'<a href="{e(sections[key])}">{e(name)} translation</a>' for key,name in (('isa','Īśā'),('katha','Kaṭha'),('kena','Kena')))
                     + '. These are Paramananda’s own English passages, in their original order, not synchronised with a Sanskrit edition.</p>')
+    picker=''
+    if book.get('work_id')=='gita':
+        label, opts = gita_versions('swarupananda', None, book)
+        picker=f'<div class="center">{version_picker(label, opts, remember=True)}</div>'
     if book.get('source_type')=='git':
         provenance=f"{e(book['edition'])} The pinned source files are joined in order and otherwise unchanged."
     else:
         provenance=f"The complete Project Gutenberg edition, {e(book['kind']).lower()}, including its notices. The original file is unchanged."
     body=f'''<div class="page"><header class="cover"><h1>{e(book['title'])}</h1><p class="byline">{e(book['translator'])}</p>
 <p class="note">{e(book['description'])}</p></header>
-{begin_block(prefix + '1/', book['slug'])}{companions}
+{picker}{begin_block(prefix + '1/', book['slug'])}{companions}
 {contents_block(book, pages, prefix)}
 <div class="provenance"><p>{provenance}</p>
 <p><a href="/sources/">Edition notes</a> · <a href="/downloads/{e(book['slug'])}.txt" download>Download the exact source</a></p><p class="offline-note" data-offline-note hidden></p></div></div>'''
@@ -519,14 +656,16 @@ def render_reading_page(book: dict, page: dict, index: int, total: int, *, prefi
 
 
 def render_english_part(book: dict, page: dict, index: int, total: int) -> str:
-    prefix=f"/texts/{book['slug']}/"
+    prefix=english_base(book)
     poetic=False
     body, options = render_reading_page(book, page, index, total, prefix=prefix, lang='en',
         prose_class='poetic-lines' if poetic else '', default_lines=poetic, slug_for_sources=book['slug'],
-        label=f'<p class="quiet">{e(book["translator"])}</p>')
+        label=f'<p class="quiet">{e(book["translator"])}</p>' + (
+            version_picker(*gita_versions('swarupananda', index, book), remember=True) if book.get('work_id')=='gita' else ''))
     unit_label = 'Chapter' if book.get('segments') == 'chapters' else 'Reading page'
     return document(f"{book['title']} · {unit_label} {index}", f"Read {unit_label.lower()} {index} of {book['title']}, English translation by {book['translator']}.",body,f'{prefix}{index}/',
-                    crumb=(book['title'], prefix), options=options, offline_book=(prefix, total))
+                    crumb=('Bhagavad Gītā','/gita/') if book.get('work_id')=='gita' else (book['title'], prefix),
+                    options=options, offline_book=(prefix, total), offline_chapter=index if book.get('segments')=='chapters' else None)
 
 
 def render_search() -> str:
@@ -565,15 +704,16 @@ def search_shards(verse_records: list[dict], manifest: dict, gretil: dict) -> tu
     return index, shards
 
 
-def render_gretil_index(book: dict, pages: list[dict], companions: dict[str,str] | None = None) -> str:
+def render_gretil_index(book: dict, pages: list[dict], companions: dict[str,str] | None = None, english: dict | None = None) -> str:
     prefix=f"/works/{book['slug']}/"
     body=f'''<div class="page"><header class="cover"><h1 lang="sa-Latn">{e(book['title'])}</h1><p class="byline">{e(book['category'])} · Sanskrit in IAST</p></header>
-{begin_block(prefix + '1/', book['slug'])}{related_edition(book,companions or {})}
+{related_edition(book,companions or {},english)}{begin_block(prefix + '1/', book['slug'])}
 {contents_block(book, pages, prefix)}
 <div class="provenance"><p>{e(book['source_note'])}</p><p>One attributed digital text, with its line order, spelling and editorial markers kept. Not a modern translation or an independent collation.</p>
 <p><a href="/sources/#{e(book['slug'])}">Edition and licence</a> · <a href="/downloads/{e(book['slug'])}.txt" download>Download the exact source</a></p><p class="offline-note" data-offline-note hidden></p></div></div>'''
     desc=f"Source-attributed IAST Sanskrit e-text: {book['title']}"
-    return document(book['title'], desc, body, prefix, og_type='book', offline_book=(prefix, len(pages)),
+    crumb=('Bhagavad Gītā','/gita/') if book['slug'] in GITA_GRETIL else ('Śāstrālaya','/')
+    return document(book['title'], desc, body, prefix, og_type='book', offline_book=(prefix, len(pages)), crumb=crumb,
                     structured=book_ld(book['title'], prefix, 'sa-Latn', desc, license_url=book.get('license_url','')))
 
 
@@ -594,7 +734,7 @@ def render_sources(manifest: dict, receipts: dict) -> str:
             origin=f'<a href="{e(b["source"])}">Pinned Git files</a> · {e(b["license"])}. {e(b["license_note"])}'
         else:
             origin=f'<a href="https://www.gutenberg.org/ebooks/{b["id"]}">PG #{b["id"]}</a>'
-        rows.append(f'''<tr id="{e(b['slug'])}"><td><a href="/texts/{e(b['slug'])}/">{e(b['title'])}</a></td><td>{e(b['translator'])}</td><td>English, {e(b['kind'])}</td><td>{origin}</td></tr>''')
+        rows.append(f'''<tr id="{e(b['slug'])}"><td><a href="{e(english_base(b))}">{e(b['title'])}</a></td><td>{e(b['translator'])}</td><td>English, {e(b['kind'])}</td><td>{origin}</td></tr>''')
     gretil_rows=''.join(f'''<section id="{e(b['slug'])}"><h2>{e(b['title'])}</h2><p>{e(b['category'])}. Source witness: {e(b['source_note'])}</p><p>IAST Sanskrit, keeping line order and source markers. Not a paired translation, and not independently collated against print. <a href="/works/{e(b['slug'])}/">Read it</a> · <a href="{e(b['source'])}">Pinned original text</a></p><p>Text licence: <a href="{e(b['license_url'])}">{e(b['license'])}</a>. Credits: GRETIL / SUB Göttingen; INDOLOGY GRETIL-mirror; derived plain-text extraction by tokushige-koyasan. No commercial use; this adapted presentation is shared under the same licence.</p></section>''' for b in manifest['gretil'])
     receipt_rows=''.join(f'<li><code>{e(r["file"])}</code> · SHA-256 <code>{e(r["sha256"])}</code></li>' for r in receipts['receipts'])
     body=f'''<div class="prose"><h1>Sources &amp; editions</h1><p class="note">Every book names where its text came from, which edition it is, and what we do not claim. Sources are not interchangeable with translations or commentaries.</p>
@@ -692,7 +832,7 @@ def render_offline(books: list[dict], core_bytes: int) -> str:
 
 
 ASSET_FILES = (
-    'style.css', 'app.js', 'favicon.svg', 'og-image.png', 'icon-192.png', 'icon-512.png',
+    'style.css', 'app.js', 'favicon.svg', 'og-image.png', 'icon-192.png', 'icon-512.png', 'screen-phone.png', 'screen-wide.png',
     'fonts/tiro-devanagari-sanskrit-devanagari-400-normal.woff2', 'fonts/OFL-TiroDevanagariSanskrit.txt',
     'fonts/eb-garamond-latin-400-normal.woff2', 'fonts/eb-garamond-latin-ext-400-normal.woff2',
     'fonts/OFL-EBGaramond.txt',
@@ -724,7 +864,9 @@ def web_manifest() -> str:
     return json.dumps({
         'id': '/', 'name': 'Śāstrālaya', 'short_name': 'Śāstrālaya',
         'description': 'A free, text-first Sanskrit reading library that works offline.',
-        'start_url': '/', 'scope': '/', 'display': 'standalone', 'orientation': 'any',
+        'start_url': '/', 'scope': '/', 'display': 'standalone', 'display_override': ['standalone', 'minimal-ui'],
+        'orientation': 'any', 'prefer_related_applications': False,
+        'launch_handler': {'client_mode': ['navigate-existing', 'auto']},
         'categories': ['books', 'education'],
         'background_color': '#f6f1e7', 'theme_color': '#f6f1e7', 'lang': 'en',
         'icons': [
@@ -732,6 +874,10 @@ def web_manifest() -> str:
             {'src': '/assets/icon-192.png', 'sizes': '192x192', 'type': 'image/png'},
             {'src': '/assets/icon-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any'},
             {'src': '/assets/icon-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'},
+        ],
+        'screenshots': [
+            {'src': '/assets/screen-phone.png', 'sizes': '780x1688', 'type': 'image/png', 'form_factor': 'narrow', 'label': 'A Gītā chapter with a commentary'},
+            {'src': '/assets/screen-wide.png', 'sizes': '1280x800', 'type': 'image/png', 'form_factor': 'wide', 'label': 'The reading library'},
         ],
         'shortcuts': [
             {'name': 'Bhagavad Gītā', 'url': '/gita/'},
@@ -759,7 +905,10 @@ def build(source_dir: Path, out: Path, manifest: dict | None = None) -> dict:
     cbytes = (source_dir / 'gita-chapters.json').read_bytes()
     validate_gita(vbytes, g['git_blob_sha1'], 'Gita verses')
     validate_gita(cbytes, g['chapter_blob_sha1'], 'Gita chapters')
+    mbytes = (source_dir / 'gita-commentary.json').read_bytes()
+    validate_gita(mbytes, g['commentary_blob_sha1'], 'Gita commentaries', MAX_COMMENTARY)
     verse_records = read_verse_records(vbytes, g)
+    commentaries = read_commentaries(mbytes, vbytes, verse_records)
     chapters = chapter_metadata(cbytes)
     for n in range(1, 19):
         if chapters[n]['verses_count'] != g['verse_counts'][n - 1]:
@@ -786,7 +935,7 @@ def build(source_dir: Path, out: Path, manifest: dict | None = None) -> dict:
         gretil[item['slug']]['pages'] = segment_gretil(gretil[item['slug']]['text'])
     receipts = {'schema': 2, 'receipts': [
         {'file': name, 'sha256': hashlib.sha256((source_dir / name).read_bytes()).hexdigest(), 'bytes': (source_dir / name).stat().st_size}
-        for name in ['gita-verses.json', 'gita-chapters.json'] + english_source_names + [f"gretil-{b['slug']}.txt" for b in manifest['gretil']]
+        for name in ['gita-verses.json', 'gita-chapters.json', 'gita-commentary.json'] + english_source_names + [f"gretil-{b['slug']}.txt" for b in manifest['gretil']]
     ]}
     if out.exists() and any(out.iterdir()):
         raise ValueError(f'Output must be absent or empty (safe build): {out}')
@@ -798,14 +947,20 @@ def build(source_dir: Path, out: Path, manifest: dict | None = None) -> dict:
         shutil.copyfile(assets / file, out / 'assets' / file)
     write(out, 'manifest.webmanifest', web_manifest())
     write(out, 'sw.js', service_worker(assets))
-    write(out, 'index.html', render_home(manifest, chapters, 1 + len(manifest['english']) + len(manifest['gretil']), verse_records[0]['text']))
-    gita_english = next((b for b in manifest['english'] if b.get('work') == 'Bhagavad Gītā'), None)
+    gita_english = next((b for b in manifest['english'] if b.get('work_id') == 'gita'), None)
     write(out, 'gita/index.html', render_gita_index(chapters, verse_records, g, gita_english))
     grouped = defaultdict(list)
     for v in verse_records:
         grouped[v['chapter']].append(v)
     for n in range(1, 19):
-        write(out, f'gita/{n}/index.html', render_gita_chapter(n, grouped[n], chapters))
+        write(out, f'gita/{n}/index.html', render_gita_chapter(n, grouped[n], chapters, english=gita_english))
+    explanation_records = []
+    for key, _, name, work in GITA_COMMENTARIES:
+        write(out, f'gita/{key}/index.html', render_gita_explanation_index(key, name, work, chapters, gita_english))
+        for n in range(1, 19):
+            write(out, f'gita/{key}/{n}/index.html', render_gita_chapter(n, grouped[n], chapters, explanation=(key, name, commentaries[key]), english=gita_english))
+        explanation_records.append({'key': key, 'base': f'/gita/{key}/', 'pages': 18, 'verses': len(commentaries[key])})
+    write(out, 'gita-explanations.json', json.dumps(explanation_records, ensure_ascii=False, indent=2) + '\n')
     # The Gītā's exact pinned source files, unchanged, like every other text.
     write(out, 'downloads/gita-verses.json', vbytes)
     write(out, 'downloads/gita-chapters.json', cbytes)
@@ -816,15 +971,17 @@ def build(source_dir: Path, out: Path, manifest: dict | None = None) -> dict:
         raise ValueError('Paramananda source no longer exposes three verified Upaniṣad openings; refusing to mislink them')
     for book in manifest['english']:
         pages=english_pages[book['slug']]
-        prefix=f"texts/{book['slug']}"
+        prefix=english_base(book).strip('/')
         write(out, f"{prefix}/index.html", render_english_index(book, pages, pg_sections))
         for i,page in enumerate(pages,1):
             write(out, f"{prefix}/{i}/index.html", render_english_part(book,page,i,len(pages)))
         write(out, f"downloads/{book['slug']}.txt", english[book['slug']]['raw'])
-        english_records.append({'slug':book['slug'],'pages':len(pages),'lines':pages[-1]['last_line'],
+        english_records.append({'slug':book['slug'],'base':english_base(book),'pages':len(pages),'lines':pages[-1]['last_line'],
             'sha256':hashlib.sha256(english[book['slug']]['raw']).hexdigest(),
             'segments':[{'number':i,'first_line':p['first_line'],'last_line':p['last_line']} for i,p in enumerate(pages,1)]})
     write(out,'english-build.json',json.dumps(english_records,ensure_ascii=False,indent=2)+'\n')
+    kena=pg_sections.get('kena','')
+    write(out, 'index.html', render_home(manifest, chapters, 1 + len(manifest['gretil']) - len(GITA_GRETIL) + (1 if kena else 0), verse_records[0]['text'], kena))
     # Every original e-text is downloadable without any transformation.
     gretil_records=[]
     companion_sections=pg_sections
@@ -832,7 +989,7 @@ def build(source_dir: Path, out: Path, manifest: dict | None = None) -> dict:
         data=gretil[item['slug']]
         pages=data['pages']
         write(out, f"downloads/{item['slug']}.txt", data['raw'])
-        write(out, f"works/{item['slug']}/index.html",render_gretil_index(item,pages,companion_sections))
+        write(out, f"works/{item['slug']}/index.html",render_gretil_index(item,pages,companion_sections,gita_english))
         for i,page in enumerate(pages,1):
             write(out, f"works/{item['slug']}/{i}/index.html",render_gretil_part(item,page,i,len(pages)))
         gretil_records.append({'slug':item['slug'],'pages':len(pages),'lines':pages[-1]['last_line'],
@@ -866,21 +1023,29 @@ def build(source_dir: Path, out: Path, manifest: dict | None = None) -> dict:
         offline_books.append({'title': item['title'], 'base': f"/works/{item['slug']}/", 'total': len(gretil[item['slug']]['pages']),
                               'group': gretil_group(item), 'lang': 'sa', 'chapter_bytes': [],
                               'sources': [{'url': f"/downloads/{item['slug']}.txt", 'label': 'text file', 'bytes': len(gretil[item['slug']]['raw'])}]})
+    for key, _, name, _ in GITA_COMMENTARIES:
+        offline_books.append({'title': f'Bhagavad Gītā · {name}', 'base': f'/gita/{key}/', 'total': 18, 'group': 'gita', 'lang': 'sa',
+                              'chapter_bytes': [], 'sources': []})
     for book in manifest['english']:
-        offline_books.append({'title': book['title'], 'base': f"/texts/{book['slug']}/", 'total': len(english_pages[book['slug']]),
-                              'group': 'english', 'lang': 'en', 'chapter_bytes': [],
+        is_gita = book.get('work_id') == 'gita'
+        offline_books.append({'title': f"Bhagavad Gītā · {book['translator']}" if is_gita else book['title'], 'base': english_base(book), 'total': len(english_pages[book['slug']]),
+                              'group': 'gita' if is_gita else 'upanishad', 'lang': 'en', 'chapter_bytes': [],
                               'sources': [{'url': f"/downloads/{book['slug']}.txt", 'label': 'text file', 'bytes': len(english[book['slug']]['raw'])}]})
+    def book_size(base):
+        if base == '/gita/':  # its explanations live below it but are kept separately
+            return size_of('/gita/index.html') + sum(size_of(f'/gita/{n}/index.html') for n in range(1, 19))
+        return dir_size(base)
     for b in offline_books:
-        b['bytes'] = dir_size(b['base']) + (size_of(shard_of[b['base']]) if b['base'] in shard_of else 0)
+        b['bytes'] = book_size(b['base']) + (size_of(shard_of[b['base']]) if b['base'] in shard_of else 0)
     write(out, 'offline/index.html', '')  # placeholder so the core size counts this page
     core = sum(size_of(rel) for rel in OFFLINE_CORE)
     write(out, 'offline/index.html', render_offline(offline_books, core))
     lastmod = site_lastmod()
-    paths = ['/','/gita/','/search/','/sources/','/offline/'] + [f'/gita/{n}/' for n in range(1,19)] + [f"/texts/{b['slug']}/" for b in manifest['english']] + [f"/texts/{b['slug']}/{n}/" for b in manifest['english'] for n in range(1,len(english_pages[b['slug']])+1)] + [f"/works/{b['slug']}/" for b in manifest['gretil']] + [f"/works/{b['slug']}/{n}/" for b in manifest['gretil'] for n in range(1,len(gretil[b['slug']]['pages'])+1)]
+    paths = ['/','/gita/','/search/','/sources/','/offline/'] + [f'/gita/{n}/' for n in range(1,19)] + [f"/gita/{k}/" for k, *_ in GITA_COMMENTARIES] + [f"/gita/{k}/{n}/" for k, *_ in GITA_COMMENTARIES for n in range(1,19)] + [english_base(b) for b in manifest['english']] + [f"{english_base(b)}{n}/" for b in manifest['english'] for n in range(1,len(english_pages[b['slug']])+1)] + [f"/works/{b['slug']}/" for b in manifest['gretil']] + [f"/works/{b['slug']}/{n}/" for b in manifest['gretil'] for n in range(1,len(gretil[b['slug']]['pages'])+1)]
     write(out, 'sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{SITE_ORIGIN}{p}</loc><lastmod>{lastmod}</lastmod></url>\n' for p in paths) + '</urlset>\n')
     write(out, 'robots.txt', f'User-agent: *\nAllow: /\nSitemap: {SITE_ORIGIN}/sitemap.xml\n')
     write(out, '.nojekyll', '')
-    return {'books': 1 + len(manifest['english']) + len(manifest['gretil']), 'sanskrit_verses': len(verse_records), 'gretil_books':len(manifest['gretil']), 'gretil_lines':sum(x['lines'] for x in gretil_records),'english_reading_pages':sum(len(v) for v in english_pages.values()), 'chapters': 18, 'html_pages': len(paths), 'size_bytes': sum(p.stat().st_size for p in out.rglob('*') if p.is_file())}
+    return {'books': 1 + len(manifest['english']) + len(manifest['gretil']), 'gita_explanations': len(GITA_COMMENTARIES), 'sanskrit_verses': len(verse_records), 'gretil_books':len(manifest['gretil']), 'gretil_lines':sum(x['lines'] for x in gretil_records),'english_reading_pages':sum(len(v) for v in english_pages.values()), 'chapters': 18, 'html_pages': len(paths), 'size_bytes': sum(p.stat().st_size for p in out.rglob('*') if p.is_file())}
 
 
 def main() -> None:

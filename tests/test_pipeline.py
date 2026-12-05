@@ -206,7 +206,7 @@ class PipelineTests(unittest.TestCase):
         sanskrit=next(x for x in self.manifest['gretil'] if x['slug']=='katha-upanishad')
         companion=build.related_edition(sanskrit,sections)
         self.assertIn(sections['katha'],companion)
-        self.assertIn('not a certified line-by-line match',companion)
+        self.assertIn('not matched line by line',companion)
         self.assertNotIn('First text',companion)  # no invented pairing
 
     def test_research_edition_metadata_and_license_separation(self):
@@ -233,6 +233,11 @@ class PipelineTests(unittest.TestCase):
             g=self.manifest['sanskrit'][0]
             verses=[{'chapter_number':n,'verse_number':i,'text':f'परीक्षण {n}.{i}: कृत्रिमं परीक्षणं श्लोकम्।'}
                     for n,count in enumerate(g['verse_counts'],1) for i in range(1,count+1)]
+            for idx,row in enumerate(verses,1):row['id']=idx
+            comments=[{'authorName':author,'lang':'sanskrit','verse_id':idx,'description':f'।।{idx}।। कृत्रिमा टीका {key}'}
+                      for key,author,_,_ in build.GITA_COMMENTARIES for idx in range(1,702)]
+            comments.append({'authorName':'Swami Sivananda','lang':'english','verse_id':1,'description':'modern, not published'})
+            (inputs/'gita-commentary.json').write_text(json.dumps(comments,ensure_ascii=False),encoding='utf-8')
             chapters=[{'chapter_number':n,'name':f'परीक्षणाध्यायः {n}','name_translation':f'Test Chapter {n}','verses_count':cnt}
                       for n,cnt in enumerate(g['verse_counts'],1)]
             (inputs/'gita-verses.json').write_text(json.dumps(verses,ensure_ascii=False),encoding='utf-8')
@@ -272,11 +277,25 @@ class PipelineTests(unittest.TestCase):
                 live_smoke.validate_response(path,file.read_text(encoding='utf-8'))
             joined=b''.join((inputs/f'en-gita-swarupananda-{i}.txt').read_bytes() for i in range(1,5))
             self.assertEqual(joined,(out/'downloads/gita-swarupananda.txt').read_bytes())
-            chapter=(out/'texts/gita-swarupananda/18/index.html').read_text(encoding='utf-8')
+            chapter=(out/'gita/swarupananda/18/index.html').read_text(encoding='utf-8')
             self.assertIn('Chapter 18 of 18',chapter)
             self.assertIn('Test Way 18',chapter)
-            self.assertIn('/texts/gita-swarupananda/',(out/'gita/index.html').read_text(encoding='utf-8'))
-            self.assertFalse((out/'texts/gita-arnold').exists())
+            index=(out/'gita/index.html').read_text(encoding='utf-8')
+            self.assertIn('/gita/swarupananda/',index)
+            for key,*_ in build.GITA_COMMENTARIES:
+                self.assertIn(f'/gita/{key}/',index)
+                self.assertIn(f'कृत्रिमा टीका {key}',(out/f'gita/{key}/2/index.html').read_text(encoding='utf-8'))
+            # One entry per work on the home shelves; versions live inside the work.
+            home=(out/'index.html').read_text(encoding='utf-8')
+            self.assertEqual(home.count('href="/gita/"'),1)
+            self.assertNotIn('/works/gita-four-commentaries/',home)
+            self.assertNotIn('/gita/swarupananda/',home)
+            self.assertIn('Kenopaniṣad',home)
+            self.assertNotIn('modern, not published',''.join(p.read_text(encoding='utf-8') for p in out.rglob('*.html')))
+            self.assertFalse((out/'downloads/gita-commentary.json').exists())
+            manifest=json.loads((out/'manifest.webmanifest').read_text(encoding='utf-8'))
+            self.assertEqual(manifest['display'],'standalone')
+            self.assertTrue(all((out/s['src'].lstrip('/')).is_file() for s in manifest['screenshots']))
             self.assertIn('reading-paragraph',(out/'works/mukundamala/1/index.html').read_text(encoding='utf-8'))
             self.assertEqual(len(list((out/'works').glob('*/index.html'))),21)
             self.assertIn('परीक्षण', (out/'gita/18/index.html').read_text(encoding='utf-8'))

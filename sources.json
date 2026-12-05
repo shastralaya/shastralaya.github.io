@@ -38,7 +38,11 @@
         28,
         78
       ],
-      "disclaimer": "This is one attributed digital transcription. Verse numbering or readings may vary across editions. Its transliteration is not a verified traditional IAST witness. No English translation is automatically aligned with this text."
+      "disclaimer": "This is one attributed digital transcription. Verse numbering or readings may vary across editions. Its transliteration is not a verified traditional IAST witness. No English translation is automatically aligned with this text.",
+      "commentary_url": "https://raw.githubusercontent.com/gita/gita/c6fce39595445768876ddbb8d1268a9c935e1d2b/data/commentary.json",
+      "commentary_blob_sha1": "9c340a8ea16f91ae257eaf5f4823e0489ca71848",
+      "commentary_bytes": 28247899,
+      "commentary_note": "Only the classical Sanskrit commentaries in this file are published. The file also holds modern English and Hindi translations that remain under copyright; those are not used, and the file itself is not redistributed."
     }
   ],
   "english": [
@@ -79,7 +83,9 @@
       "license": "Public domain",
       "license_note": "Published in 1909; the translator died in 1906. Digital text from the vishvAsa project, which credits the sacred-texts.com transcription.",
       "segments": "chapters",
-      "expected_chapters": 18
+      "expected_chapters": 18,
+      "work_id": "gita",
+      "base": "/gita/swarupananda/"
     },
     {
       "id": 3283,

@@ -52,11 +52,12 @@ def check(out: Path) -> dict:
     n_en,n_sa=len(manifest['english']),len(manifest['gretil'])
     if len(english)!=n_en or len(gretil)!=n_sa:
         raise ValueError(f'Book source inventory differs from {n_en} English + {n_sa} Sanskrit e-texts')
-    expected=24 + len(english) + len(gretil) + sum(b["pages"] for b in english + gretil)  # 24 fixed pages incl. 404.html and /offline/
+    explanations=json.loads((out/'gita-explanations.json').read_text(encoding='utf-8'))
+    expected=24 + len(english) + len(gretil) + sum(b["pages"] for b in english + gretil) + sum(1 + x['pages'] for x in explanations)  # 24 fixed pages incl. 404.html and /offline/
     if len(html_files)!=expected:
         raise ValueError(f'Unexpected HTML page count: {len(html_files)} (expected {expected})')
     # The only raster images allowed are the site's own share card and app icons.
-    allowed_images={'assets/og-image.png','assets/icon-192.png','assets/icon-512.png'}
+    allowed_images={'assets/og-image.png','assets/icon-192.png','assets/icon-512.png','assets/screen-phone.png','assets/screen-wide.png'}
     if any(p.suffix.lower() in ('.pdf','.png','.jpg','.jpeg','.mp3') and p.relative_to(out).as_posix() not in allowed_images for p in files):
         raise ValueError('No scans/photographs/audio belong in the initial text-first build')
     for rel in ['index.html','assets/style.css','assets/app.js','assets/favicon.svg','gita/index.html','search/index.html','search/verses.json','search/index.json','sources/index.html','sitemap.xml','robots.txt','.nojekyll',
@@ -67,7 +68,8 @@ def check(out: Path) -> dict:
     if len(data)!=701 or sorted(set(row['chapter'] for row in data))!=list(range(1,19)):
         raise ValueError('Search index incomplete')
     for n in range(1,19):
-        page=(out/f'gita/{n}/index.html').read_text(encoding='utf-8')
+      for base in ['gita/']+[x['base'].lstrip('/') for x in explanations]:
+        page=(out/f'{base}{n}/index.html').read_text(encoding='utf-8')
         matches=re.findall(r'<article class="verse" id="v(\d+)">',page)
         actual=[str(v['verse']) for v in data if v['chapter']==n]
         if matches!=actual:raise ValueError(f'Chapter {n} missing/duplicate verse anchors')
@@ -93,7 +95,7 @@ def check(out: Path) -> dict:
             for segment in book['segments']:
                 n=segment['number']
                 if n != start:raise ValueError(f'{slug}: non-consecutive reading pages')
-                path=out/f'{family}/{slug}/{n}/index.html'
+                path=out/(book['base'].lstrip('/') if family=='texts' else f'{family}/{slug}/')/f'{n}/index.html'
                 if not path.is_file():raise ValueError(f'{slug}: missing reading page {n}')
                 replay=LineReplay();replay.feed(path.read_bytes().decode('utf-8'))
                 if replay.active:raise ValueError(f'{slug}: unclosed source line')

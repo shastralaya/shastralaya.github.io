@@ -18,6 +18,7 @@ MAX_GITA = 2_000_000
 MAX_PG = 18_000_000
 MAX_GRETIL = 3_000_000
 MAX_GIT_TEXT = 3_000_000
+MAX_COMMENTARY = 40_000_000
 from gretil import validate_text as validate_gretil
 
 
@@ -63,8 +64,8 @@ def english_files(book: dict) -> list[tuple[str, str, dict | None]]:
     return [(f'pg{book_id}.txt', f'https://www.gutenberg.org/cache/epub/{book_id}/pg{book_id}.txt', None)]
 
 
-def validate_gita(content: bytes, sha1: str, label: str) -> None:
-    if not (50 <= len(content) <= MAX_GITA):
+def validate_gita(content: bytes, sha1: str, label: str, cap: int = MAX_GITA) -> None:
+    if not (50 <= len(content) <= cap):
         raise ValueError(f'{label}: unexpected size {len(content)}')
     if git_blob_sha1(content) != sha1:
         raise ValueError(f'{label}: original Git blob SHA-1 mismatch')
@@ -116,6 +117,7 @@ def fetch_all(dest: Path, manifest: dict) -> dict:
     items = [
         ('gita-verses.json', gita['url'], lambda d: validate_gita(d, gita['git_blob_sha1'], 'Gita verses'), MAX_GITA),
         ('gita-chapters.json', gita['chapter_url'], lambda d: validate_gita(d, gita['chapter_blob_sha1'], 'Gita chapters'), MAX_GITA),
+        ('gita-commentary.json', gita['commentary_url'], lambda d: validate_gita(d, gita['commentary_blob_sha1'], 'Gita commentaries', MAX_COMMENTARY), MAX_COMMENTARY),
     ]
     for book in manifest['english']:
         for filename, url, spec in english_files(book):

@@ -32,7 +32,9 @@ const SOURCE_URL = /^\/downloads\/[a-z0-9-]+\.(?:txt|json)$/;
 const SEARCH_FILE = /^\/search\/index\/[a-z0-9-]+\.[0-9a-f]{12}\.json$/;
 const PAGE_LIMIT = 400;
 const BOOK_LIMIT = 2000;
-const BOOK_BASE = /^\/(?:gita|texts\/[a-z0-9-]+|works\/[a-z0-9-]+)\/$/;
+const BOOK_BASE = /^\/(?:gita(?:\/[a-z-]+)?|texts\/[a-z0-9-]+|works\/[a-z0-9-]+)\/$/;
+// A commentary chapter read by the Compare panel (a plain fetch, not a navigation).
+const COMMENTARY_PAGE = /^\/gita\/[a-z-]+\/\d+\/$/;
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CORE).then(cache => cache.addAll(PRECACHE)).then(() => self.skipWaiting()));
@@ -100,7 +102,7 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (request.mode === 'navigate') {
+  if (request.mode === 'navigate' || COMMENTARY_PAGE.test(url.pathname)) {
     event.respondWith(networkFirst(request));
   } else if (SOURCE_URL.test(url.pathname)) {
     event.respondWith(fetch(request).then(async response => {
