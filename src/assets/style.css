@@ -166,6 +166,18 @@ h1,h2{overflow-wrap:break-word}
 .reader-original-lines .reader-prose span[id]{white-space:pre-wrap}
 .reader-original-lines .reader-prose>p{margin-bottom:1.4em}
 .sanskrit-lines{line-height:1.8}
+/* vishvAsa pages: a Sanskrit verse, then the translator's English */
+.vb{margin:0 0 1.2em}
+.vb p{margin:0 0 1em}
+.vb-sa{font-family:var(--deva);color:var(--ink);text-align:center;line-height:1.85;margin-top:1.6em}
+.vb-sa span[id]{display:block}
+.vb-sa+.vb-sa{margin-top:.4em}
+.vb-loose{font-style:italic;color:var(--quiet);text-align:center}
+.vcap{font-variant:small-caps;letter-spacing:.06em;color:var(--red);font-size:.85em;margin:0 0 .3em!important}
+.vh{font-size:1.1rem;font-weight:400;margin:2.2em 0 .6em;padding-top:.8em;border-top:1px solid var(--rule);color:var(--quiet)}
+.vh-num{color:var(--red);margin-right:.4em}
+.vh [lang=sa]{font-family:var(--deva)}
+.mk{display:none}
 .poetic-lines{line-height:1.8}
 .pager{display:flex;justify-content:space-between;gap:1rem;max-width:40rem;margin:4.5rem auto 0;padding:0 1.5rem;font-family:var(--display);font-style:italic;font-size:1.35rem}
 .pager a{color:var(--quiet)}

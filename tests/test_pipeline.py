@@ -3,6 +3,7 @@ from __future__ import annotations
 import ast
 import hashlib
 import json
+import re
 import copy
 from pathlib import Path
 import sys
@@ -26,14 +27,22 @@ class PipelineTests(unittest.TestCase):
     def test_data_manifest_sanity(self):
         self.assertEqual(self.manifest['sanskrit'][0]['expected_verses'],701)
         self.assertEqual(sum(self.manifest['sanskrit'][0]['verse_counts']),701)
-        self.assertEqual(len(self.manifest['english']),2)
+        self.assertGreaterEqual(len(self.manifest['english']),20)
         self.assertGreaterEqual(len(self.manifest['gretil']),300)
         works={b.get('work',b['slug']) for b in self.manifest['gretil']}
         for b in self.manifest['gretil']:
             self.assertIn(b['shelf'],{k for k,_,_ in build.HOME_GROUPS})
             self.assertTrue(b.get('work','gita')=='gita' or b['work'] in {x['slug'] for x in self.manifest['gretil']})
         self.assertIn('manusmrti',works)
-        self.assertEqual(len({b['slug'] for b in self.manifest['english']}),2)
+        self.assertEqual(len({b['slug'] for b in self.manifest['english']}),len(self.manifest['english']))
+        gretil_slugs={x['slug'] for x in self.manifest['gretil']}
+        for b in self.manifest['english']:
+            if b.get('segments')=='blocks':
+                # Only named blocks are taken; each version belongs to a work.
+                self.assertTrue(b['extract']['keep'] and b['extract']['root'])
+                self.assertTrue(b['work_id'] in gretil_slugs or b.get('shelf') or any(x.get('shelf') for x in self.manifest['english'] if x.get('work_id')==b['work_id']))
+                self.assertEqual(b['license'],'Public domain')
+                self.assertTrue(all(f['path'].startswith(b['extract']['root']+'/') for f in b['files']))
         for b in self.manifest['english']:
             if b.get('source_type')=='git':
                 self.assertRegex(b['upstream_commit'],r'^[0-9a-f]{40}$')
@@ -211,7 +220,8 @@ class PipelineTests(unittest.TestCase):
         sanskrit=next(x for x in self.manifest['gretil'] if x['slug']=='katha-upanishad')
         companion=build.related_edition(sanskrit,sections)
         self.assertIn(sections['katha'],companion)
-        self.assertIn('not matched line by line',companion)
+        self.assertIn('not merged or aligned',companion)
+        self.assertIn('/texts/katha-sankara-sitarama/',companion)  # English versions are inside the work
         self.assertNotIn('First text',companion)  # no invented pairing
 
     def test_research_edition_metadata_and_license_separation(self):
@@ -249,6 +259,18 @@ class PipelineTests(unittest.TestCase):
             (inputs/'gita-chapters.json').write_text(json.dumps(chapters,ensure_ascii=False),encoding='utf-8')
             fake_manifest=copy.deepcopy(self.manifest)
             for b in fake_manifest['english']:
+                if b.get('segments')=='blocks':
+                    # Synthetic vishvAsa file: one kept block, one block that must never be published.
+                    label=re.sub(r'\\(.)',r'\1',b['extract']['keep'][-1].strip('^$'))
+                    label='Text' if label=='.' else label
+                    self.assertRegex(label,b['extract']['keep'][-1])
+                    b['files']=b['files'][:1]
+                    body=('+++\ntitle = "001 test"\n+++\n\n<details><summary>'+label+'</summary>\n\nKept *translation* line.\n</details>\n\n'
+                          '<details><summary>Machine translation</summary>\n\nMACHINE TRANSLATION, NEVER PUBLISHED\n</details>\n')
+                    raw=body.encode('utf-8')
+                    b['files'][0].update(bytes=len(raw),git_blob_sha1=fetch.git_blob_sha1(raw))
+                    (inputs/f"en-{b['slug']}-1.txt").write_bytes(raw)
+                    continue
                 if b.get('source_type')=='git':
                     # Synthetic stand-in: four files, eighteen chapter endings, CRLF in one file.
                     ends=[f'The end of the chapter {n}, designated Test Way {n}.\n' for n in range(1,18)]+['Thus in the Gita ends the Eighteenth Chapter designated:\nTest Way 18.\n']
@@ -274,7 +296,10 @@ class PipelineTests(unittest.TestCase):
                 (inputs/f"gretil-{book['slug']}.txt").write_bytes(raw)
             with patch.object(build,'validate_gita',return_value=None):
                 report=build.build(inputs,out,fake_manifest)
-            self.assertEqual(report['books'],3+len(fake_manifest['gretil']))
+            self.assertEqual(report['books'],1+len(fake_manifest['english'])+len(fake_manifest['gretil']))
+            leaked=[p for p in out.rglob('*') if p.is_file() and p.suffix in ('.html','.txt') and b'MACHINE TRANSLATION' in p.read_bytes()]
+            self.assertEqual(leaked,[])
+            self.assertIn('<em><i class="mk">*</i>translation<i class="mk">*</i></em>',(out/'texts/manusmrti-jha/1/index.html').read_text(encoding='utf-8'))
             self.assertEqual(report['chapters'],18)
             self.assertEqual(check.check(out)['sanskrit_verses'],701)
             packs=json.loads((out/'packs/index.json').read_text(encoding='utf-8'))
