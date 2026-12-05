@@ -233,7 +233,7 @@ class PipelineTests(unittest.TestCase):
             g=self.manifest['sanskrit'][0]
             verses=[{'chapter_number':n,'verse_number':i,'text':f'परीक्षण {n}.{i}: कृत्रिमं परीक्षणं श्लोकम्।'}
                     for n,count in enumerate(g['verse_counts'],1) for i in range(1,count+1)]
-            for idx,row in enumerate(verses,1):row['id']=idx
+            for idx,row in enumerate(verses,1):row['id']=idx;row['word_meanings']='copied gloss';row['transliteration']='copied translit'
             comments=[{'authorName':author,'lang':'sanskrit','verse_id':idx,'description':f'।।{idx}।। कृत्रिमा टीका {key}'}
                       for key,author,_,_ in build.GITA_COMMENTARIES for idx in range(1,702)]
             comments.append({'authorName':'Swami Sivananda','lang':'english','verse_id':1,'description':'modern, not published'})
@@ -293,6 +293,10 @@ class PipelineTests(unittest.TestCase):
             self.assertIn('Kenopaniṣad',home)
             self.assertNotIn('modern, not published',''.join(p.read_text(encoding='utf-8') for p in out.rglob('*.html')))
             self.assertFalse((out/'downloads/gita-commentary.json').exists())
+            trimmed=json.loads((out/'downloads/gita-verses.json').read_text(encoding='utf-8'))
+            self.assertEqual(len(trimmed),701)
+            self.assertTrue(all(set(r)=={'id','chapter_number','verse_number','text'} for r in trimmed))
+            self.assertNotIn('copied',(out/'downloads/gita-verses.json').read_text(encoding='utf-8'))
             manifest=json.loads((out/'manifest.webmanifest').read_text(encoding='utf-8'))
             self.assertEqual(manifest['display'],'standalone')
             self.assertTrue(all((out/s['src'].lstrip('/')).is_file() for s in manifest['screenshots']))

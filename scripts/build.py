@@ -156,6 +156,12 @@ def read_verse_records(raw: bytes, gita: dict) -> list[dict]:
     return ordered
 
 
+def gita_verse_download(raw: bytes) -> bytes:
+    rows = json.loads(raw.decode('utf-8-sig'))
+    keep = [{'id': r['id'], 'chapter_number': r['chapter_number'], 'verse_number': r['verse_number'], 'text': r['text']} for r in rows]
+    return (json.dumps(keep, ensure_ascii=False, indent=1) + '\n').encode('utf-8')
+
+
 def chapter_metadata(raw: bytes) -> dict[int, dict]:
     arr = json.loads(raw.decode('utf-8-sig'))
     if not isinstance(arr, list) or len(arr) != 18:
@@ -351,7 +357,7 @@ def render_gita_index(meta: dict[int, dict], verses: list[dict], gita: dict, eng
 <p class="note contents-note">Choose once; every chapter opens that way until you choose again. Commentaries sit under the verse their source gives them to. The English translation follows the Gītā chapter by chapter, not verse by verse.</p>
 <ul class="versions-list versions-open" role="list">{ways}</ul>
 <div class="provenance"><p>All {len(verses)} verse records and the Sanskrit commentaries from the <em>gita/gita</em> digital transcription. {e(gita['disclaimer'])} {e(gita['commentary_note'])}</p>
-<p><a href="/sources/#gita">Edition and licence</a> · <a href="/downloads/gita-verses.json" download>Download the exact verse source</a></p><p class="offline-note" data-offline-note hidden></p></div></div>'''
+<p><a href="/sources/#gita">Edition and licence</a> · <a href="/downloads/gita-verses.json" download>Download the Sanskrit verses</a></p><p class="offline-note" data-offline-note hidden></p></div></div>'''
     desc='Read all 18 chapters of the Bhagavad Gītā in Sanskrit, with Swami Swarupananda’s English or a classical Sanskrit commentary.'
     return document('Bhagavad Gītā', desc, body, '/gita/', og_type='book', offline_book=('/gita/', 18),
                     structured=book_ld('Bhagavad Gītā', '/gita/', 'sa', desc, license_url=gita['license_url'], alt='श्रीमद्भगवद्गीता'))
@@ -738,7 +744,7 @@ def render_sources(manifest: dict, receipts: dict) -> str:
     gretil_rows=''.join(f'''<section id="{e(b['slug'])}"><h2>{e(b['title'])}</h2><p>{e(b['category'])}. Source witness: {e(b['source_note'])}</p><p>IAST Sanskrit, keeping line order and source markers. Not a paired translation, and not independently collated against print. <a href="/works/{e(b['slug'])}/">Read it</a> · <a href="{e(b['source'])}">Pinned original text</a></p><p>Text licence: <a href="{e(b['license_url'])}">{e(b['license'])}</a>. Credits: GRETIL / SUB Göttingen; INDOLOGY GRETIL-mirror; derived plain-text extraction by tokushige-koyasan. No commercial use; this adapted presentation is shared under the same licence.</p></section>''' for b in manifest['gretil'])
     receipt_rows=''.join(f'<li><code>{e(r["file"])}</code> · SHA-256 <code>{e(r["sha256"])}</code></li>' for r in receipts['receipts'])
     body=f'''<div class="prose"><h1>Sources &amp; editions</h1><p class="note">Every book names where its text came from, which edition it is, and what we do not claim. Sources are not interchangeable with translations or commentaries.</p>
-<section id="gita"><h2>Bhagavad Gītā · Sanskrit</h2><p>Edition: {e(g['edition'])}. Declared scope: {e(g['scope'])}.</p><p><a href="{e(g['source'])}">Pinned upstream Git revision</a> · <a href="{e(g['license_url'])}">Upstream Unlicense</a> · Exact source files: <a href="/downloads/gita-verses.json" download>verses</a>, <a href="/downloads/gita-chapters.json" download>chapter names</a>. Attribution is given even though the source dedicates its contents to the public domain.</p><p>{e(g['disclaimer'])}</p><p>The Sanskrit is ancient; the digital transcription is separately attributed. The IAST shown under each verse is a machine transliteration made here. No modern translations, AI explanations or commentaries are reproduced.</p></section>
+<section id="gita"><h2>Bhagavad Gītā · Sanskrit</h2><p>Edition: {e(g['edition'])}. Declared scope: {e(g['scope'])}.</p><p><a href="{e(g['source'])}">Pinned upstream Git revision</a> · <a href="{e(g['license_url'])}">Upstream Unlicense</a> · Files: <a href="/downloads/gita-verses.json" download>verses</a> (Sanskrit only, see below), <a href="/downloads/gita-chapters.json" download>chapter names</a> (exact). Attribution is given even though the source dedicates its contents to the public domain.</p><p>{e(g['disclaimer'])}</p><p>The Sanskrit is ancient; the digital transcription is separately attributed. The IAST shown under each verse is a machine transliteration made here. The pinned verse file also carries word meanings and a transliteration that match Swami Mukundananda’s copyrighted <em>Bhagavad Gita: The Song of God</em>; they are not used, and the verse download is trimmed to each record’s id, chapter, verse number and Sanskrit text. The receipt below is for the untrimmed upstream file. The classical Sanskrit commentaries shown with the Gītā come from the same pinned revision; its modern English and Hindi translations are not used.</p></section>
 <section><h2>English translations</h2><p>English is chosen for meaning, not word-matching: only translations and explanations by teachers who stand in a living tradition of the text are kept. Literal or purely academic renderings are left out on purpose. Each text is complete and unchanged: Project Gutenberg e-books keep their notices, and Git-hosted texts are pinned by Git object hash. This site is independent of both hosts.</p><div class="table-scroll"><table><thead><tr><th>Work</th><th>Translator / editor</th><th>Scope</th><th>Source</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div></section>
 <section><h2>Sanskrit digital editions</h2><p>GRETIL-derived TEI body extractions (not page scans) kept in IAST, each identified by a pinned upstream Git blob, with editorial markers and source spelling retained. Extracted source notes are not a substitute for independent collation. Each digital text is licensed CC BY-NC-SA 4.0; reuse requires attribution, non-commerciality and share-alike. The site's interface has separate rights from these texts.</p></section>{gretil_rows}
 <section><h2>Not published yet</h2><p>Modern translations without permission to redistribute; uncollated Sanskrit witnesses; uncleared SARIT editorial reconstructions; and scanned PDFs. None of these are shown as hosted books.</p></section>
@@ -962,7 +968,9 @@ def build(source_dir: Path, out: Path, manifest: dict | None = None) -> dict:
         explanation_records.append({'key': key, 'base': f'/gita/{key}/', 'pages': 18, 'verses': len(commentaries[key])})
     write(out, 'gita-explanations.json', json.dumps(explanation_records, ensure_ascii=False, indent=2) + '\n')
     # The Gītā's exact pinned source files, unchanged, like every other text.
-    write(out, 'downloads/gita-verses.json', vbytes)
+    # Trimmed: the upstream records also carry copyrighted modern word meanings
+    # and transliteration (Swami Mukundananda), which are not redistributed.
+    write(out, 'downloads/gita-verses.json', gita_verse_download(vbytes))
     write(out, 'downloads/gita-chapters.json', cbytes)
     english_records=[]
     english_pages={book['slug']:english_segments(book, english[book['slug']]['text']) for book in manifest['english']}
@@ -1017,7 +1025,7 @@ def build(source_dir: Path, out: Path, manifest: dict | None = None) -> dict:
     shard_of = {x['base']: x['file'] for x in search_index}
     offline_books = [{'title': 'Bhagavad Gītā', 'base': '/gita/', 'total': 18, 'group': 'gita', 'lang': 'sa',
                       'chapter_bytes': [size_of(f'/gita/{n}/index.html') for n in range(1, 19)],
-                      'sources': [{'url': '/downloads/gita-verses.json', 'label': 'Verses', 'bytes': len(vbytes)},
+                      'sources': [{'url': '/downloads/gita-verses.json', 'label': 'Verses', 'bytes': size_of('/downloads/gita-verses.json')},
                                   {'url': '/downloads/gita-chapters.json', 'label': 'Chapters', 'bytes': len(cbytes)}]}]
     for item in manifest['gretil']:
         offline_books.append({'title': item['title'], 'base': f"/works/{item['slug']}/", 'total': len(gretil[item['slug']]['pages']),
