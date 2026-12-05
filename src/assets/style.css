@@ -201,7 +201,7 @@ button,input,select{font:inherit;color:inherit}
 .offline-whole .begin{border:0;background:none;padding:0;cursor:pointer;margin:0}
 .offline-whole .begin:disabled{color:var(--quiet);cursor:default}
 .offline-size{color:var(--quiet);font-size:1rem}
-.offline-status{min-height:1.6em;margin:.3rem 0 0;text-align:center;color:var(--quiet);font-size:1rem}
+.offline-status{min-height:3.2em;margin:.3rem 0 0;text-align:center;color:var(--quiet);font-size:1rem;font-variant-numeric:tabular-nums}
 .offline-auto{max-width:22rem;margin:0 auto;font-size:1rem;color:var(--quiet)}
 .offline-list{list-style:none;margin:0;padding:0}
 .offline-item{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:.2rem .9rem;padding:.45rem 0;border-bottom:1px solid var(--rule)}
@@ -272,7 +272,7 @@ button,input,select{font:inherit;color:inherit}
 .compare-body .commentary{margin:0;padding:0;border:0}
 
 /* Keeping offline: a quiet pill with a thin progress line. */
-.keep-progress{position:fixed;z-index:40;left:50%;bottom:max(1rem,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:.8rem;max-width:calc(100vw - 2rem);padding:.55rem 1rem;border-radius:999px;background:var(--ink);color:var(--paper);font-size:.95rem;box-shadow:0 8px 26px rgba(0,0,0,.2)}
+.keep-progress{position:fixed;z-index:40;font-variant-numeric:tabular-nums;left:50%;bottom:max(1rem,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:.8rem;max-width:calc(100vw - 2rem);padding:.55rem 1rem;border-radius:999px;background:var(--ink);color:var(--paper);font-size:.95rem;box-shadow:0 8px 26px rgba(0,0,0,.2)}
 .keep-progress .keep-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .keep-bar{display:none;width:5rem;height:3px;border-radius:3px;background:color-mix(in srgb,var(--paper) 30%,transparent);overflow:hidden}
 .keep-progress.is-running .keep-bar{display:block}

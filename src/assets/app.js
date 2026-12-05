@@ -662,16 +662,22 @@
       if(gita.length>1&&gita.every(it=>!it.have.length)&&gita.length===items.filter(it=>it.base.startsWith('/gita/')).length)jobs.push({work:'gita',items:gita});
       for(const it of todo)if(!jobs[0]?.items.includes(it))jobs.push({items:[it]});
       const counts=new Map();let finished=0;
-      const show=title=>{
-        const done=Math.min(pages,finished+[...counts.values()].reduce((n,x)=>n+x,0));
-        status.textContent=`Keeping ${title} · ${done.toLocaleString()} of ${pages.toLocaleString()} pages`;
-        pill.progress(`Keeping the library · ${title}`,done,pages);
+      // Several books arrive at once, so the line names none of them: a
+      // steady count, painted at most once a frame, keeps the page still.
+      let queued=false;
+      const show=()=>{
+        if(queued)return;queued=true;
+        requestAnimationFrame(()=>{
+          queued=false;
+          const done=Math.min(pages,finished+[...counts.values()].reduce((n,x)=>n+x,0));
+          status.textContent=`Keeping the library · ${done.toLocaleString()} of ${pages.toLocaleString()} pages`;
+          pill.progress('Keeping the library',done,pages);
+        });
       };
       const runJob=async job=>{
-        const title=job.work?'Bhagavad Gītā, every version':job.items[0].title;
         const already=job.items.reduce((n,it)=>n+it.have.length,0);
         const size=job.items.reduce((n,it)=>n+it.total+1,0)-already;
-        const onPage=d=>{counts.set(job,Math.min(size,Math.max(0,d-already)));show(title);};
+        const onPage=d=>{counts.set(job,Math.min(size,Math.max(0,d-already)));show();};
         try{
           if(job.work){
             try{await ask({type:'save-work',work:job.work},onPage);}

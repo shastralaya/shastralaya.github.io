@@ -298,7 +298,7 @@ def render_home(manifest: dict, chapters: dict[int, dict], count: int, first_ver
             continue  # read inside the Gītā, not a separate entry
         side = 'with English' if b['slug'] in UPANISHAD_ENGLISH else ''
         groups[gretil_group(b)].append(shelf_item(b['title'], '/works/' + b['slug'] + '/', b['slug'], side, title_lang='sa-Latn'))
-    groups['gita'][0] = shelf_item('Bhagavad Gītā', '/gita/', 'gita', f'English &amp; {len(GITA_COMMENTARIES)} commentaries', title_lang='sa-Latn')
+    groups['gita'][0] = shelf_item('Bhagavad Gītā', '/gita/', 'gita', f'English & {len(GITA_COMMENTARIES)} commentaries', title_lang='sa-Latn')
     if kena_href:
         groups['upanishad'].append(shelf_item('Kenopaniṣad', kena_href, 'kena', 'English, Swami Paramananda', title_lang='sa-Latn'))
     shelves = ''.join(
