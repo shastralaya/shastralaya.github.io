@@ -12,7 +12,7 @@
     if(persist)storage.set('shastralaya-theme',root.dataset.theme);
     // Both colour metas follow the chosen theme, so the phone's status and
     // navigation bars match the page, not only the system setting.
-    for(const color of document.querySelectorAll('meta[name="theme-color"]'))color.setAttribute('content',dark?'#14120f':'#f6f1e7');
+    for(const color of document.querySelectorAll('meta[name="theme-color"]'))color.setAttribute('content',dark?'#17130e':'#eee1c8');
     if(toggle){
       const label=dark?'Switch to light mode':'Switch to dark mode';
       toggle.setAttribute('aria-label',label);

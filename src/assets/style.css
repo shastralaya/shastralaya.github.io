@@ -12,7 +12,7 @@
 
 :root{
   color-scheme:light;
-  --paper:#f6f1e7;--ink:#2a2621;--quiet:#746c60;--rule:#e2dacb;--red:#9e3a26;--veil:rgba(246,241,231,.94);
+  --paper:#eee1c8;--ink:#2a2621;--quiet:#675f53;--rule:#dacbaf;--red:#9e3a26;--veil:rgba(238,225,200,.94);
   --deva:'Tiro Devanagari Sanskrit','Noto Serif Devanagari','Nirmala UI','Mangal',serif;
   --text:'EB Garamond',Georgia,'Iowan Old Style',serif;
   --display:'Cormorant Garamond','EB Garamond',Georgia,serif;
@@ -21,7 +21,7 @@
 }
 :root[data-theme=dark]{
   color-scheme:dark;
-  --paper:#14120f;--ink:#e6dcc6;--quiet:#9a917f;--rule:#2c2822;--red:#d9775c;--veil:rgba(20,18,15,.94);
+  --paper:#17130e;--ink:#dfcaaa;--quiet:#9a8a70;--rule:#2e2820;--red:#d9775c;--veil:rgba(23,19,14,.94);
   --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .9 0 0 0 0 .85 0 0 0 0 .75 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 }
 *{box-sizing:border-box}

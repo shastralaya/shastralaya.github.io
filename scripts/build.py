@@ -35,7 +35,7 @@ THEME_BOOTSTRAP = """<script>
   var theme = (preference === 'dark' || preference === 'light') ? preference : (systemDark ? 'dark' : 'light');
   document.documentElement.dataset.theme = theme;
   var metas = document.querySelectorAll('meta[name="theme-color"]');
-  for (var i = 0; i < metas.length; i++) metas[i].content = (theme === 'dark' ? '#14120f' : '#f6f1e7');
+  for (var i = 0; i < metas.length; i++) metas[i].content = (theme === 'dark' ? '#17130e' : '#eee1c8');
 })();
 </script>"""
 
@@ -99,7 +99,7 @@ def document(title: str, desc: str, content: str, canonical_path: str = '/', *,
     return f'''<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f6f1e7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#14120f" media="(prefers-color-scheme: dark)"><meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#eee1c8" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#17130e" media="(prefers-color-scheme: dark)"><meta name="color-scheme" content="light dark">
 {THEME_BOOTSTRAP}
 <meta name="description" content="{e(desc)}">{robots}
 {social}
@@ -915,7 +915,7 @@ def web_manifest() -> str:
         'orientation': 'any', 'prefer_related_applications': False,
         'launch_handler': {'client_mode': ['navigate-existing', 'auto']},
         'categories': ['books', 'education'],
-        'background_color': '#f6f1e7', 'theme_color': '#f6f1e7', 'lang': 'en',
+        'background_color': '#eee1c8', 'theme_color': '#eee1c8', 'lang': 'en',
         'icons': [
             {'src': '/assets/favicon.svg', 'sizes': 'any', 'type': 'image/svg+xml'},
             {'src': '/assets/icon-192.png', 'sizes': '192x192', 'type': 'image/png'},
