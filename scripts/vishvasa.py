@@ -19,6 +19,18 @@ SUMMARY = re.compile(r'^\s*<summary>(.*?)</summary>\s*$')
 CLOSE = re.compile(r'^\s*</details>\s*$')
 DEVANAGARI = re.compile(r'[ऀ-ॿ]')
 TITLE = re.compile(r'^title\s*=\s*"(.*)"\s*$')
+# vishvAsa opens each verse with its own (unpublished) block named
+# 'विश्वास-प्रस्तुतिः - 1.2.3 …'; only the number is taken, as a label.
+VERSE_MARK = re.compile(r'^विश्वास-प्रस्तुतिः\s*-\s*([0-9०-९]+(?:[.,][0-9०-९]+)*)')
+DIGITS = str.maketrans('०१२३४५६७८९', '0123456789')
+
+
+def verse_id(label: str) -> str:
+    """'१.१.०३ …' -> '1.1.3'; '' when the label names no verse."""
+    m = VERSE_MARK.match(label)
+    if not m:
+        return ''
+    return '.'.join(str(int(x)) for x in re.split(r'[.,]', m.group(1).translate(DIGITS)))
 MAX_PAGE = 60_000  # characters of reading text per page, at most (a block is never cut)
 
 
@@ -56,10 +68,12 @@ def take(text: str, spec: dict, name: str) -> list[dict]:
         i = end + 1
     stack: list[tuple[str, bool, int]] = []  # (label, kept, block id)
     block_id = 0
+    verse = ''  # the verse the source is in, from its last verse block
     while i < len(lines):
         line = lines[i]
         if OPEN.match(line):
             label, span = _label(lines, i)
+            verse = verse_id(label) or verse
             kept = any(p.search(label) for p in keep)
             block_id += 1
             stack.append((label, kept, block_id))
@@ -67,7 +81,7 @@ def take(text: str, spec: dict, name: str) -> list[dict]:
                 depth = sum(1 for x in stack[:-1] if x[1])
                 if depth == 0:
                     start_of[block_id] = len(out)
-                out += [{'text': l, 'kind': 'open', 'label': label, 'block': block_id, 'starts': k == 0 and depth == 0}
+                out += [{'text': l, 'kind': 'open', 'label': label, 'block': block_id, 'starts': k == 0 and depth == 0, 'verse': verse}
                         for k, l in enumerate(lines[i:i + span])]
             i += span
             continue
@@ -86,7 +100,7 @@ def take(text: str, spec: dict, name: str) -> list[dict]:
         if stack:
             label, kept, bid = stack[-1]
             if kept:
-                out.append({'text': line, 'kind': 'body', 'label': label, 'block': bid})
+                out.append({'text': line, 'kind': 'body', 'label': label, 'block': bid, 'verse': verse})
         elif spec.get('loose') and line.strip():
             out.append({'text': line, 'kind': 'loose', 'label': '', 'block': None})
         i += 1
@@ -159,9 +173,17 @@ def collect(texts: list[tuple[str, str]], spec: dict) -> tuple[str, list[dict]]:
         rows = take(text, spec, path)
         key, title, item = place(path, root, spec)
         heading = front_title(rows)
+        last_verse = None
         for k, r in enumerate(rows):
             n = len(lines) + 1
             starts = r.get('starts') and spec.get('page_by') != 'dir'
+            if starts:
+                # A verse's blocks (its Sanskrit and its translation) stay on
+                # one page: a page may only begin where a new verse begins.
+                v = r.get('verse') or ''
+                if v and v == last_verse:
+                    starts = False
+                last_verse = v
             # A very long block (a whole chapter's translation) may break
             # between its paragraphs, never inside one.
             overflow = units and units[-1]['size'] >= cap and r['kind'] == 'body' and not r['text'].strip()
@@ -179,7 +201,8 @@ def collect(texts: list[tuple[str, str]], spec: dict) -> tuple[str, list[dict]]:
                 units[-1]['size'] += len(r['text'])
             caption = next((c for p, c in captions if r['label'] and p.search(r['label'])), '')
             lines.append({'no': n, 'text': r['text'], 'kind': r['kind'], 'block': (path, r['block']) if r['block'] else None,
-                          'lang': lang, 'caption': caption, 'item': item, 'path': path})
+                          'lang': lang, 'caption': caption, 'item': item, 'path': path,
+                          'verse': r.get('verse', ''), 'label': r['label'], 'starts': bool(r.get('starts'))})
     text = ''.join(l['text'] for l in lines)
     # Units -> pages.
     pages: list[dict] = []

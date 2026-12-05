@@ -11,20 +11,33 @@ import re
 
 
 class LineReplay(HTMLParser):
-    """Read exact original line text from semantic HTML without rewriting it."""
+    """Read exact original line text from semantic HTML without rewriting it.
+
+    Lines are put back in the order of their numbers (id="lN"), not the
+    order they are shown in: a page may show a verse's Sanskrit before the
+    translation that precedes it in the source. Every number must appear
+    exactly once and the numbers must run without a gap."""
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.active=False
-        self.parts=[]
+        self.active=None
+        self.lines={}
         self.count=0
     def handle_starttag(self,tag,attrs):
-        if tag=='span' and re.fullmatch(r'l\d+',dict(attrs).get('id') or ''):
-            if self.active:raise ValueError('Nested original source lines')
-            self.active=True;self.count+=1
+        m=re.fullmatch(r'l(\d+)',dict(attrs).get('id') or '') if tag=='span' else None
+        if m:
+            if self.active is not None:raise ValueError('Nested original source lines')
+            n=int(m.group(1))
+            if n in self.lines:raise ValueError(f'Source line {n} shown twice')
+            self.active=n;self.lines[n]=[];self.count+=1
     def handle_data(self,data):
-        if self.active:self.parts.append(data)
+        if self.active is not None:self.lines[self.active].append(data)
     def handle_endtag(self,tag):
-        if tag=='span' and self.active:self.active=False  # source lines hold text only, never nested spans
+        if tag=='span' and self.active is not None:self.active=None  # source lines hold text only, never nested spans
+    @property
+    def parts(self):
+        keys=sorted(self.lines)
+        if keys and keys!=list(range(keys[0],keys[0]+len(keys))):raise ValueError('Source lines missing from a page')
+        return [''.join(self.lines[k]) for k in keys]
 
 
 class PageLinks(HTMLParser):
@@ -115,7 +128,7 @@ def check(out: Path) -> dict:
                 path=out/(book['base'].lstrip('/') if family=='texts' else f'{family}/{slug}/')/f'{n}/index.html'
                 if not path.is_file():raise ValueError(f'{slug}: missing reading page {n}')
                 replay=LineReplay();replay.feed(path.read_bytes().decode('utf-8'))
-                if replay.active:raise ValueError(f'{slug}: unclosed source line')
+                if replay.active is not None:raise ValueError(f'{slug}: unclosed source line')
                 expected_lines=segment['last_line']-segment['first_line']+1
                 if replay.count!=expected_lines:raise ValueError(f'{slug}: line count changed in reading page {n}')
                 combined.append(''.join(replay.parts));total+=replay.count;start+=1

@@ -177,6 +177,23 @@ h1,h2{overflow-wrap:break-word}
 .vh{font-size:1.1rem;font-weight:400;margin:2.2em 0 .6em;padding-top:.8em;border-top:1px solid var(--rule);color:var(--quiet)}
 .vh-num{color:var(--red);margin-right:.4em}
 .vh [lang=sa]{font-family:var(--deva)}
+.vu{margin:2.2em 0 0;padding-top:1.4em;border-top:1px solid var(--rule)}
+.vu:first-of-type{border-top:0;padding-top:0}
+.vu-num{text-align:center;color:var(--red);font-size:.85rem;letter-spacing:.1em;margin:0 0 .2em!important;font-variant-numeric:lining-nums}
+.vu .vb-sa{margin-top:.5em}
+.vu .vb-en{margin-top:1.3em}
+.vnum{font-family:var(--serif,inherit);color:var(--red);font-size:.75rem;letter-spacing:.08em;margin:.6em 0 0!important;opacity:.85}
+.sa-run{font-family:var(--deva);text-align:center;line-height:1.85}
+.sa-iast{font-family:inherit;font-style:normal;color:var(--ink)}
+.cm-head{font-variant:small-caps;letter-spacing:.06em;color:var(--red);font-size:.9em;margin:1.4em 0 .3em!important}
+.vn{font-weight:400;color:var(--red)}
+.gv{margin:1.25em 0 0}
+.gv>p{margin:0}
+.gv .vu-num{margin-bottom:.15em!important}
+.gv .ref{display:none}
+.pg{font-style:normal;font-size:.7em;color:var(--quiet)}
+.jn{font-style:normal;color:var(--quiet);opacity:.55}
+.vh-whole{text-align:center;font-variant:small-caps;letter-spacing:.06em}
 .mk{display:none}
 .poetic-lines{line-height:1.8}
 .pager{display:flex;justify-content:space-between;gap:1rem;max-width:40rem;margin:4.5rem auto 0;padding:0 1.5rem;font-family:var(--display);font-style:italic;font-size:1.35rem}

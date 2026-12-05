@@ -20,7 +20,7 @@ import sys
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'scripts'))
 from fetch import validate_gita, validate_pg, validate_git_file, english_files, MAX_COMMENTARY  # noqa: E402
-from gretil import validate_text as validate_gretil, segment as segment_gretil  # noqa: E402
+from gretil import validate_text as validate_gretil, segment as segment_gretil, chapters as gretil_chapters, REF as GRETIL_REF  # noqa: E402
 from translit import to_iast  # noqa: E402
 import vishvasa  # noqa: E402
 
@@ -631,7 +631,209 @@ def md_inline(escaped: str) -> str:
     return MD_QUOTE.sub(lambda m: MD_MARK.format('&gt;'), t)
 
 
+VV_RANGE = re.compile(r'\bvv?\.\s*(\d+)\s*[–-]\s*(\d+)')
+
+
+def _verse_last(v: str) -> int | None:
+    m = re.search(r'(\d+)$', v or '')
+    return int(m.group(1)) if m else None
+
+
+def block_segments(page: dict) -> tuple[list[str], list[dict]]:
+    """Split a vishvAsa page into its source blocks, in source order. Lines
+    outside every block (front matter) come back on their own, unshown."""
+    meta = page['meta']
+    lead: list[str] = []
+    segs: list[dict] = []
+    for number, line in page['lines']:
+        m = meta[number]
+        if m['kind'] == 'open' and m.get('starts'):
+            segs.append({'block': m['block'], 'verse': m.get('verse', ''), 'label': m.get('label', ''),
+                             'caption': m['caption'], 'lang': '', 'rows': [], 'closed': False})
+        if m['kind'] == 'front' or (m['block'] is None and m['kind'] != 'loose'):
+            lead.append(f'<span class="g" aria-hidden="true"><span id="l{number}">{e(line)}</span></span>')
+            continue
+        if m['kind'] == 'loose':
+            if not segs or segs[-1]['block'] is not None:
+                segs.append({'block': None, 'verse': '', 'label': '', 'caption': '', 'lang': m['lang'], 'rows': [], 'closed': False})
+        elif not segs or segs[-1]['block'] is None:
+            # A page that begins inside a long block (split between paragraphs).
+            segs.append({'block': m['block'], 'verse': m.get('verse', ''), 'label': m.get('label', ''),
+                         'caption': '', 'lang': '', 'rows': [], 'closed': False})
+        seg = segs[-1]
+        seg['rows'].append((number, line, m))
+        if not seg['lang'] and m['kind'] in ('body', 'loose') and line.strip() and m['lang']:
+            seg['lang'] = m['lang']
+        if m['kind'] == 'close' and m['block'] == seg['block']:
+            seg['closed'] = True
+    for seg in segs:
+        seg['lang'] = seg['lang'] or 'en'
+    return lead, segs
+
+
+IAST_MARK = re.compile(r'[āīūṛṝḷṃṁḥṅñṭḍṇśṣĀĪŪṚṜḶṂṀḤṄÑṬḌṆŚṢ]')
+EN_WORDS = re.compile(r'\b(?:the|of|and|is|to|in|that|by|this|which|with|as|for|be|are|it|he|not|from)\b', re.I)
+COMMENT_HEAD = re.compile(r'^\s*[\w’\'. ]{0,40}\b(?:Commentary|Bhāṣya|Bhashya)\b[^.]{0,20}:?\s*$')
+VERSE_NO = re.compile(r'^(\s*)(\d+(?:\s*[-–]\s*\d+)?\.)(?=\s)')
+
+
+def line_kind(line: str) -> str:
+    """How an English-block line reads: 'iast' (a Sanskrit verse in Roman
+    letters, quoted in the book), 'head' (a commentary's own heading), or
+    'en'. Only how the line is shown changes, never its text."""
+    words = re.findall(r'[^\W\d_]+', line)
+    marked = sum(1 for w in words if IAST_MARK.search(w))
+    if marked and ('|' in line or '॥' in line) and len(EN_WORDS.findall(line)) == 0:
+        return 'iast'
+    if len(words) >= 3:
+        if marked * 10 >= len(words) * 3 and len(EN_WORDS.findall(line)) * 12 < len(words):
+            return 'iast'
+    if COMMENT_HEAD.match(line):
+        return 'head'
+    return 'en'
+
+
+def render_segment(seg: dict, *, number: str = '') -> str:
+    """One source block: its own language, its lines exactly, wrapper lines
+    unshown. `number` is the site's own verse label for a Sanskrit block."""
+    lang = seg['lang']
+    cls = ('vb-sa' if lang == 'sa' else 'vb-en') + ('' if seg['block'] else ' vb-loose')
+    out = [f'<section class="vb {cls}"{" lang=\"sa\"" if lang == "sa" else ""}>']
+    if number:
+        out.append(f'<p class="vnum" lang="en" aria-label="Verse {e(number)}">{e(number)}</p>')
+    if seg['caption']:
+        out.append(f'<p class="vcap" lang="en">{e(seg["caption"])}</p>')
+    para: list[str] = []
+    run = {'lang': lang}
+
+    def flush() -> None:
+        if para:
+            # Within one block, lines in the other language (Sanskrit quoted
+            # in an English commentary, say) are marked as such.
+            attr = {'sa': ' class="sa-run" lang="sa"', 'iast': ' class="sa-run sa-iast" lang="sa-Latn"',
+                    'head': ' class="cm-head"', 'en': ' lang="en"'}[run['lang']] if run['lang'] != lang else ''
+            out.append(f'<p{attr}>{"".join(para)}</p>'); para.clear()
+
+    for n, line, m in seg['rows']:
+        if m['kind'] in ('open', 'close') or not line.strip():
+            flush()
+            out.append(f'<span class="g" aria-hidden="true"><span id="l{n}">{e(line)}</span></span>')
+            continue
+        line_lang = m['lang'] or lang
+        if line_lang == 'en':
+            line_lang = line_kind(line)
+            if line_lang == 'en' and lang != 'en':
+                line_lang = 'en'
+        if line_lang != run['lang'] or line_lang == 'head':
+            flush(); run['lang'] = line_lang
+        shown = md_inline(e(line))
+        if line_lang == 'en':
+            shown = VERSE_NO.sub(lambda v: f'{v.group(1)}<b class="vn">{v.group(2)}</b>', shown, count=1)
+        para.append(f'<span id="l{n}">{shown}</span>')
+    flush()
+    out.append('</section>')
+    return ''.join(out)
+
+
+def verse_units(segs: list[dict]) -> tuple[list[dict], list[dict]]:
+    """Group blocks by verse, as the source places them: a translation and
+    the Sanskrit it renders form one unit, whichever comes first in the file.
+    A translation that names a range ('vv. 4–5') takes those verses; one that
+    names none takes the verses up to the next translation. A translation of
+    the whole chapter (placed before any verse) is returned separately."""
+    units: list[dict] = []
+    whole: list[dict] = []
+    for seg in segs:
+        v = seg['verse']
+        if not v:
+            if seg['lang'] == 'en' and seg['block'] is not None:
+                whole.append(seg)
+            else:
+                units.append({'verses': [''], 'sa': [seg] if seg['lang'] == 'sa' else [], 'en': [] if seg['lang'] == 'sa' else [seg], 'end': None})
+            continue
+        last = units[-1] if units else None
+        if last and v in last['verses']:
+            last['sa' if seg['lang'] == 'sa' else 'en'].append(seg)
+            if seg['lang'] != 'sa':
+                r = VV_RANGE.search(seg['label'] or '')
+                if r: last['end'] = int(r.group(2))
+            continue
+        if seg['lang'] != 'sa':
+            r = VV_RANGE.search(seg['label'] or '')
+            units.append({'verses': [v], 'sa': [], 'en': [seg], 'end': int(r.group(2)) if r else None})
+            continue
+        if last and last['en'] and last['verses'][-1]:
+            n = _verse_last(v)
+            covered = (n is not None and n <= last['end']) if last['end'] is not None else True
+            if covered:
+                last['verses'].append(v); last['sa'].append(seg); continue
+        units.append({'verses': [v], 'sa': [seg], 'en': [], 'end': None})
+    return units, whole
+
+
+def verse_label(verses: list[str], strip: int = 0) -> str:
+    vs = ['.'.join(v.split('.')[strip:]) for v in verses if v]
+    if not vs:
+        return ''
+    if len(vs) == 1:
+        return vs[0]
+    a, b = vs[0], vs[-1]
+    pa, pb = a.split('.'), b.split('.')
+    if len(pa) == len(pb) and pa[:-1] == pb[:-1]:
+        return f'{a}–{pb[-1]}'
+    return f'{a}–{b}'
+
+
 def block_prose(page: dict) -> str:
+    """A vishvAsa reading page, presented by its content: verse by verse,
+    each verse's number, then its Sanskrit, then the translation of it. A
+    translation of the whole chapter follows the chapter's verses. Every
+    source line is on the page exactly once, unchanged; only the order in
+    which blocks are shown follows the verse (check.py replays lines by their
+    numbers). Headings, numbers and captions are the site's own words,
+    outside every source line."""
+    headings = page.get('headings', {})
+    lead, segs = block_segments(page)
+    out: list[str] = list(lead)
+    if headings:
+        # Verse-per-file books (Manu): each file is one verse, already in
+        # the order of number, text, commentary.
+        return block_prose_in_order(page)
+    units, whole = verse_units(segs)
+    # Numbers shared by every verse on the page (book and chapter, which the
+    # page title already gives) are left off: '1.2.3' shows as '3'.
+    ids = [v.split('.') for u in units for v in u['verses'] if v]
+    strip = 0
+    if ids:
+        shortest = min(len(x) for x in ids)
+        while strip < shortest - 1 and all(x[strip] == ids[0][strip] for x in ids):
+            strip += 1
+    seen: set[str] = set()
+    for u in units:
+        label = verse_label(u['verses'], strip)
+        anchor = u['verses'][0]
+        open_tag = '<article class="vu"'
+        if anchor and anchor not in seen:
+            open_tag += f' id="v{e(anchor)}"'; seen.add(anchor)
+        out.append(open_tag + '>')
+        many = len([v for v in u['verses'] if v]) > 1
+        if label and not many:
+            out.append(f'<p class="vu-num" aria-label="Verse {e(label)}">{e(label)}</p>')
+        elif label:
+            out.append(f'<p class="vu-num" aria-label="Verses {e(label)}">{e(label)}</p>')
+        for seg in u['sa']:
+            out.append(render_segment(seg))
+        for seg in u['en']:
+            out.append(render_segment(seg))
+        out.append('</article>')
+    if whole:
+        out.append('<h2 class="vh vh-whole">Translation of the chapter</h2>' if units else '')
+        for seg in whole:
+            out.append(render_segment(seg))
+    return ''.join(out)
+
+
+def block_prose_in_order(page: dict) -> str:
     """A vishvAsa reading page: each block (a Sanskrit verse, or the
     translator's English) is its own section with its own language. Block
     wrapper and front-matter lines stay in the page, unshown, so the page
@@ -709,7 +911,7 @@ def book_parts(book: dict, parts: list[dict], prefix: str) -> str:
 
 
 def contents_block(book: dict, pages: list[dict], prefix: str) -> str:
-    if book.get('segments')=='blocks' and all(p['title'] for p in pages):
+    if (book.get('segments')=='blocks' or 'verses' in pages[0]) and all(p['title'] for p in pages):
         # Named divisions (Book 3 · Chapter 4): one fold per top division
         # when there are many, so the contents never become a wall.
         def item(i, p, name):
@@ -866,17 +1068,19 @@ def render_reading_page(book: dict, page: dict, index: int, total: int, *, prefi
     unit = 'Chapter' if chapters else 'Page'
     options = reader_controls(links=book_links(prefix, 'Contents' if blocks else 'All chapters' if chapters else 'All reading pages', slug_for_sources))
     heading = f'Chapter {index} of {total}' if chapters else f'Reading page {index} of {total}'
-    if blocks:
+    if blocks or ('verses' in page and page.get('title')):
         heading = e(page['title']) if page.get('title') else f'Page {index} of {total}'
     if chapters and page.get('title'):
         label += f'<p class="gloss">{e(page["title"])}</p>'
     end_note = ('Chapters follow the translator’s own chapter endings.' if chapters
                 else 'Divisions follow the source files; long ones are split into pages between passages.' if blocks
+                else 'Chapters and verse numbers follow the e-text’s own references; long chapters are split between verses.' if 'verses' in page and page.get('title')
+                else 'Verse numbers are the e-text’s own; pages are split between verses.' if page.get('verses')
                 else 'Reading pages are technical divisions, not chapters.')
     tl = f' lang="{lang}"' if lang != 'en' else ''
     body=f'''<div class="reader" data-reading-page data-book-id="{e(book['slug'])}" data-part="{index}" data-part-total="{total}" data-reading-base="{e(prefix)}" data-default-lines="{'true' if default_lines else 'false'}">
 <header class="reader-head"><p class="smallcaps">{heading}</p><h1{tl}>{e(book['title'])}</h1>{label}</header>
-<div class="reader-paper" data-reader-text><div class="reader-prose {prose_class}" lang="{lang}" data-source-lines>{block_prose(page) if blocks else reading_paragraphs(page, lang=lang)}</div></div>
+<div class="reader-paper" data-reader-text><div class="reader-prose {prose_class}" lang="{lang}" data-source-lines>{block_prose(page) if blocks else verse_lines_page(page) if page.get('verses') else reading_paragraphs(page, lang=lang)}</div></div>
 {pager(prefix, index, total, unit)}
 <p class="end-note">{end_note} <a href="/sources/#{e(slug_for_sources)}">Edition and licence</a></p></div>'''
     return body, options
@@ -997,11 +1201,58 @@ def render_gretil_index(book: dict, pages: list[dict], companions: dict[str,str]
                     structured=book_ld(book['title'], prefix, 'sa-Latn', desc, license_url=book.get('license_url','')))
 
 
+# The e-text's own reference, with the danda after it, or a number that opens
+# the line ('1.3.1/.'): kept in the line, not shown, since the verse number
+# above says the same.
+SHOWN_REF = re.compile(GRETIL_REF.pattern + r'(?:/0)?(?:\s*(?://|\|\||\||॥))?' + r'|^\s*\d+(?:\.\d+){1,3}[a-z]?\s*/\.?')
+PAGE_MARK = re.compile(r'\(p\.\s*\d+\)')
+
+
+def verse_lines_page(page: dict) -> str:
+    """A GRETIL page by verse: each verse's number, then its lines. Lines
+    that belong to no verse (headings, colophons) stand on their own. The
+    e-text's reference ('BhP_01.01.001') stays in its line, shown quietly."""
+    starts = page.get('verses', {})
+    ends = page.get('verse_ends', set())
+    out: list[str] = []
+    para: list[str] = []
+    inside = False
+
+    def flush() -> None:
+        if para:
+            out.append(f'<p>{"".join(para)}</p>'); para.clear()
+
+    for number, line in page['lines']:
+        if number in starts:
+            flush()
+            if inside:
+                out.append('</div>')
+            out.append(f'<div class="gv" id="v{number}"><p class="vu-num" aria-label="Verse {e(starts[number])}">{e(starts[number])}</p>')
+            inside = True
+        if not line.strip():
+            flush()
+            out.append(f'<span class="g" aria-hidden="true"><span id="l{number}">{e(line)}</span></span>')
+        else:
+            shown = SHOWN_REF.sub(lambda m: f'<i class="ref">{m.group(0)}</i>', e(line))
+            shown = PAGE_MARK.sub(lambda m: f'<i class="pg">{m.group(0)}</i>', shown)
+            shown = shown.replace('^', '<i class="jn">^</i>')
+            para.append(f'<span id="l{number}">{shown}</span>')
+        if number in ends and inside:
+            flush(); out.append('</div>'); inside = False
+    flush()
+    if inside:
+        out.append('</div>')
+    return ''.join(out)
+
+
 def render_gretil_part(book: dict, page: dict, index: int, total: int) -> str:
     prefix=f"/works/{book['slug']}/"
     body, options = render_reading_page(book, page, index, total, prefix=prefix, lang='sa-Latn',
-        prose_class='sanskrit-lines', default_lines=True, slug_for_sources=book['slug'],
-        label=f'<p class="quiet">Source lines {page["first_line"]}–{page["last_line"]}</p>')
+        prose_class='sanskrit-lines', default_lines=not page.get('verses'), slug_for_sources=book['slug'],
+        label='' if page.get('title') else f'<p class="quiet">Source lines {page["first_line"]}–{page["last_line"]}</p>')
+    if page.get('title'):
+        return document(f'{book["title"]} · {page["title"]}',f'{page["title"]} of {book["title"]}, in IAST Sanskrit.',body,f'{prefix}{index}/',
+                        crumb=(book['title'], prefix), options=options, offline_book=(prefix, total))
     return document(f'{book["title"]}, page {index}',f'IAST Sanskrit reading page {index} of {book["title"]}.',body,f'{prefix}{index}/',
                     crumb=(book['title'], prefix), options=options, offline_book=(prefix, total))
 
@@ -1296,7 +1547,8 @@ def build(source_dir: Path, out: Path, manifest: dict | None = None) -> dict:
     for item in manifest['gretil']:
         raw = (source_dir / f"gretil-{item['slug']}.txt").read_bytes()
         gretil[item['slug']] = {'raw':raw, 'text':validate_gretil(raw, item), 'pages':None}
-        gretil[item['slug']]['pages'] = segment_gretil(gretil[item['slug']]['text'])
+        text = gretil[item['slug']]['text']
+        gretil[item['slug']]['pages'] = gretil_chapters(text) or segment_gretil(text)
     receipts = {'schema': 2, 'receipts': [
         {'file': name, 'sha256': hashlib.sha256((source_dir / name).read_bytes()).hexdigest(), 'bytes': (source_dir / name).stat().st_size}
         for name in ['gita-verses.json', 'gita-chapters.json', 'gita-commentary.json'] + english_source_names + [f"gretil-{b['slug']}.txt" for b in manifest['gretil']]

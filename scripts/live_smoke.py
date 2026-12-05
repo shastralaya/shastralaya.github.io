@@ -17,7 +17,7 @@ EXPECTED={
     '/gita/swarupananda/2/': ('<main id="main">','reader-paper','Swami Swarupananda'),
     '/gita/shankara/2/': ('<main id="main">','class="commentary"','data-compare'),
     '/search/': ('<main id="main">','data-verse-search','data-search-scope'),
-    '/works/ramanuja-gita-bhashya/': ('<main id="main">','Rāmānuja', 'Reading pages'),
+    '/works/ramanuja-gita-bhashya/': ('<main id="main">','Rāmānuja', 'contents-title'),
     '/works/isha-upanishad-sankara/': ('<main id="main">','Śaṅkara', 'Swami Paramananda'),
 }
 
