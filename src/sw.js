@@ -296,17 +296,23 @@ async function unpackPart(part, expected, cache, onPage, alive) {
   const head = JSON.parse(new TextDecoder().decode(bytes.subarray(0, cut)));
   if (head.pack !== 2 || !Array.isArray(head.pages) || head.pages.length !== expected.length) throw new Error('Not a pack');
   let at = cut + 1;
+  const pages = [];
   for (let i = 0; i < head.pages.length; i++) {
     const [url, length] = head.pages[i];
     if (url !== expected[i] || !Number.isSafeInteger(length) || at + length > bytes.length) throw new Error('Unexpected page in pack');
-    await cache.put(url, new Response(bytes.slice(at, at + length), {headers: {'Content-Type': 'text/html; charset=utf-8', [GZ]: '1'}}));
+    pages.push([url, at, length]);
     at += length;
-    onPage(url);
-    alive();
   }
   if (at !== bytes.length) throw new Error('The download was cut short');
+  // Every page of the part is stored at once rather than one after another.
+  await Promise.all(pages.map(async ([url, from, length]) => {
+    await cache.put(url, new Response(bytes.slice(from, from + length), {headers: {'Content-Type': 'text/html; charset=utf-8', [GZ]: '1'}}));
+    onPage(url);
+  }));
+  alive();
 }
 
+const PART_LANES = 6;
 async function savePacked(entry, urls, progress, alive) {
   // Without (de)compression in this browser, pages come one by one instead.
   if (!CAN_GZ) throw new Error('No gzip support');
@@ -315,18 +321,28 @@ async function savePacked(entry, urls, progress, alive) {
   const kept = await keptSet(cache);
   let done = urls.filter(u => kept.has(u)).length;
   progress?.(done, urls.length);
+  const todo = [];
   for (const part of entry.parts) {
     const slice = urls.slice(part.first, part.first + part.count);
     if (slice.length !== part.count) throw new Error('Not a pack');
-    if (slice.every(u => kept.has(u))) continue;
-    alive();
-    await unpackPart(part, slice, cache, url => { if (!kept.has(url)) { kept.add(url); progress?.(++done, urls.length); } }, alive);
+    if (!slice.every(u => kept.has(u))) todo.push([part, slice]);
   }
+  // Several parts download side by side, so a big book fills the connection
+  // instead of waiting for each part in turn.
+  let next = 0;
+  const lane = async () => {
+    while (next < todo.length) {
+      alive();
+      const [part, slice] = todo[next++];
+      await unpackPart(part, slice, cache, url => { if (!kept.has(url)) { kept.add(url); progress?.(++done, urls.length); } }, alive);
+    }
+  };
+  await Promise.all(Array.from({length: Math.min(PART_LANES, todo.length)}, lane));
 }
 
 // Pages not in a pack (single chapters, or an old pack list) are fetched
-// a few at a time: fewer on a slow connection.
-async function keepMany(urls, progress, alive = () => {}, lanes = 4) {
+// several at a time, never fewer because the connection looks slow.
+async function keepMany(urls, progress, alive = () => {}, lanes = 8) {
   let next = 0, done = 0;
   const lane = async () => {
     while (next < urls.length) {
@@ -336,7 +352,7 @@ async function keepMany(urls, progress, alive = () => {}, lanes = 4) {
       progress?.(++done, urls.length);
     }
   };
-  await Promise.all(Array.from({length: Math.max(1, Math.min(lanes, 6, urls.length))}, lane));
+  await Promise.all(Array.from({length: Math.max(1, Math.min(Math.max(lanes, 8), 12, urls.length))}, lane));
 }
 
 async function keepSearch(base) {
@@ -421,7 +437,7 @@ async function handle(data, port) {
   if (data.type === 'save-book' || data.type === 'remove-book') {
     const book = validBook(data);
     if (!book) throw new Error('Not a book in this library');
-    if (data.type === 'save-book') await saveBook(book.base, book.total, book.pages, progress, Number(data.lanes) || 4);
+    if (data.type === 'save-book') await saveBook(book.base, book.total, book.pages, progress, Number(data.lanes) || 8);
     else await removeBook(book.base, book.total, book.pages);
   } else if (data.type === 'save-work') {
     if (typeof data.work !== 'string' || !/^[a-z-]+$/.test(data.work)) throw new Error('Not a work in this library');
