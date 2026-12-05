@@ -88,6 +88,22 @@ def check(out: Path) -> dict:
         rows=json.loads((out/shard['file'].lstrip('/')).read_text(encoding='utf-8'))
         if len(rows)!=shard['rows']:raise ValueError(f'{shard["id"]}: search row count differs')
         if shard['id']=='gita' and len(rows)!=701:raise ValueError('Gītā search index incomplete')
+    # The search overview may only skip a text that cannot match: every run
+    # of two or three folded letters in a sample of each text's lines is set.
+    import base64,sys
+    sys.path.insert(0,str(Path(__file__).resolve().parent))
+    from build import search_fold
+    view=json.loads((out/'search/overview.json').read_text(encoding='utf-8'))
+    if view.get('v')!=1 or view['ids']!=[x['id'] for x in shards]:raise ValueError('Search overview differs from the search list')
+    bits={g:base64.b64decode(b) for g,b in view['g'].items()}
+    for i,shard in enumerate(shards):
+        rows=json.loads((out/shard['file'].lstrip('/')).read_text(encoding='utf-8'))
+        for row in rows[::max(1,len(rows)//25)]:
+            f=search_fold(row[3] if shard['id']=='gita' else row[2])
+            for n in (2,3):
+                for k in range(len(f)-n+1):
+                    b=bits.get(f[k:k+n])
+                    if not b or not b[i>>3]&(1<<(i&7)):raise ValueError(f'Search overview would skip {shard["id"]} for {f[k:k+n]!r}')
     originals=[p for p in (out/'downloads').glob('*.txt')]
     if len(originals)!=n_en+n_sa:raise ValueError(f'Expected exactly {n_en} English plus {n_sa} Sanskrit originals')
     for family,records in [('texts',english),('works',gretil)]:
@@ -114,19 +130,24 @@ def check(out: Path) -> dict:
     packs=json.loads((out/'packs/index.json').read_text(encoding='utf-8'))
     if not packs['books'] or 'gita' not in packs['works']:raise ValueError('Offline packs missing')
     def pack_pages(entry):
-        if not re.fullmatch(r'/packs/[a-z0-9-]+\.[0-9a-f]{12}\.json\.gz',entry['file']):raise ValueError(f'Unsafe pack path {entry["file"]}')
-        data=(out/entry['file'].lstrip('/')).read_bytes()
-        if hashlib.sha256(data).hexdigest()[:12]!=entry['file'].rsplit('.',3)[1]:raise ValueError(f'{entry["file"]}: hash differs')
-        lines=gzip.decompress(data).decode('utf-8').splitlines()
-        head=json.loads(lines[0]);rows=[json.loads(x) for x in lines[1:]]
-        if head!={'pack':1,'bases':entry['bases'],'pages':entry['pages']} or len(rows)!=entry['pages']:raise ValueError(f'{entry["file"]}: header differs')
-        for url,body in rows:
-            if not any(url.startswith(b) and re.fullmatch(r'(?:\d+/)?',url[len(b):]) for b in entry['bases']):raise ValueError(f'{entry["file"]}: stray page {url}')
-            if (out/url.lstrip('/')/'index.html').read_text(encoding='utf-8')!=body:raise ValueError(f'{entry["file"]}: {url} differs from the published page')
-        return [u for u,_ in rows]
+        urls=[]
+        if entry['pages']!=sum(p['count'] for p in entry['parts']):raise ValueError(f'{entry["bases"]}: pack parts do not add up')
+        for part in entry['parts']:
+            if not re.fullmatch(r'/packs/[a-z0-9-]+\.\d+\.[0-9a-f]{12}\.pack',part['file']):raise ValueError(f'Unsafe pack path {part["file"]}')
+            if part['first']!=len(urls):raise ValueError(f'{part["file"]}: parts out of order')
+            data=(out/part['file'].lstrip('/')).read_bytes()
+            if hashlib.sha256(data).hexdigest()[:12]!=part['file'].rsplit('.',2)[1] or len(data)!=part['bytes']:raise ValueError(f'{part["file"]}: hash differs')
+            cut=data.index(b'\n');head=json.loads(data[:cut]);body=data[cut+1:]
+            if head.get('pack')!=2 or len(head['pages'])!=part['count'] or sum(n for _,n in head['pages'])!=len(body):raise ValueError(f'{part["file"]}: header differs')
+            at=0
+            for url,n in head['pages']:
+                if not any(url.startswith(b) and re.fullmatch(r'(?:\d+/)?',url[len(b):]) for b in entry['bases']):raise ValueError(f'{part["file"]}: stray page {url}')
+                if gzip.decompress(body[at:at+n])!=(out/url.lstrip('/')/'index.html').read_bytes():raise ValueError(f'{part["file"]}: {url} differs from the published page')
+                at+=n;urls.append(url)
+        return urls
     book_rows={base:pack_pages(entry) for base,entry in packs['books'].items()}
     for base,urls in book_rows.items():
-        if urls[0]!=base or len(urls)!=len(set(urls)):raise ValueError(f'{base}: pack pages out of order')
+        if urls!=[base]+[f'{base}{n}/' for n in range(1,len(urls))]:raise ValueError(f'{base}: pack pages out of order')
     for work,entry in packs['works'].items():
         if pack_pages(entry)!=[u for b in entry['bases'] for u in book_rows[b]]:raise ValueError(f'{work}: work pack differs from its books')
     for page in html_files:

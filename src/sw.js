@@ -12,6 +12,11 @@
  * - Source files: the exact original files can be kept separately from the
  *   reading copies, one source at a time or all together.
  * - Search indexes: content-addressed file names, so a cached copy is exact.
+ * - Kept pages and search indexes are stored gzip-compressed (about a fifth
+ *   of their size) and unpacked when read; a page unpacks in well under a
+ *   millisecond. Browsers without (De)CompressionStream store them as they are.
+ * - Long downloads can be paused at any moment ('pause'); every page kept
+ *   so far stays, and a resumed download skips them.
  * No analytics, no third-party requests, nothing leaves the browser.
  */
 'use strict';
@@ -31,6 +36,31 @@ const PRECACHE = [
   '/assets/fonts/cormorant-garamond-latin-ext-400-italic.woff2',
 ];
 const BOOKS = 'shastralaya-books-v1';
+const GZ = 'X-Shastralaya-Gzip';
+const CAN_GZ = typeof CompressionStream === 'function' && typeof DecompressionStream === 'function';
+
+// Store a response compressed, marked so it is unpacked when read.
+async function store(cache, key, response) {
+  if (!CAN_GZ || response.headers.get(GZ)) { await cache.put(key, response); return; }
+  const type = response.headers.get('Content-Type') || 'text/html; charset=utf-8';
+  const blob = await new Response(response.body.pipeThrough(new CompressionStream('gzip'))).blob();
+  await cache.put(key, new Response(blob, {headers: {'Content-Type': type, [GZ]: '1'}}));
+}
+// A stored response as the browser should see it.
+function plain(hit) {
+  if (!hit || !hit.headers.get(GZ)) return hit;
+  return new Response(hit.body.pipeThrough(new DecompressionStream('gzip')),
+    {status: 200, headers: {'Content-Type': hit.headers.get('Content-Type') || 'text/html; charset=utf-8'}});
+}
+
+// Pausing: every long job notes the pause count when it starts and stops at
+// the next page once it changes. What was stored before that stays.
+let pauses = 0;
+const PAUSED = 'Paused';
+function guard() {
+  const mine = pauses;
+  return () => { if (pauses !== mine) throw new Error(PAUSED); };
+}
 const SOURCES = 'shastralaya-sources-v1';
 const SOURCE_URL = /^\/downloads\/[a-z0-9-]+\.(?:txt|json)$/;
 const SEARCH_FILE = /^\/search\/index\/[a-z0-9-]+\.[0-9a-f]{12}\.json$/;
@@ -82,7 +112,7 @@ async function networkFirst(request) {
     const response = await fetch(request);
     if (response.ok) {
       if ((await getPrefs()).keepRead !== false) {
-        await cache.put(request, response.clone());
+        await store(cache, request, response.clone());
         trim(PAGES, PAGE_LIMIT);
       }
       await refreshKept(BOOKS, request, response);
@@ -92,7 +122,7 @@ async function networkFirst(request) {
     // A search or a shared link may carry ?q=…; the kept page is the same.
     const cached = await cache.match(request) || await caches.match(request) ||
       await caches.match(request, {ignoreSearch: true});
-    if (cached) return cached;
+    if (cached) return plain(cached);
     return new Response(
       '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
       '<title>Offline · Śāstrālaya</title><link rel="stylesheet" href="/assets/style.css">' +
@@ -107,7 +137,7 @@ async function networkFirst(request) {
 // online, so a kept copy never lags far behind the published text.
 async function refreshKept(cacheName, request, response) {
   const kept = await caches.open(cacheName);
-  if (await kept.match(request)) await kept.put(request, response.clone());
+  if (await kept.match(request)) await store(kept, request, response.clone());
 }
 
 async function staleWhileRevalidate(request, cacheName) {
@@ -141,12 +171,12 @@ async function checkForUpdate(request, kept) {
   try { fresh = await fetch(request.url, {credentials: 'same-origin', cache: 'no-cache'}); }
   catch (_) { return false; }  // Offline: the kept copy is all there is.
   if (!fresh.ok || fresh.redirected) return false;
-  const [now, before] = await Promise.all([fresh.clone().text(), kept.text()]);
+  const [now, before] = await Promise.all([fresh.clone().text(), plain(kept).text()]);
   if (now === before) return false;
   const key = new URL(request.url); key.search = '';
   for (const name of PAGE_CACHES) {
     const cache = await caches.open(name);
-    if (await cache.match(key.href)) await cache.put(key.href, fresh.clone());
+    if (await cache.match(key.href)) await (name === CORE ? cache.put(key.href, fresh.clone()) : store(cache, key.href, fresh.clone()));
   }
   return true;
 }
@@ -172,7 +202,7 @@ function keptFirst(event) {
       if (changed && request.mode === 'navigate') return tellUpdated(event.resultingClientId || event.clientId);
     });
     event.waitUntil(check);
-    return found.hit;
+    return plain(found.hit);
   });
 }
 
@@ -190,16 +220,16 @@ self.addEventListener('fetch', event => {
     }).catch(async () => (await caches.open(SOURCES).then(c => c.match(url.pathname))) || Response.error()));
   } else if (SEARCH_FILE.test(url.pathname)) {
     event.respondWith(caches.open(SEARCH).then(async cache =>
-      (await cache.match(request)) || fetch(request).then(response => {
-        if (response.ok) cache.put(request, response.clone());
+      plain(await cache.match(request)) || fetch(request).then(async response => {
+        if (response.ok) await store(cache, request, response.clone());
         return response;
       })));
-  } else if (url.pathname === '/search/index.json') {
+  } else if (url.pathname === '/search/index.json' || url.pathname === '/search/overview.json') {
     // Must match the current shard names, so prefer the network.
-    event.respondWith(caches.open(SEARCH).then(cache => fetch(request).then(response => {
-      if (response.ok) cache.put(request, response.clone());
+    event.respondWith(caches.open(SEARCH).then(cache => fetch(request).then(async response => {
+      if (response.ok) await store(cache, request, response.clone());
       return response;
-    }).catch(async () => (await cache.match(request)) || Response.error())));
+    }).catch(async () => plain(await cache.match(request)) || Response.error())));
   } else if (url.pathname.startsWith('/assets/')) {
     event.respondWith(staleWhileRevalidate(request, CORE));
   }
@@ -234,14 +264,17 @@ async function keep(cacheName, url) {
   if (seen) { await cache.put(url, seen); return; }
   const response = await fetch(url, {credentials: 'same-origin'});
   if (!response.ok) throw new Error(`${url}: ${response.status}`);
-  await cache.put(url, response);
+  // Source files stay exactly as they are; pages and indexes are compressed.
+  await (cacheName === SOURCES ? cache.put(url, response) : store(cache, url, response));
 }
 
-// Packs: one file per book (and one per work with several versions). It is
-// read as a stream, and each page is stored as it arrives, as its own page,
-// so chapter-by-chapter keeping and removing work exactly as before.
-const PACK_FILE = /^\/packs\/[a-z0-9-]+\.[0-9a-f]{12}\.json\.gz$/;
-const PACK_PAGE = /^(?:[0-9]+\/)?$/;
+// Packs: each book (and each work with several versions) comes as a few
+// pack files of about 1 MB. A pack is one JSON header line naming its pages
+// and their byte lengths, then each page as its own gzip member. Pages are
+// stored exactly as they arrive, still compressed, each as its own page, so
+// chapter-by-chapter keeping and removing work as before. A pack whose pages
+// are all kept already is skipped, so a paused download loses at most one.
+const PACK_FILE = /^\/packs\/[a-z0-9-]+\.\d+\.[0-9a-f]{12}\.pack$/;
 async function packIndex() {
   try {
     const response = await fetch('/packs/index.json', {cache: 'no-cache'});
@@ -249,65 +282,61 @@ async function packIndex() {
   } catch (_) { return null; }
 }
 
-async function unpack(entry, bases, progress) {
-  if (!entry || !PACK_FILE.test(entry.file)) throw new Error('No pack');
-  // Packs are gzip files. Browsers without DecompressionStream fall back to
-  // fetching the pages one by one (the caller catches this error).
-  if (typeof DecompressionStream !== 'function') throw new Error('No gzip support');
-  const response = await fetch(entry.file);
-  if (!response.ok || !response.body) throw new Error(`${entry.file}: ${response.status}`);
-  const cache = await caches.open(BOOKS);
-  // Peek at the first bytes: if a server already decoded the gzip for us,
-  // read the text as it is; otherwise decompress it as it streams in.
-  const [peek, body] = response.body.tee();
-  const peeker = peek.getReader();
-  const first = await peeker.read();
-  peeker.cancel().catch(() => {});  // stop the peek branch from buffering the rest
-  const gz = first.value && first.value[0] === 0x1f && first.value[1] === 0x8b;
-  const stream = gz ? body.pipeThrough(new DecompressionStream('gzip')) : body;
-  const reader = stream.pipeThrough(new TextDecoderStream()).getReader();
-  const allowed = url => bases.some(base => url.startsWith(base) && PACK_PAGE.test(url.slice(base.length)));
-  let buffer = '', header = null, done = 0;
-  const take = async line => {
-    const row = JSON.parse(line);
-    if (!header) {
-      if (row.pack !== 1 || !Number.isSafeInteger(row.pages)) throw new Error('Not a pack');
-      header = row; return;
-    }
-    const [url, html] = row;
-    if (typeof url !== 'string' || typeof html !== 'string' || !allowed(url)) throw new Error('Unexpected page in pack');
-    await cache.put(url, new Response(html, {headers: {'Content-Type': 'text/html; charset=utf-8'}}));
-    progress?.(++done, header.pages);
-  };
-  for (;;) {
-    const {value, done: end} = await reader.read();
-    if (value) {
-      buffer += value;
-      let cut;
-      while ((cut = buffer.indexOf('\n')) >= 0) {
-        const line = buffer.slice(0, cut);
-        buffer = buffer.slice(cut + 1);
-        if (line) await take(line);
-      }
-    }
-    if (end) break;
+async function keptSet(cache) {
+  return new Set((await cache.keys()).map(r => new URL(r.url).pathname));
+}
+
+async function unpackPart(part, expected, cache, onPage, alive) {
+  if (!part || !PACK_FILE.test(part.file)) throw new Error('No pack');
+  const response = await fetch(part.file);
+  if (!response.ok) throw new Error(`${part.file}: ${response.status}`);
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  alive();
+  const cut = bytes.indexOf(10);
+  const head = JSON.parse(new TextDecoder().decode(bytes.subarray(0, cut)));
+  if (head.pack !== 2 || !Array.isArray(head.pages) || head.pages.length !== expected.length) throw new Error('Not a pack');
+  let at = cut + 1;
+  for (let i = 0; i < head.pages.length; i++) {
+    const [url, length] = head.pages[i];
+    if (url !== expected[i] || !Number.isSafeInteger(length) || at + length > bytes.length) throw new Error('Unexpected page in pack');
+    await cache.put(url, new Response(bytes.slice(at, at + length), {headers: {'Content-Type': 'text/html; charset=utf-8', [GZ]: '1'}}));
+    at += length;
+    onPage(url);
+    alive();
   }
-  if (buffer.trim()) await take(buffer);
-  if (!header || done !== header.pages) throw new Error('The download was cut short');
+  if (at !== bytes.length) throw new Error('The download was cut short');
+}
+
+async function savePacked(entry, urls, progress, alive) {
+  // Without (de)compression in this browser, pages come one by one instead.
+  if (!CAN_GZ) throw new Error('No gzip support');
+  if (!entry || !Array.isArray(entry.parts) || entry.pages !== urls.length) throw new Error('No pack');
+  const cache = await caches.open(BOOKS);
+  const kept = await keptSet(cache);
+  let done = urls.filter(u => kept.has(u)).length;
+  progress?.(done, urls.length);
+  for (const part of entry.parts) {
+    const slice = urls.slice(part.first, part.first + part.count);
+    if (slice.length !== part.count) throw new Error('Not a pack');
+    if (slice.every(u => kept.has(u))) continue;
+    alive();
+    await unpackPart(part, slice, cache, url => { if (!kept.has(url)) { kept.add(url); progress?.(++done, urls.length); } }, alive);
+  }
 }
 
 // Pages not in a pack (single chapters, or an old pack list) are fetched
-// several at a time.
-async function keepMany(urls, progress) {
+// a few at a time: fewer on a slow connection.
+async function keepMany(urls, progress, alive = () => {}, lanes = 4) {
   let next = 0, done = 0;
   const lane = async () => {
     while (next < urls.length) {
+      alive();
       const url = urls[next++];
       await keep(BOOKS, url);
       progress?.(++done, urls.length);
     }
   };
-  await Promise.all(Array.from({length: Math.min(6, urls.length)}, lane));
+  await Promise.all(Array.from({length: Math.max(1, Math.min(lanes, 6, urls.length))}, lane));
 }
 
 async function keepSearch(base) {
@@ -315,28 +344,33 @@ async function keepSearch(base) {
   if (file) await keep(SEARCH, file);
 }
 
-async function saveBook(base, total, pages, progress) {
+const fatal = err => err && (err.message === PAUSED || /quota/i.test(String((err.name || '') + err.message)));
+
+async function saveBook(base, total, pages, progress, lanes) {
+  const alive = guard();
   const urls = bookUrls(base, total, pages);
   let packed = false;
   if (!pages) {
     const index = await packIndex();
     const entry = index?.books?.[base];
     if (entry && entry.pages === urls.length) {
-      try { await unpack(entry, [base], progress); packed = true; }
-      catch (err) { if (/quota/i.test(String(err && (err.name || '') + err.message))) throw err; }
+      try { await savePacked(entry, urls, progress, alive); packed = true; }
+      catch (err) { if (fatal(err)) throw err; }
     }
   }
-  if (!packed) await keepMany(urls, progress);
+  alive();
+  if (!packed) await keepMany(urls, progress, alive, lanes);
   // A whole book also brings its search index (Sanskrit texts only).
   if (!pages) await keepSearch(base);
 }
 
 // Every version of one work in one download (the Gītā and its explanations).
-async function saveWork(work, progress) {
+async function saveWork(work, totals, progress) {
+  const alive = guard();
   const index = await packIndex();
   const entry = index?.works?.[work];
-  if (!entry || !Array.isArray(entry.bases) || !entry.bases.every(b => typeof b === 'string' && BOOK_BASE.test(b))) throw new Error('No pack for this work');
-  await unpack(entry, entry.bases, progress);
+  if (!entry || !Array.isArray(entry.bases) || !entry.bases.every(b => typeof b === 'string' && BOOK_BASE.test(b) && Number.isSafeInteger(totals?.[b]))) throw new Error('No pack for this work');
+  await savePacked(entry, entry.bases.flatMap(b => bookUrls(b, totals[b])), progress, alive);
   for (const base of entry.bases) await keepSearch(base);
   return {bases: entry.bases};
 }
@@ -387,11 +421,15 @@ async function handle(data, port) {
   if (data.type === 'save-book' || data.type === 'remove-book') {
     const book = validBook(data);
     if (!book) throw new Error('Not a book in this library');
-    if (data.type === 'save-book') await saveBook(book.base, book.total, book.pages, progress);
+    if (data.type === 'save-book') await saveBook(book.base, book.total, book.pages, progress, Number(data.lanes) || 4);
     else await removeBook(book.base, book.total, book.pages);
   } else if (data.type === 'save-work') {
     if (typeof data.work !== 'string' || !/^[a-z-]+$/.test(data.work)) throw new Error('Not a work in this library');
-    return saveWork(data.work, progress);
+    const totals = {};
+    for (const b of Array.isArray(data.books) ? data.books.map(validBook).filter(Boolean) : []) totals[b.base] = b.total;
+    return saveWork(data.work, totals, progress);
+  } else if (data.type === 'pause') {
+    pauses++;
   } else if (data.type === 'save-source' || data.type === 'remove-source') {
     if (typeof data.url !== 'string' || !SOURCE_URL.test(data.url)) throw new Error('Not a source file');
     if (data.type === 'save-source') await keep(SOURCES, data.url);

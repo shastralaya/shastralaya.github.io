@@ -226,6 +226,23 @@
       });
       pending.set(book.id,job);return job;
     };
+    // Which texts can hold a query at all: one bit per text for every run of
+    // two or three folded letters in it. A text is skipped only when a run of
+    // the query's letters appears nowhere in it, so no match is ever missed.
+    let overviewJob=null;
+    const overview=()=>overviewJob||(overviewJob=fetch('/search/overview.json').then(r=>{if(!r.ok)throw Error('No overview');return r.json();}).then(data=>{
+      if(data?.v!==1||!Array.isArray(data.ids))throw Error('Overview malformed');
+      const pos=new Map(data.ids.map((id,i)=>[id,i]));const deva=new Set(data.deva||[]);const cache=new Map();
+      const bits=g=>{if(!cache.has(g)){const b=data.g[g];cache.set(g,b?Uint8Array.from(atob(b),c=>c.charCodeAt(0)):null);}return cache.get(g);};
+      return {may(id,folded,devanagari){
+        const i=pos.get(id);if(i===undefined)return true;
+        if(devanagari&&deva.has(id))return true;
+        if(folded.length<2)return false;
+        const n=Math.min(3,folded.length);
+        for(let k=0;k+n<=folded.length;k++){const b=bits(folded.slice(k,k+n));if(!b||!(b[i>>3]&(1<<(i&7))))return false;}
+        return true;
+      }};
+    }).catch(err=>{overviewJob=null;throw err;}));
     const syncUrl=()=>{
       const params=new URLSearchParams();
       if(verseSearch.value.trim())params.set('q',verseSearch.value.trim());
@@ -236,54 +253,67 @@
     const render=async()=>{
       const run=++generation;
       const raw=verseSearch.value.trim();
-      target.replaceChildren();
+      target.replaceChildren();document.querySelector('.search-more')?.remove();
       if(raw.length<2){status.textContent='';if(hint)hint.hidden=false;return;}
       const isRef=/^\d{1,2}\.\d{1,2}$/.test(raw);
       const folded=fold(/[ऀ-ॿ]/.test(raw)?toIast(raw):raw);
       const devanagari=/[ऀ-ॿ]/.test(raw)?raw.replace(/\s+/g,' '):'';
       if(!isRef&&folded.length<2&&!devanagari){status.textContent='Enter at least two letters.';return;}
       const pick=scope?.value||'';
-      const chosen=pick.startsWith('shelf:')?books.filter(b=>`shelf:${b.shelf}`===pick):pick?books.filter(b=>b.id===pick):books;
-      let found=0,done=0,missed=0;
+      let chosen=pick.startsWith('shelf:')?books.filter(b=>`shelf:${b.shelf}`===pick):pick?books.filter(b=>b.id===pick):books;
       if(hint)hint.hidden=true;
+      // Open only the texts that can contain the query (see the overview).
+      if(!isRef&&chosen.length>1){
+        const view=await overview().catch(()=>null);
+        if(run!==generation)return;
+        if(view)chosen=chosen.filter(b=>b.kind==='gita'||view.may(b.id,folded,devanagari));
+      }
+      let found=0,shown=0,done=0,missed=0,limit=LIMIT,at=0,busy=false;
+      const more=document.createElement('button');more.type='button';more.className='link-button search-more';more.textContent='Show more';
       const show=(book,rows)=>{
         for(const row of rows){
           const hit=book.kind==='gita'&&isRef?row.ref===raw:
             (folded.length>=2&&row.hay.includes(folded))||(devanagari&&row.text.includes(devanagari));
           if(!hit)continue;
-          found++;if(found>LIMIT)continue;
+          found++;
           const link=document.createElement('a');link.className='search-result';link.href=row.url;
           const excerpt=document.createElement('p');
           excerpt.lang=book.kind==='gita'?'sa':'sa-Latn';excerpt.textContent=row.text;
           const ref=document.createElement('small');ref.textContent=`${book.book} · ${row.ref}`;
-          link.append(excerpt,ref);target.append(link);
+          link.append(excerpt,ref);
+          // Past the limit, results wait behind Show more, in order.
+          if(shown<limit){target.append(link);shown++;}else held.push(link);
         }
       };
-      let stopped=false;
+      const held=[];
       const report=()=>{
-        // With hundreds of texts, stop opening more indexes once the page is
-        // full; the reader can narrow the search to one shelf or text.
-        if(stopped){status.textContent=`More than ${LIMIT} passages, showing the first ${LIMIT}. ${chosen.length-done} more ${chosen.length-done===1?'text was':'texts were'} not searched: choose a shelf or a text to search it.`;return;}
-        const more=done<chosen.length?' · still searching…':'';
-        const away=missed&&done>=chosen.length?(navigator.onLine===false?' · Offline, so only the books you have opened were searched.':` · ${missed} ${missed===1?'text':'texts'} could not be reached.`):'';
-        status.textContent=`${found} ${found===1?'passage':'passages'}${found>LIMIT?`, showing the first ${LIMIT}`:''}${more}${away}`;
+        const left=chosen.length-done;
+        const waiting=left>0&&!busy;
+        const away=missed&&!left?(navigator.onLine===false?' · Offline, so only the texts kept on this device were searched.':` · ${missed} ${missed===1?'text':'texts'} could not be reached.`):'';
+        status.textContent=`${found} ${found===1?'passage':'passages'}${found>shown?`, showing ${shown}`:''}`+
+          (busy&&left?' · still searching…':waiting?` · ${left} more ${left===1?'text':'texts'} may contain it`:'')+away;
+        if(found>shown||waiting){if(!more.isConnected)target.after(more);}else more.remove();
       };
-      report();
-      // Gītā first (small, most searched), then the rest as each index arrives.
-      for(const book of chosen){
-        if(isRef&&book.kind!=='gita'){done++;report();continue;}
-        try{
-          const rows=await loadBook(book);
-          if(run!==generation)return;
-          show(book,rows);
-        }catch{
-          if(run!==generation)return;
-          missed++;
+      // Gītā first (small, most searched), then the rest as each index
+      // arrives, until the page holds `limit` results; Show more carries on.
+      const go=async()=>{
+        busy=true;report();
+        while(at<chosen.length&&shown<limit){
+          const book=chosen[at++];
+          if(isRef&&book.kind!=='gita'){done++;continue;}
+          try{const rows=await loadBook(book);if(run!==generation)return;show(book,rows);}
+          catch{if(run!==generation)return;missed++;}
+          done++;report();
         }
-        done++;
-        if(found>LIMIT&&done<chosen.length){stopped=true;report();return;}
-        report();
-      }
+        busy=false;report();
+      };
+      more.onclick=()=>{
+        if(run!==generation)return;
+        limit+=LIMIT;
+        while(held.length&&shown<limit){target.append(held.shift());shown++;}
+        go();
+      };
+      go();
     };
     let timer;
     const schedule=()=>{clearTimeout(timer);timer=setTimeout(()=>{syncUrl();render();},160);};
@@ -359,11 +389,12 @@
       document.body.append(node);return node;
     };
     return {
-      progress(text,done,of){
+      progress(text,done,of,{action,onAction}={}){
         const n=make();clearTimeout(timer);n.hidden=false;n.classList.add('is-running');
-        n.querySelector('.keep-text').textContent=of?`${text} · ${Math.round(done/of*100)}%`:text;
-        n.querySelector('.keep-bar>span').style.width=of?`${Math.max(3,done/of*100)}%`:'0';
-        n.querySelector('.keep-action').hidden=true;
+        n.querySelector('.keep-text').textContent=of?`${text} · ${Math.min(100,Math.round(done/of*100))}%`:text;
+        n.querySelector('.keep-bar>span').style.width=of?`${Math.min(100,Math.max(3,done/of*100))}%`:'0';
+        const b=n.querySelector('.keep-action');b.hidden=!action;
+        if(action){b.textContent=action;b.onclick=()=>onAction?.();}
       },
       say(text,{action,onAction,stay}={}){
         const n=make();clearTimeout(timer);n.hidden=false;n.classList.remove('is-running');
@@ -545,6 +576,90 @@
   const why=err=>/quota/i.test(String(err&&(err.name||'')+err.message))?'This device has no more room for offline copies. What was kept so far stays.':
     navigator.onLine===false?'The connection dropped. What was kept so far stays; press again to carry on.':'Something interrupted the download. What was kept so far stays; press again to carry on.';
   const fmt=n=>n>=1e7?`${Math.round(n/1e6)} MB`:n>=1e6?`${(n/1e6).toFixed(1)} MB`:`${Math.max(1,Math.round(n/1e3))} KB`;
+  // Downloads that can be paused and resumed at any moment, even after the
+  // browser is closed: the books still to keep are listed on this device,
+  // every page already kept stays, and none is fetched twice. Fewer files
+  // come at once on a slow connection or with data saver on.
+  const DL='shastralaya-downloads';
+  const loadQ=()=>{try{const q=JSON.parse(storage.get(DL)||'null');return q&&Array.isArray(q.jobs)&&q.jobs.length?q:null;}catch{return null;}};
+  const saveQ=q=>storage.set(DL,q&&q.jobs.length?JSON.stringify(q):'');
+  const lanesNow=()=>{const c=navigator.connection;if(c?.saveData||/2g$/.test(c?.effectiveType||''))return 1;if(c?.effectiveType==='3g')return 2;return 3;};
+  const isPause=err=>/Paused/.test(String(err&&err.message));
+  const isQuota=err=>/quota/i.test(String(err&&(err.name||'')+err.message));
+  const dl={running:false,done:0,pages:0,watchers:new Set()};
+  const tell=()=>{for(const f of dl.watchers)f();};
+  const pauseDownloads=()=>{
+    const q=loadQ();if(q){q.state='paused';saveQ(q);}
+    worker?.then(()=>ask({type:'pause'})).catch(()=>{});
+    pill.say('Paused. Everything kept so far stays.',{action:'Resume',onAction:resumeDownloads});tell();
+  };
+  const resumeDownloads=()=>{const q=loadQ();if(!q)return;q.state='running';q.retries=0;saveQ(q);runDownloads();tell();};
+  const cancelDownloads=()=>{saveQ(null);worker?.then(()=>ask({type:'pause'})).catch(()=>{});pill.hide();tell();};
+  const enqueue=(jobs,label)=>{
+    const q=loadQ()||{state:'running',jobs:[],label,pages:0,done:0};
+    if(q.jobs.length)q.label='your downloads';
+    for(const j of jobs)if(!q.jobs.some(x=>x.key===j.key)){q.jobs.push(j);q.pages+=j.pages;}
+    q.state='running';q.retries=0;saveQ(q);runDownloads();tell();
+  };
+  async function runDownloads(){
+    if(dl.running||!worker)return;
+    if(!loadQ()||loadQ().state!=='running')return;
+    if(navigator.onLine===false){
+      addEventListener('online',()=>runDownloads(),{once:true});
+      pill.say('Waiting for a connection. The download carries on by itself.');return;
+    }
+    const go=async()=>{
+      await worker;
+      const q=loadQ();if(!q||q.state!=='running'||dl.running)return;
+      dl.running=true;navigator.storage?.persist?.().catch(()=>{});
+      const partial=new Map(),taken=new Set();let painted=false,failure=null;
+      const paint=()=>{
+        if(painted)return;painted=true;
+        requestAnimationFrame(()=>{
+          painted=false;const now=loadQ();if(!now||now.state!=='running')return;
+          dl.pages=now.pages;dl.done=Math.min(now.pages,now.done+[...partial.values()].reduce((a,b)=>a+b,0));
+          pill.progress(`Keeping ${now.label}`,dl.done,dl.pages,{action:'Pause',onAction:pauseDownloads});tell();
+        });
+      };
+      paint();
+      const lane=async()=>{
+        for(;;){
+          const cur=loadQ();if(!cur||cur.state!=='running'||failure)return;
+          const job=cur.jobs.find(j=>!taken.has(j.key));if(!job)return;taken.add(job.key);
+          const onPage=d=>{partial.set(job.key,Math.min(job.pages,d));paint();};
+          try{
+            if(job.work){
+              try{await ask({type:'save-work',work:job.work,books:job.books},onPage);}
+              catch(err){if(isPause(err)||isQuota(err))throw err;let at=0;for(const b of job.books){await ask({type:'save-book',base:b.base,total:b.total,lanes:lanesNow()},d=>onPage(at+d));at+=b.total+1;}}
+            }else await ask({type:'save-book',base:job.base,total:job.total,lanes:lanesNow()},onPage);
+            for(const b of job.books||[job])storage.set(keptKey(b.base),String(b.total));
+            const after=loadQ();
+            if(after){after.jobs=after.jobs.filter(j=>j.key!==job.key);after.done=Math.min(after.pages,after.done+job.pages);after.retries=0;saveQ(after);}
+          }catch(err){failure=failure||err;}
+          finally{partial.delete(job.key);paint();}
+        }
+      };
+      await Promise.all(Array.from({length:lanesNow()},lane));
+      dl.running=false;
+      const q2=loadQ();
+      if(!failure&&!q2){pill.say(`Kept: ${q.label==='your downloads'?'your downloads':q.label} can be read offline.`);}
+      else if(failure&&!isPause(failure)&&q2){
+        if(isQuota(failure)){q2.state='paused';q2.why='This device has no more room for offline copies. What was kept so far stays.';saveQ(q2);pill.say(q2.why);}
+        else if(navigator.onLine===false){addEventListener('online',()=>runDownloads(),{once:true});pill.say('The connection dropped. The download carries on by itself when you are back online.');}
+        else{
+          q2.retries=(q2.retries||0)+1;
+          if(q2.retries<=3){saveQ(q2);setTimeout(runDownloads,4000*q2.retries);}
+          else{q2.state='paused';q2.why='Something kept interrupting the download. What was kept so far stays; press Resume to carry on.';saveQ(q2);pill.say(q2.why,{action:'Resume',onAction:resumeDownloads});}
+        }
+      }else if(!failure&&q2&&q2.state==='running')setTimeout(runDownloads,0);  // more was added meanwhile
+      tell();
+    };
+    // One tab downloads at a time; the others just show it.
+    if(navigator.locks?.request)navigator.locks.request('shastralaya-downloads',{ifAvailable:true},lock=>lock?go():null);
+    else go();
+  }
+  addEventListener('storage',event=>{if(event.key===DL){tell();if(loadQ()?.state==='running')runDownloads();}});
+  if(worker&&loadQ()?.state==='running')worker.then(()=>runDownloads());
   if(worker){
     const base=document.body.dataset.offlineBase||'';
     const total=Number(document.body.dataset.offlineTotal);
@@ -611,7 +726,7 @@
   }
   function setupOfflinePage(page){
     for(const s of page.querySelectorAll('[data-offline-controls]'))s.hidden=false;
-    const items=[...page.querySelectorAll('[data-offline-item]')].map(node=>({node,base:node.dataset.base,total:Number(node.dataset.total),title:node.querySelector('.offline-title')?.textContent||'',have:[]}))
+    const items=[...page.querySelectorAll('[data-offline-item]')].map(node=>({node,base:node.dataset.base,total:Number(node.dataset.total),bytes:Number(node.dataset.bytes)||0,title:node.querySelector('.offline-title')?.textContent||'',have:[]}))
       .filter(x=>BOOK_RE.test(x.base)&&Number.isSafeInteger(x.total));
     const sources=[...page.querySelectorAll('[data-source-item]')].map(node=>({node,urls:(node.dataset.urls||'').split(' ').filter(u=>/^\/downloads\/[a-z0-9-]+\.(?:txt|json)$/.test(u)),title:node.querySelector('.offline-title')?.textContent||'',kept:false}));
     const allButton=page.querySelector('[data-offline-all]');
@@ -625,6 +740,15 @@
     const clearButton=page.querySelector('[data-offline-clear]');
     const sourceClearRow=page.querySelector('[data-source-clear-row]');
     const sourceClear=page.querySelector('[data-source-clear]');
+    const pauseRow=page.querySelector('[data-offline-pause-row]');
+    page.querySelector('[data-offline-cancel]')?.addEventListener('click',()=>{cancelDownloads();status.textContent='Download cancelled. What was kept so far stays.';refresh();});
+    const jobOf=it=>({key:it.base,base:it.base,total:it.total,title:it.title,pages:it.total+1});
+    // Room on this device for a download, as the browser reports it.
+    const roomFor=async need=>{
+      try{const est=await navigator.storage?.estimate?.();if(!est||!est.quota)return {ok:true};
+        const free=Math.max(0,est.quota-(est.usage||0));return {ok:need<=free*0.9,free};}
+      catch{return {ok:true};}
+    };
     const setRead=on=>{readToggle.setAttribute('aria-pressed',String(on));readToggle.textContent=on?'On':'Off';};
     ask({type:'get-prefs'}).then(r=>setRead(r.keepRead!==false)).catch(()=>{});
     readToggle.addEventListener('click',async()=>{
@@ -643,7 +767,7 @@
       }catch(err){status.textContent=why(err);}
       lock(false);refresh();
     });
-    let busy=false,stop=false;
+    let busy=false;
     const setAuto=()=>{auto.setAttribute('aria-pressed',String(autoKeep()));auto.textContent=autoKeep()?'On':'Off';};
     setAuto();
     auto.addEventListener('click',()=>{storage.set('shastralaya-autokeep',autoKeep()?'false':'true');setAuto();});
@@ -665,7 +789,7 @@
       const all=items.every(it=>isWhole(it.have,it.total));
       if(clearRow)clearRow.hidden=!items.some(it=>it.have.length);
       if(sourceClearRow)sourceClearRow.hidden=!sources.some(s=>s.kept);
-      if(!busy){
+      if(!busy&&!loadQ()){
         allButton.textContent=all?'The whole library is kept':'Keep the whole library';
         allButton.disabled=all;
         const allSrc=sources.every(s=>s.kept);
@@ -683,54 +807,32 @@
       paint();
     }).catch(()=>{});
     const lock=on=>{busy=on;for(const b of page.querySelectorAll('.offline-list button,[data-offline-chapter]'))b.disabled=on;};
-    const keepBook=async(it,onPage)=>{
-      await ask({type:'save-book',base:it.base,total:it.total},onPage);
-      storage.set(keptKey(it.base),String(it.total));
-    };
-    // The whole library: a few books at a time, each one pack. If none of the
-    // Gītā's versions are kept yet, they all come together in one pack.
+    // The whole library: queued book by book, so it can be paused and
+    // resumed at any time. If none of the Gītā's versions are kept yet, they
+    // all come together in one download.
     allButton.addEventListener('click',async()=>{
-      if(busy){stop=true;allButton.textContent='Stopping after these books…';return;}
-      navigator.storage?.persist?.().catch(()=>{});
+      const q=loadQ();
+      if(q&&q.state==='running'){pauseDownloads();return;}
+      if(q){resumeDownloads();return;}
       const todo=items.filter(it=>!isWhole(it.have,it.total));
-      const pages=todo.reduce((n,it)=>n+it.total+1-it.have.length,0);
-      const gita=todo.filter(it=>it.base.startsWith('/gita/'));
+      if(!todo.length)return;
+      const need=todo.reduce((n,it)=>n+it.bytes*(1-it.have.length/(it.total+1)),0);
+      const room=await roomFor(need);
+      if(!room.ok){status.textContent=`This needs about ${fmt(need)}, but this browser allows only ${fmt(room.free)} more for Śāstrālaya on this device. Keep single books instead, or free some space.`;return;}
       const jobs=[];
-      if(gita.length>1&&gita.every(it=>!it.have.length)&&gita.length===items.filter(it=>it.base.startsWith('/gita/')).length)jobs.push({work:'gita',items:gita});
-      for(const it of todo)if(!jobs[0]?.items.includes(it))jobs.push({items:[it]});
-      const counts=new Map();let finished=0;
-      // Several books arrive at once, so the line names none of them: a
-      // steady count, painted at most once a frame, keeps the page still.
-      let queued=false;
-      const show=()=>{
-        if(queued)return;queued=true;
-        requestAnimationFrame(()=>{
-          queued=false;
-          const done=Math.min(pages,finished+[...counts.values()].reduce((n,x)=>n+x,0));
-          status.textContent=`Keeping the library · ${done.toLocaleString()} of ${pages.toLocaleString()} pages`;
-          pill.progress('Keeping the library',done,pages);
-        });
-      };
-      const runJob=async job=>{
-        const already=job.items.reduce((n,it)=>n+it.have.length,0);
-        const size=job.items.reduce((n,it)=>n+it.total+1,0)-already;
-        const onPage=d=>{counts.set(job,Math.min(size,Math.max(0,d-already)));show();};
-        try{
-          if(job.work){
-            try{await ask({type:'save-work',work:job.work},onPage);}
-            catch(err){if(/quota/i.test(String(err&&err.message)))throw err;let base=0;for(const it of job.items){if(stop)return;await keepBook(it,d=>onPage(base+d));base+=it.total+1;}}
-          }else await keepBook(job.items[0],onPage);
-          for(const it of job.items)storage.set(keptKey(it.base),String(it.total));
-        }finally{counts.delete(job);finished+=size;}
-      };
-      let next=0;stop=false;lock(true);allButton.disabled=false;allButton.textContent='Stop';
-      try{
-        const lane=async()=>{while(!stop&&next<jobs.length)await runJob(jobs[next++]);};
-        await Promise.all([lane(),lane(),lane()]);
-        status.textContent=stop?'Stopped. What was kept so far stays.':'The whole library is on this device. It can be read with no connection.';
-        pill.say(status.textContent);
-      }catch(err){stop=true;status.textContent=why(err);pill.say(status.textContent);}
-      lock(false);await refresh();
+      const gita=todo.filter(it=>it.base.startsWith('/gita/'));
+      if(gita.length>1&&gita.every(it=>!it.have.length)&&gita.length===items.filter(it=>it.base.startsWith('/gita/')).length)
+        jobs.push({key:'work:gita',work:'gita',title:'Bhagavad Gītā',books:gita.map(it=>({base:it.base,total:it.total})),pages:gita.reduce((n,it)=>n+it.total+1,0)});
+      for(const it of todo)if(!jobs[0]?.books?.some(b=>b.base===it.base))jobs.push(jobOf(it));
+      status.textContent=`About ${fmt(need)} to download${room.free?`; ${fmt(room.free)} free for Śāstrālaya on this device`:''}.`;
+      enqueue(jobs,'the library');
+    });
+    dl.watchers.add(()=>{
+      const q=loadQ();
+      if(pauseRow)pauseRow.hidden=!q;
+      if(q?.state==='running'){allButton.disabled=false;allButton.textContent='Pause';status.textContent=`Keeping ${q.label} · ${dl.done.toLocaleString()} of ${q.pages.toLocaleString()} pages`;lock(true);}
+      else if(q){allButton.disabled=false;allButton.textContent='Resume';status.textContent=q.why||`Paused at ${Math.min(q.done,q.pages).toLocaleString()} of ${q.pages.toLocaleString()} pages. Resume whenever you like; nothing kept is lost.`;lock(false);}
+      if(!dl.running){lock(Boolean(q&&q.state==='running'));refresh();}
     });
     page.addEventListener('click',async event=>{
       const button=event.target.closest('button');
@@ -741,7 +843,7 @@
         lock(true);
         try{
           if(whole){await ask({type:'remove-book',base:item.base,total:item.total});storage.set(keptKey(item.base),'removed');status.textContent=`${item.title} removed from this device.`;}
-          else{await keepBook(item,(d,of)=>{status.textContent=`Keeping ${item.title} · ${d} of ${of} pages`;pill.progress(`Keeping ${item.title}`,d,of);});status.textContent=`${item.title} is kept.`;pill.say(status.textContent);}
+          else{lock(false);enqueue([jobOf(item)],item.title);return;}
         }catch(err){status.textContent=why(err);}
         lock(false);refresh();
       }else if(button.matches('[data-offline-chapter]')&&item){
@@ -785,6 +887,6 @@
       catch(err){sourceStatus.textContent=why(err);}
       lock(false);refresh();
     });
-    worker.then(refresh);
+    worker.then(refresh).then(tell);
   }
 })();

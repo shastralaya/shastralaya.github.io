@@ -305,14 +305,26 @@ class PipelineTests(unittest.TestCase):
             packs=json.loads((out/'packs/index.json').read_text(encoding='utf-8'))
             self.assertIn('/gita/shankara/',packs['works']['gita']['bases'])
             self.assertEqual(packs['books']['/gita/']['pages'],19)
-            # A tampered pack must fail the site check.
-            pack=out/packs['books']['/gita/']['file'].lstrip('/')
+            # Packs: header line, then each page as its own gzip member, in
+            # parts of about 1 MB; a tampered page must fail the site check.
+            part=packs['books']['/gita/']['parts'][0]
+            self.assertEqual(part['first'],0)
+            pack=out/part['file'].lstrip('/')
             good=pack.read_bytes()
             import gzip
-            self.assertEqual(good[:2],b'\x1f\x8b')  # packs are gzip files
-            pack.write_bytes(gzip.compress(gzip.decompress(good).replace(b'</main>',b'</main> ',1),mtime=0))
+            cut=good.index(b'\n');head=json.loads(good[:cut])
+            self.assertEqual(head['pack'],2);self.assertEqual(head['pages'][0][0],'/gita/')
+            first=good[cut+1:cut+1+head['pages'][0][1]]
+            self.assertEqual(gzip.decompress(first),(out/'gita/index.html').read_bytes())
+            bad=gzip.compress(gzip.decompress(first).replace(b'</main>',b'</main> ',1),mtime=0)
+            head['pages'][0][1]=len(bad)
+            pack.write_bytes(json.dumps(head).encode()+b'\n'+bad+good[cut+1+len(first):])
             with self.assertRaises(ValueError):check.check(out)
             pack.write_bytes(good)
+            # The search overview never rules out a text that has the words.
+            view=json.loads((out/'search/overview.json').read_text(encoding='utf-8'))
+            self.assertEqual(view['ids'][0],'gita')
+            self.assertEqual(build.search_fold('Kṛṣṇa śaraṇam'),'krsnasaranam')
             for path in live_smoke.EXPECTED:
                 file=out/path.lstrip('/')/'index.html'
                 live_smoke.validate_response(path,file.read_text(encoding='utf-8'))

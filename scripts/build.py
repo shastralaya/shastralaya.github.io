@@ -14,6 +14,7 @@ from collections import defaultdict
 from pathlib import Path
 import re
 import shutil
+import unicodedata
 import sys
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -937,6 +938,49 @@ def search_shards(verse_records: list[dict], manifest: dict, gretil: dict) -> tu
     return index, shards
 
 
+def search_fold(text: str) -> str:
+    """The search box's folding (app.js `fold`), exactly: no diacritics, no
+    spaces or punctuation, common ASCII spellings as their IAST letters."""
+    t = re.sub('[\u0300-\u036f]', '', unicodedata.normalize('NFD', text)).lower()
+    for a, b in (('ṣ', 's'), ('ṭ', 't'), ('ḍ', 'd'), ('ṇ', 'n'), ('ṃ', 'm'), ('ḥ', 'h')):
+        t = t.replace(a, b)
+    t = re.sub('[^a-z0-9]+', '', t)
+    for a, b in (('aa', 'a'), ('ii|ee', 'i'), ('uu|oo', 'u'), ('sh', 's'), ('ch', 'c'), ('ri', 'r')):
+        t = re.sub(a, b, t)
+    return t
+
+
+def search_overview(index: list[dict], shards: dict[str, list]) -> str:
+    """Which texts can hold a search at all, so searching every text opens
+    only those. For each run of two or three folded letters found anywhere in
+    a line: one bit per text. A text is skipped only when some run of the
+    query's letters is in none of its lines, so nothing that matches is ever
+    missed. 'deva' lists texts with Devanagari lines, searched for Devanagari
+    queries as typed."""
+    ids = [x['id'] for x in index]
+    width = (len(ids) + 7) // 8
+    grams: dict[str, bytearray] = {}
+    deva = []
+    for i, entry in enumerate(index):
+        seen: set[str] = set()
+        has_deva = False
+        for row in shards[entry['id']]:
+            text = row[3] if entry['kind'] == 'gita' else row[2]
+            has_deva = has_deva or bool(re.search('[\u0900-\u097f]', row[2]))
+            f = search_fold(text)
+            seen.update(f[k:k + 3] for k in range(len(f) - 2))
+            seen.update(f[k:k + 2] for k in range(len(f) - 1))
+        if has_deva:
+            deva.append(entry['id'])
+        for g in seen:
+            bits = grams.setdefault(g, bytearray(width))
+            bits[i >> 3] |= 1 << (i & 7)
+    import base64
+    data = {'v': 1, 'ids': ids, 'deva': deva,
+            'g': {g: base64.b64encode(bytes(b)).decode('ascii') for g, b in sorted(grams.items())}}
+    return json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n'
+
+
 def render_gretil_index(book: dict, pages: list[dict], companions: dict[str,str] | None = None, english: dict | None = None) -> str:
     prefix=f"/works/{book['slug']}/"
     sub = f'<p class="note" lang="sa-Latn">{e(book["subtitle"])}</p>' if book.get('subtitle') else ''
@@ -1020,28 +1064,41 @@ OFFLINE_CORE = ('index.html', 'gita/index.html', 'search/index.html', 'sources/i
 PACK_WORKS = {'gita': lambda b: b['group'] == 'gita' and b['base'].startswith('/gita/')}
 
 
-def write_packs(out: Path, books: list[dict]) -> None:
-    """Bundle each kept book's pages into one file, so keeping a book is one
-    download instead of one per page. A work with several versions (the Gītā
-    and its explanations) also gets one pack for all of them. Each pack is
-    newline-delimited JSON: a header, then one [url, html] row per page, so
-    the reader's device can store pages as they stream in and never needs the
-    whole file in memory. The pages are byte-identical to the published ones,
-    and the device still keeps them as separate pages, chapter by chapter."""
+PACK_PART = 1_000_000  # bytes per pack file, at most about: a pause loses at most one
+
+
+def write_packs(out: Path, books: list[dict]) -> dict:
+    """Bundle each book's pages into a few pack files, so keeping a book is a
+    handful of downloads instead of one per page, and a paused download loses
+    at most one file (about 1 MB). A work with several versions (the Gītā and
+    its explanations) also gets packs for all of them together.
+
+    A pack file is one JSON header line, {"pack": 2, "pages": [[url, length],
+    ...]}, followed by each page as its own gzip member of that length. The
+    reader's device stores each page still compressed, exactly as it arrives,
+    and unpacks a page only when it is opened; the pages are byte-identical to
+    the published ones once unpacked (check.py verifies this)."""
     def rows(book):
         urls = [book['base']] + [f"{book['base']}{n}/" for n in range(1, book['total'] + 1)]
-        return [(u, (out / u.lstrip('/') / 'index.html').read_text(encoding='utf-8')) for u in urls]
+        return [(u, gzip.compress((out / u.lstrip('/') / 'index.html').read_bytes(), compresslevel=9, mtime=0)) for u in urls]
 
     def emit(name, bases, pages):
-        body = json.dumps({'pack': 1, 'bases': bases, 'pages': len(pages)}, ensure_ascii=False) + '\n'
-        body += ''.join(json.dumps([u, html], ensure_ascii=False) + '\n' for u, html in pages)
-        # Gzip-compressed (mtime 0, so the same pages give the same file): a
-        # reading page is mostly repeated markup, so a pack shrinks to a small
-        # fraction. The offline worker decompresses it as it streams in.
-        data = gzip.compress(body.encode('utf-8'), compresslevel=9, mtime=0)
-        rel = f"packs/{name}.{hashlib.sha256(data).hexdigest()[:12]}.json.gz"
-        write(out, rel, data)
-        return {'file': '/' + rel, 'bases': bases, 'pages': len(pages), 'bytes': len(data)}
+        parts, chunk, size = [], [], 0
+        for row in pages:
+            if chunk and size + len(row[1]) > PACK_PART:
+                parts.append(chunk); chunk, size = [], 0
+            chunk.append(row); size += len(row[1])
+        if chunk:
+            parts.append(chunk)
+        files, first = [], 0
+        for k, chunk in enumerate(parts, 1):
+            head = json.dumps({'pack': 2, 'pages': [[u, len(z)] for u, z in chunk]}, ensure_ascii=False, separators=(',', ':'))
+            data = head.encode('utf-8') + b'\n' + b''.join(z for _, z in chunk)
+            rel = f"packs/{name}.{k}.{hashlib.sha256(data).hexdigest()[:12]}.pack"
+            write(out, rel, data)
+            files.append({'file': '/' + rel, 'first': first, 'count': len(chunk), 'bytes': len(data)})
+            first += len(chunk)
+        return {'parts': files, 'bases': bases, 'pages': len(pages), 'bytes': sum(f['bytes'] for f in files)}
 
     index = {'books': {}, 'works': {}}
     in_work = {b['base'] for b in books if any(member(b) for member in PACK_WORKS.values())}
@@ -1057,6 +1114,7 @@ def write_packs(out: Path, books: list[dict]) -> None:
         if len(members) > 1:
             index['works'][work] = emit(f'{work}-all', members, [r for base in members for r in cache[base]])
     write(out, 'packs/index.json', json.dumps(index, ensure_ascii=False, separators=(',', ':')))
+    return index
 
 
 def render_offline(books: list[dict], core_bytes: int) -> str:
@@ -1077,7 +1135,7 @@ def render_offline(books: list[dict], core_bytes: int) -> str:
                                 f'title="Chapter {n}, {human_size(size)}"><span class="visually-hidden">Chapter </span>{n}</button>'
                                 for n, size in enumerate(b['chapter_bytes'], 1))
                 chapters = f'<div class="offline-chapters" role="group" aria-label="Single chapters">{chips}</div>'
-            rows.append(f'<li class="offline-item" data-offline-item data-base="{e(b["base"])}" data-total="{b["total"]}">'
+            rows.append(f'<li class="offline-item" data-offline-item data-base="{e(b["base"])}" data-total="{b["total"]}" data-bytes="{b["bytes"]}">'
                         f'<span class="offline-title"{tl}>{e(b["title"])}</span><small>{human_size(b["bytes"])}</small>'
                         f'<button type="button" data-offline-toggle aria-pressed="false">Keep</button>{chapters}</li>')
         if rows:
@@ -1105,8 +1163,10 @@ def render_offline(books: list[dict], core_bytes: int) -> str:
 <p class="note" data-offline-unsupported hidden>This browser cannot keep pages for offline reading. Private windows and some older browsers do not allow it.</p>
 <section class="offline-section" data-offline-controls hidden aria-labelledby="offline-reading">
 <h2 id="offline-reading">Reading</h2>
-<p class="offline-whole"><button type="button" class="begin" data-offline-all data-bytes="{reading_total}">Keep the whole library</button><span class="offline-size">{human_size(reading_total)}, every page of all {len(books)} texts and their search</span></p>
+<p class="offline-whole"><button type="button" class="begin" data-offline-all data-bytes="{reading_total}">Keep the whole library</button><span class="offline-size">About {human_size(reading_total)} to download and keep: every page of all {len(books)} texts and their search</span></p>
+<p class="offline-whole" data-offline-pause-row hidden><button type="button" class="link-button" data-offline-cancel>Cancel the download</button></p>
 <p class="offline-status" data-offline-status role="status" aria-live="polite"></p>
+<p class="note offline-hint">You can pause at any time and resume later, even after closing the browser. Nothing already kept is downloaded again.</p>
 <div class="options-row offline-auto"><span>Keep each book I open</span><button type="button" data-offline-auto aria-pressed="true">On</button></div>
 <div class="options-row offline-auto"><span>Keep pages I read</span><button type="button" data-offline-read aria-pressed="true">On</button></div>
 <p class="note offline-hint">With both off, nothing is kept unless you choose it here or in a book’s ⋯ menu. Turning “Keep pages I read” off also removes pages kept that way.</p>
@@ -1314,6 +1374,7 @@ def build(source_dir: Path, out: Path, manifest: dict | None = None) -> dict:
         entry['rows']=len(shards[entry['id']]);entry['bytes']=len(data)
         write(out,entry['file'].lstrip('/'),data)
     write(out,'search/index.json',json.dumps(search_index,ensure_ascii=False,separators=(',',':'))+'\n')
+    write(out,'search/overview.json',search_overview(search_index,shards))
     write(out, '404.html', render_not_found())
     write(out, 'search/index.html', render_search())
     write(out, 'sources/index.html', render_sources(manifest, receipts))
@@ -1321,7 +1382,6 @@ def build(source_dir: Path, out: Path, manifest: dict | None = None) -> dict:
     write(out, 'source-receipts.json', json.dumps(receipts, ensure_ascii=False, indent=2) + '\n')
     # Offline page last, so every size it states is of the files just written.
     size_of = lambda rel: (out / rel.lstrip('/')).stat().st_size
-    dir_size = lambda rel: sum(f.stat().st_size for f in (out / rel.strip('/')).rglob('*') if f.is_file())
     shard_of = {x['base']: x['file'] for x in search_index}
     offline_books = [{'title': 'Bhagavad Gītā', 'base': '/gita/', 'total': 18, 'group': 'gita', 'lang': 'sa',
                       'chapter_bytes': [size_of(f'/gita/{n}/index.html') for n in range(1, 19)],
@@ -1342,16 +1402,16 @@ def build(source_dir: Path, out: Path, manifest: dict | None = None) -> dict:
         offline_books.append({'title': title, 'base': english_base(book), 'total': len(english_pages[book['slug']]),
                               'group': group, 'lang': 'en', 'chapter_bytes': [],
                               'sources': [{'url': f"/downloads/{book['slug']}.txt", 'label': 'text file', 'bytes': len(english[book['slug']]['raw'])}]})
-    def book_size(base):
-        if base == '/gita/':  # its explanations live below it but are kept separately
-            return size_of('/gita/index.html') + sum(size_of(f'/gita/{n}/index.html') for n in range(1, 19))
-        return dir_size(base)
+    # Sizes on the Offline page are what a book costs to keep: its pack files
+    # (pages stay compressed on the device) and its search index, compressed.
+    packs = write_packs(out, offline_books)
+    gz_size = lambda rel: len(gzip.compress((out / rel.lstrip('/')).read_bytes(), compresslevel=6, mtime=0))
     for b in offline_books:
-        b['bytes'] = book_size(b['base']) + (size_of(shard_of[b['base']]) if b['base'] in shard_of else 0)
+        b['bytes'] = packs['books'][b['base']]['bytes'] + (gz_size(shard_of[b['base']]) if b['base'] in shard_of else 0)
+        b['chapter_bytes'] = [len(gzip.compress((out / f"gita/{n}/index.html").read_bytes(), mtime=0)) for n in range(1, len(b['chapter_bytes']) + 1)] if b['chapter_bytes'] else []
     write(out, 'offline/index.html', '')  # placeholder so the core size counts this page
     core = sum(size_of(rel) for rel in OFFLINE_CORE)
     write(out, 'offline/index.html', render_offline(offline_books, core))
-    write_packs(out, offline_books)
     lastmod = site_lastmod()
     paths = ['/','/gita/','/search/','/sources/','/offline/'] + [f'/gita/{n}/' for n in range(1,19)] + [f"/gita/{k}/" for k, *_ in GITA_COMMENTARIES] + [f"/gita/{k}/{n}/" for k, *_ in GITA_COMMENTARIES for n in range(1,19)] + [english_base(b) for b in manifest['english']] + [f"{english_base(b)}{n}/" for b in manifest['english'] for n in range(1,len(english_pages[b['slug']])+1)] + [f"/works/{b['slug']}/" for b in manifest['gretil']] + [f"/works/{b['slug']}/{n}/" for b in manifest['gretil'] for n in range(1,len(gretil[b['slug']]['pages'])+1)]
     write(out, 'sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{SITE_ORIGIN}{p}</loc><lastmod>{lastmod}</lastmod></url>\n' for p in paths) + '</urlset>\n')
