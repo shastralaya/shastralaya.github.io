@@ -31,6 +31,23 @@ const SOURCES = 'shastralaya-sources-v1';
 const SOURCE_URL = /^\/downloads\/[a-z0-9-]+\.(?:txt|json)$/;
 const SEARCH_FILE = /^\/search\/index\/[a-z0-9-]+\.[0-9a-f]{12}\.json$/;
 const PAGE_LIMIT = 400;
+const PREFS = 'shastralaya-prefs';
+const PREFS_URL = '/__shastralaya-prefs.json';
+// The reader can turn off keeping pages just because they were read.
+let prefs = null;
+async function getPrefs() {
+  if (prefs) return prefs;
+  try {
+    const hit = await (await caches.open(PREFS)).match(PREFS_URL);
+    prefs = hit ? await hit.json() : {};
+  } catch (_) { prefs = {}; }
+  return prefs;
+}
+async function setPrefs(next) {
+  prefs = {...(await getPrefs()), ...next};
+  await (await caches.open(PREFS)).put(PREFS_URL, new Response(JSON.stringify(prefs), {headers: {'Content-Type': 'application/json'}}));
+  if (prefs.keepRead === false) await caches.delete(PAGES);
+}
 const BOOK_LIMIT = 2000;
 const BOOK_BASE = /^\/(?:gita(?:\/[a-z-]+)?|texts\/[a-z0-9-]+|works\/[a-z0-9-]+)\/$/;
 // A commentary chapter read by the Compare panel (a plain fetch, not a navigation).
@@ -60,8 +77,10 @@ async function networkFirst(request) {
   try {
     const response = await fetch(request);
     if (response.ok) {
-      await cache.put(request, response.clone());
-      trim(PAGES, PAGE_LIMIT);
+      if ((await getPrefs()).keepRead !== false) {
+        await cache.put(request, response.clone());
+        trim(PAGES, PAGE_LIMIT);
+      }
       await refreshKept(BOOKS, request, response);
     }
     return response;
@@ -224,6 +243,13 @@ async function handle(data, port) {
     if (typeof data.url !== 'string' || !SOURCE_URL.test(data.url)) throw new Error('Not a source file');
     if (data.type === 'save-source') await keep(SOURCES, data.url);
     else await (await caches.open(SOURCES)).delete(data.url);
+  } else if (data.type === 'clear-reading') {
+    // Everything kept for reading: whole books, chapters, read pages, search.
+    for (const name of [BOOKS, PAGES, SEARCH]) await caches.delete(name);
+  } else if (data.type === 'set-prefs') {
+    await setPrefs({keepRead: data.keepRead !== false});
+  } else if (data.type === 'get-prefs') {
+    return {keepRead: (await getPrefs()).keepRead !== false};
   } else if (data.type === 'status') {
     const books = (Array.isArray(data.books) ? data.books : []).map(validBook).filter(Boolean).slice(0, 100);
     const sources = (Array.isArray(data.sources) ? data.sources : []).filter(u => typeof u === 'string' && SOURCE_URL.test(u)).slice(0, 100);

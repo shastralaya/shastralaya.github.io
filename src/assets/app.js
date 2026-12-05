@@ -467,7 +467,13 @@
     if(headerInstall)headerInstall.hidden=false;
     const row=document.querySelector('[data-install-row]');if(row)row.hidden=false;
   });
-  headerInstall?.addEventListener('click',install);
+  const firefoxAndroid=/Firefox\//.test(navigator.userAgent)&&/Android/.test(navigator.userAgent);
+  const standaloneNow=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  headerInstall?.addEventListener('click',()=>{
+    if(installPrompt)install();
+    else pill.say('In Firefox, open the ⋮ menu, then choose “Install” or “Add to Home screen”.');
+  });
+  if(headerInstall&&firefoxAndroid&&!standaloneNow)headerInstall.hidden=false;
   addEventListener('appinstalled',()=>{
     if(headerInstall)headerInstall.hidden=true;
     const row=document.querySelector('[data-install-row]');if(row)row.hidden=true;
@@ -579,6 +585,27 @@
     const sourceStatus=page.querySelector('[data-source-status]');
     const storageNote=page.querySelector('[data-offline-storage]');
     const auto=page.querySelector('[data-offline-auto]');
+    const readToggle=page.querySelector('[data-offline-read]');
+    const clearRow=page.querySelector('[data-offline-clear-row]');
+    const clearButton=page.querySelector('[data-offline-clear]');
+    const setRead=on=>{readToggle.setAttribute('aria-pressed',String(on));readToggle.textContent=on?'On':'Off';};
+    ask({type:'get-prefs'}).then(r=>setRead(r.keepRead!==false)).catch(()=>{});
+    readToggle.addEventListener('click',async()=>{
+      const on=readToggle.getAttribute('aria-pressed')!=='true';
+      try{await ask({type:'set-prefs',keepRead:on});setRead(on);
+        pill.say(on?'Pages you read will be kept for offline reading.':'Pages you read are no longer kept, and those kept that way were removed.');
+      }catch(err){pill.say(why(err));}
+      refresh();
+    });
+    clearButton.addEventListener('click',async()=>{
+      if(busy)return;lock(true);
+      try{
+        await ask({type:'clear-reading'});
+        for(const it of items)storage.set(keptKey(it.base),'');
+        status.textContent='Everything kept for reading was removed from this device.';pill.say(status.textContent);
+      }catch(err){status.textContent=why(err);}
+      lock(false);refresh();
+    });
     let busy=false,stop=false;
     const setAuto=()=>{auto.setAttribute('aria-pressed',String(autoKeep()));auto.textContent=autoKeep()?'On':'Off';};
     setAuto();
@@ -599,6 +626,7 @@
         t.setAttribute('aria-label',`${src.kept?'Remove':'Keep'} the source files of ${src.title}`);
       }
       const all=items.every(it=>isWhole(it.have,it.total));
+      if(clearRow)clearRow.hidden=!items.some(it=>it.have.length);
       if(!busy){
         allButton.textContent=all?'The whole library is kept':'Keep the whole library';
         allButton.disabled=all;

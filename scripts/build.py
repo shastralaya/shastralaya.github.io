@@ -814,6 +814,7 @@ def render_offline(books: list[dict], core_bytes: int) -> str:
 <header class="cover"><h1>Offline</h1><p class="note">Keep texts on this device to read them with no connection. They stay in this browser; nothing is sent anywhere.</p></header>
 <section class="offline-section" aria-labelledby="offline-app"><h2 id="offline-app">As an app</h2>
 <p class="note" data-install-note>Śāstrālaya can be installed like an app: it opens in its own window, without the browser around it, and works offline. Use your browser’s “Install app” or “Add to Home Screen”.</p>
+<p class="note" data-install-browsers>Chrome, Edge, Samsung Internet and Opera offer an Install button. Firefox on Android: menu ⋮, then “Install” or “Add to Home screen”. Safari on iPhone and iPad: Share, then “Add to Home Screen”. Firefox on a computer cannot install sites as apps yet, but the library still works offline in a normal tab.</p>
 <p class="offline-whole" data-install-row hidden><button type="button" class="begin" data-install>Install Śāstrālaya</button></p></section>
 <p class="note" data-offline-unsupported hidden>This browser cannot keep pages for offline reading. Private windows and some older browsers do not allow it.</p>
 <section class="offline-section" data-offline-controls hidden aria-labelledby="offline-reading">
@@ -821,6 +822,9 @@ def render_offline(books: list[dict], core_bytes: int) -> str:
 <p class="offline-whole"><button type="button" class="begin" data-offline-all data-bytes="{reading_total}">Keep the whole library</button><span class="offline-size">{human_size(reading_total)}, every page of all {len(books)} texts and their search</span></p>
 <p class="offline-status" data-offline-status role="status" aria-live="polite"></p>
 <div class="options-row offline-auto"><span>Keep each book I open</span><button type="button" data-offline-auto aria-pressed="true">On</button></div>
+<div class="options-row offline-auto"><span>Keep pages I read</span><button type="button" data-offline-read aria-pressed="true">On</button></div>
+<p class="note offline-hint">With both off, nothing is kept unless you choose it here or in a book’s ⋯ menu. Turning “Keep pages I read” off also removes pages kept that way.</p>
+<p class="offline-whole" data-offline-clear-row hidden><button type="button" class="link-button" data-offline-clear>Remove everything kept for reading</button></p>
 {"".join(groups)}
 <p class="note">The Gītā can also be kept one chapter at a time. Other texts are kept whole: their reading pages are technical divisions, not chapters.</p>
 </section>
