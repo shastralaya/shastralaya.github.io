@@ -17,7 +17,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'scripts'))
-from fetch import validate_gita, validate_pg  # noqa: E402
+from fetch import validate_gita, validate_pg, validate_git_file, english_files  # noqa: E402
 from gretil import validate_text as validate_gretil, segment as segment_gretil  # noqa: E402
 from translit import to_iast  # noqa: E402
 
@@ -180,7 +180,7 @@ HOME_GROUPS = [
     ('upanishad', 'Upaniṣads', 'उ'),
     ('darshana', 'Vedānta &amp; Yoga', 'द'),
     ('bhakti', 'Purāṇa, Bhakti &amp; Vaiṣṇava works', 'भ'),
-    ('english', 'Historical English editions', 'En'),
+    ('english', 'English translations with commentary', 'En'),
 ]
 GROUP_OF_SLUG = {
     'gita-four-commentaries': 'gita', 'ramanuja-gita-bhashya': 'gita',
@@ -216,7 +216,7 @@ def render_home(manifest: dict, chapters: dict[int, dict], count: int, first_ver
         for key, name, _ in HOME_GROUPS if groups[key])
     verse = (f'<span class="frontispiece-verse" lang="sa">{e(verse_lines(first_verse))}</span>' if first_verse else '')
     lead = f'''<header class="masthead"><p class="deva-name" lang="sa">शास्त्रालय</p><h1>Śāstrālaya</h1>
-<p class="note">Sanskrit originals and historical English translations, each with its source named. Free, quiet, and readable offline.</p></header>
+<p class="note">Sanskrit originals and English translations by teachers of living traditions, each with its source named. Free, quiet, and readable offline.</p></header>
 <a class="frontispiece" href="/gita/1/" data-frontispiece>{verse}<span class="frontispiece-caption" data-frontispiece-caption>Begin with the Bhagavad Gītā</span></a>
 {ORNAMENT}
 <div class="shelves" id="collection">{shelves}</div>
@@ -247,15 +247,19 @@ def begin_block(first: str, book_id: str) -> str:
             f'<p class="continue-note center" data-continue-book="{e(book_id)}" hidden></p>')
 
 
-def render_gita_index(meta: dict[int, dict], verses: list[dict], gita: dict) -> str:
+def render_gita_index(meta: dict[int, dict], verses: list[dict], gita: dict, english: dict | None = None) -> str:
     items = ''.join(
         f'<li><a href="/gita/{n}/"><span class="num" lang="sa" aria-hidden="true">{deva_num(n)}</span>'
         f'<span class="name" lang="sa-Latn"><span class="visually-hidden">Chapter {n}: </span>{e(title_case(to_iast(meta[n]["sanskrit"])))}</span>'
         f'<span class="gloss">{e(meta[n]["english"])} · {gita["verse_counts"][n-1]} verses</span></a></li>'
         for n in range(1, 19))
+    english_note = ''
+    if english:
+        english_note = (f'<p class="note companion-note">In English: <a href="/texts/{e(english["slug"])}/">{e(english["translator"])}’s translation and commentary</a>, '
+                        'kept as a separate edition. It is not aligned verse by verse with this Sanskrit text.</p>')
     body = f'''<div class="page"><header class="cover"><p class="deva-title" lang="sa">श्रीमद्भगवद्गीता</p><h1 lang="sa-Latn">Bhagavad Gītā</h1>
 <p class="byline">Sanskrit, in eighteen chapters</p></header>
-{begin_block('/gita/1/', 'gita')}
+{begin_block('/gita/1/', 'gita')}{english_note}
 <h2 class="contents-title smallcaps">Chapters</h2><ol class="chapter-list">{items}</ol>
 <div class="provenance"><p>All {len(verses)} verse records from the <em>gita/gita</em> digital transcription. {e(gita['disclaimer'])}</p>
 <p><a href="/sources/#gita">Edition and licence</a> · <a href="/downloads/gita-verses.json" download>Download the exact source</a></p><p class="offline-note" data-offline-note hidden></p></div></div>'''
@@ -339,8 +343,9 @@ def reading_paragraphs(page: dict, lang: str = 'en', poetic: bool = False) -> st
     """
     groups=[]
     current=[]
+    hidden=page.get('hidden',())
     for number, line in page['lines']:
-        if line.strip():
+        if line.strip() and number not in hidden:
             current.append((number, line))
         else:
             if current:
@@ -375,6 +380,11 @@ def book_parts(book: dict, parts: list[dict], prefix: str) -> str:
 
 
 def contents_block(book: dict, pages: list[dict], prefix: str) -> str:
+    if book.get('segments')=='chapters':
+        items=''.join(f'<li><a href="{prefix}{i}/"><span class="num" lang="sa" aria-hidden="true">{deva_num(i)}</span>'
+                      f'<span class="name"><span class="visually-hidden">Chapter {i}: </span>{e(p["title"] or f"Chapter {i}")}</span></a></li>'
+                      for i,p in enumerate(pages,1))
+        return f'<h2 class="contents-title smallcaps">Chapters</h2><ol class="chapter-list">{items}</ol>'
     return (f'<h2 class="contents-title smallcaps">Reading pages</h2>'
             f'<p class="note contents-note">Technical divisions of the source, about the same length each. They are not traditional chapters.</p>'
             f'{book_parts(book, pages, prefix)}')
@@ -404,6 +414,54 @@ def upanishad_sections(text: str, pages: list[dict]) -> dict[str, str]:
     return results
 
 
+CHAPTER_END = re.compile(r'^(?:The end of\b.*\bchapter\b|Thus in the\b.*\bends the\b.*\bChapter\b)', re.I)
+MARKUP_LINE = re.compile(r'^\s*(?:</?details\b[^>]*>(?:<summary>.*</summary>)?|<summary>.*</summary>)\s*$')
+
+
+def markup_lines(text: str) -> set[int]:
+    """Line numbers of front-matter and HTML wrapper lines in a Git-hosted
+    Markdown source. They stay in the page (so every byte round-trips) but are
+    not shown as reading text."""
+    hidden=set();inside=False
+    for no,line in enumerate(text.splitlines(),1):
+        bare=line.strip()
+        if bare=='+++':
+            hidden.add(no);inside=not inside;continue
+        if inside or MARKUP_LINE.match(line):
+            hidden.add(no)
+    if inside:raise ValueError('Unclosed front matter in Git-hosted source')
+    return hidden
+
+
+def chapter_segments(text: str, expected: int) -> list[dict]:
+    """Split at the translator's own chapter-end lines; never reorder or drop text."""
+    lines=text.splitlines(keepends=True)
+    hidden=markup_lines(text)
+    ends=[no for no,line in enumerate(lines,1) if CHAPTER_END.match(line.strip())]
+    if len(ends)!=expected:
+        raise ValueError(f'Expected {expected} chapter-end lines, found {len(ends)}')
+    pages=[];first=1
+    for i,end in enumerate(ends,1):
+        last=len(lines) if i==expected else end
+        title=re.split(r'designated[,:]?\s*',lines[end-1].strip(),maxsplit=1,flags=re.I)
+        name=title[1].strip().rstrip('.:') if len(title)==2 and title[1].strip() else ''
+        if not name and end < len(lines):
+            name=lines[end].strip().rstrip('.')
+        page_lines=[(no,lines[no-1]) for no in range(first,last+1)]
+        pages.append({'first_line':first,'last_line':last,'lines':page_lines,'title':name,
+                      'hidden':{no for no in hidden if first<=no<=last}})
+        first=last+1
+    if ''.join(line for page in pages for _,line in page['lines'])!=text:
+        raise AssertionError('Chapter reconstruction failed')
+    return pages
+
+
+def english_segments(book: dict, text: str) -> list[dict]:
+    if book.get('segments')=='chapters':
+        return chapter_segments(text, book['expected_chapters'])
+    return segment_gretil(text)
+
+
 def related_edition(book: dict, companions: dict[str,str]) -> str:
     slug=book['slug']
     if slug in ('katha-upanishad','isha-upanishad-sankara'):
@@ -412,8 +470,6 @@ def related_edition(book: dict, companions: dict[str,str]) -> str:
         link=companions.get(key,'/texts/upanishads-paramananda/')
         return f'<p class="note companion-note">Swami Paramananda’s 1919 English rendering of the {label} Upaniṣad is <a href="{e(link)}">kept separately</a>. It reflects the translator’s own tradition and is not a certified line-by-line match to this Sanskrit text.</p>'
     related={
-      'patanjali-yoga-sutra':('/texts/yoga-sutras-johnston/','Charles Johnston’s historical English interpretation'),
-      'brahma-sutra':('/texts/vedanta-sutras-sankara/','George Thibaut’s English rendering of the Śaṅkara commentary (Volume I)'),
       'gita-four-commentaries':('/gita/','The Bhagavad Gītā mūla in another digital edition'),
       'ramanuja-gita-bhashya':('/gita/','The Bhagavad Gītā mūla in another digital edition'),
     }
@@ -428,36 +484,48 @@ def render_english_index(book: dict, pages: list[dict], sections: dict[str,str] 
     if book['slug']=='upanishads-paramananda' and sections and all(sections.get(k) for k in ('isa','katha','kena')):
         companions=('<p class="note companion-note">Go straight to the ' + ', the '.join(f'<a href="{e(sections[key])}">{e(name)} translation</a>' for key,name in (('isa','Īśā'),('katha','Kaṭha'),('kena','Kena')))
                     + '. These are Paramananda’s own English passages, in their original order, not synchronised with a Sanskrit edition.</p>')
+    if book.get('source_type')=='git':
+        provenance=f"{e(book['edition'])} The pinned source files are joined in order and otherwise unchanged."
+    else:
+        provenance=f"The complete Project Gutenberg edition, {e(book['kind']).lower()}, including its notices. The original file is unchanged."
     body=f'''<div class="page"><header class="cover"><h1>{e(book['title'])}</h1><p class="byline">{e(book['translator'])}</p>
 <p class="note">{e(book['description'])}</p></header>
 {begin_block(prefix + '1/', book['slug'])}{companions}
 {contents_block(book, pages, prefix)}
-<div class="provenance"><p>The complete Project Gutenberg edition, {e(book['kind']).lower()}, including its notices. The original file is unchanged.</p>
+<div class="provenance"><p>{provenance}</p>
 <p><a href="/sources/">Edition notes</a> · <a href="/downloads/{e(book['slug'])}.txt" download>Download the exact source</a></p><p class="offline-note" data-offline-note hidden></p></div></div>'''
-    desc=f"Read the historical English text {book['title']} by {book['translator']} in a comfortable, attributed web edition."
+    desc=f"Read {book['title']}, translated with commentary by {book['translator']}, in a comfortable, attributed web edition."
     return document(book['title'], desc, body, prefix, og_type='book', offline_book=(prefix, len(pages)),
                     structured=book_ld(book['title'],prefix,'en',desc,translator=book['translator']))
 
 
 def render_reading_page(book: dict, page: dict, index: int, total: int, *, prefix: str, lang: str,
                         prose_class: str, default_lines: bool, slug_for_sources: str, label: str) -> str:
-    options = reader_controls(links=book_links(prefix, 'All reading pages', slug_for_sources))
+    chapters = book.get('segments') == 'chapters'
+    unit = 'Chapter' if chapters else 'Page'
+    options = reader_controls(links=book_links(prefix, 'All chapters' if chapters else 'All reading pages', slug_for_sources))
+    heading = f'Chapter {index} of {total}' if chapters else f'Reading page {index} of {total}'
+    if chapters and page.get('title'):
+        label += f'<p class="gloss">{e(page["title"])}</p>'
+    end_note = ('Chapters follow the translator’s own chapter endings.' if chapters
+                else 'Reading pages are technical divisions, not chapters.')
     tl = f' lang="{lang}"' if lang != 'en' else ''
     body=f'''<div class="reader" data-reading-page data-book-id="{e(book['slug'])}" data-part="{index}" data-part-total="{total}" data-reading-base="{e(prefix)}" data-default-lines="{'true' if default_lines else 'false'}">
-<header class="reader-head"><p class="smallcaps">Reading page {index} of {total}</p><h1{tl}>{e(book['title'])}</h1>{label}</header>
+<header class="reader-head"><p class="smallcaps">{heading}</p><h1{tl}>{e(book['title'])}</h1>{label}</header>
 <div class="reader-paper" data-reader-text><div class="reader-prose {prose_class}" lang="{lang}" data-source-lines>{reading_paragraphs(page, lang=lang)}</div></div>
-{pager(prefix, index, total, 'Page')}
-<p class="end-note">Reading pages are technical divisions, not chapters. <a href="/sources/#{e(slug_for_sources)}">Edition and licence</a></p></div>'''
+{pager(prefix, index, total, unit)}
+<p class="end-note">{end_note} <a href="/sources/#{e(slug_for_sources)}">Edition and licence</a></p></div>'''
     return body, options
 
 
 def render_english_part(book: dict, page: dict, index: int, total: int) -> str:
     prefix=f"/texts/{book['slug']}/"
-    poetic=(book['slug']=='gita-arnold')
+    poetic=False
     body, options = render_reading_page(book, page, index, total, prefix=prefix, lang='en',
         prose_class='poetic-lines' if poetic else '', default_lines=poetic, slug_for_sources=book['slug'],
         label=f'<p class="quiet">{e(book["translator"])}</p>')
-    return document(f"{book['title']} · Reading page {index}", f"Read page {index} of {book['title']}, historical English edition.",body,f'{prefix}{index}/',
+    unit_label = 'Chapter' if book.get('segments') == 'chapters' else 'Reading page'
+    return document(f"{book['title']} · {unit_label} {index}", f"Read {unit_label.lower()} {index} of {book['title']}, English translation by {book['translator']}.",body,f'{prefix}{index}/',
                     crumb=(book['title'], prefix), options=options, offline_book=(prefix, total))
 
 
@@ -522,16 +590,20 @@ def render_sources(manifest: dict, receipts: dict) -> str:
     g=manifest['sanskrit'][0]
     rows=[]
     for b in manifest['english']:
-        rows.append(f'''<tr id="{e(b['slug'])}"><td><a href="/texts/{e(b['slug'])}/">{e(b['title'])}</a></td><td>{e(b['translator'])}</td><td>English, {e(b['kind'])}</td><td><a href="https://www.gutenberg.org/ebooks/{b['id']}">PG #{b['id']}</a></td></tr>''')
+        if b.get('source_type')=='git':
+            origin=f'<a href="{e(b["source"])}">Pinned Git files</a> · {e(b["license"])}. {e(b["license_note"])}'
+        else:
+            origin=f'<a href="https://www.gutenberg.org/ebooks/{b["id"]}">PG #{b["id"]}</a>'
+        rows.append(f'''<tr id="{e(b['slug'])}"><td><a href="/texts/{e(b['slug'])}/">{e(b['title'])}</a></td><td>{e(b['translator'])}</td><td>English, {e(b['kind'])}</td><td>{origin}</td></tr>''')
     gretil_rows=''.join(f'''<section id="{e(b['slug'])}"><h2>{e(b['title'])}</h2><p>{e(b['category'])}. Source witness: {e(b['source_note'])}</p><p>IAST Sanskrit, keeping line order and source markers. Not a paired translation, and not independently collated against print. <a href="/works/{e(b['slug'])}/">Read it</a> · <a href="{e(b['source'])}">Pinned original text</a></p><p>Text licence: <a href="{e(b['license_url'])}">{e(b['license'])}</a>. Credits: GRETIL / SUB Göttingen; INDOLOGY GRETIL-mirror; derived plain-text extraction by tokushige-koyasan. No commercial use; this adapted presentation is shared under the same licence.</p></section>''' for b in manifest['gretil'])
     receipt_rows=''.join(f'<li><code>{e(r["file"])}</code> · SHA-256 <code>{e(r["sha256"])}</code></li>' for r in receipts['receipts'])
     body=f'''<div class="prose"><h1>Sources &amp; editions</h1><p class="note">Every book names where its text came from, which edition it is, and what we do not claim. Sources are not interchangeable with translations or commentaries.</p>
 <section id="gita"><h2>Bhagavad Gītā · Sanskrit</h2><p>Edition: {e(g['edition'])}. Declared scope: {e(g['scope'])}.</p><p><a href="{e(g['source'])}">Pinned upstream Git revision</a> · <a href="{e(g['license_url'])}">Upstream Unlicense</a> · Exact source files: <a href="/downloads/gita-verses.json" download>verses</a>, <a href="/downloads/gita-chapters.json" download>chapter names</a>. Attribution is given even though the source dedicates its contents to the public domain.</p><p>{e(g['disclaimer'])}</p><p>The Sanskrit is ancient; the digital transcription is separately attributed. The IAST shown under each verse is a machine transliteration made here. No modern translations, AI explanations or commentaries are reproduced.</p></section>
-<section><h2>Historical English editions</h2><p>Specific complete Project Gutenberg e-books, not whole scripture corpora. Each is kept in full, including the original Gutenberg notices. This site is independent of Project Gutenberg; its name is used only to identify provenance.</p><div class="table-scroll"><table><thead><tr><th>Work</th><th>Translator / editor</th><th>Scope</th><th>Source</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div></section>
+<section><h2>English translations</h2><p>English is chosen for meaning, not word-matching: only translations and explanations by teachers who stand in a living tradition of the text are kept. Literal or purely academic renderings are left out on purpose. Each text is complete and unchanged: Project Gutenberg e-books keep their notices, and Git-hosted texts are pinned by Git object hash. This site is independent of both hosts.</p><div class="table-scroll"><table><thead><tr><th>Work</th><th>Translator / editor</th><th>Scope</th><th>Source</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div></section>
 <section><h2>Sanskrit digital editions</h2><p>GRETIL-derived TEI body extractions (not page scans) kept in IAST, each identified by a pinned upstream Git blob, with editorial markers and source spelling retained. Extracted source notes are not a substitute for independent collation. Each digital text is licensed CC BY-NC-SA 4.0; reuse requires attribution, non-commerciality and share-alike. The site's interface has separate rights from these texts.</p></section>{gretil_rows}
 <section><h2>Not published yet</h2><p>Modern translations without permission to redistribute; uncollated Sanskrit witnesses; uncleared SARIT editorial reconstructions; and scanned PDFs. None of these are shown as hosted books.</p></section>
 <section><h2>Offline reading</h2><p>When you open a book, this browser quietly keeps a copy of all its pages so it can be read without a connection. You can also keep the whole library, single books, single Gītā chapters, and, separately, the exact source files, on the <a href="/offline/">Offline</a> page. Nothing is sent anywhere; there are no accounts, ads or analytics.</p></section>
-<section><h2>Build receipts</h2><p>SHA-256 hashes of the exact source bytes used for this release. Upstream Gutenberg texts can change; each release records new receipts. The Sanskrit Git blobs are separately pinned by Git object hash.</p><ul class="receipt-list">{receipt_rows}</ul></section>
+<section><h2>Build receipts</h2><p>SHA-256 hashes of the exact source bytes used for this release. Upstream Gutenberg texts can change; each release records new receipts. Every Git-hosted source is separately pinned by Git object hash.</p><ul class="receipt-list">{receipt_rows}</ul></section>
 <section><h2>Corrections</h2><p>Notice a missing passage or a transcription error? Report it with the text, chapter, verse and a cited witness. The source reading is kept and any correction documented, never silently mixed with another edition.</p><p>Traditional teachings are presented as attributed historical sources. Readers should distinguish the mūla, each bhāṣya, and any modern interpretation. Historical medicine, law and astrology are not modern professional advice.</p></section></div>'''
     return document('Sources and editorial policy', 'Source records, licenses, and editorial status for every hosted text.', body, '/sources/')
 
@@ -693,9 +765,19 @@ def build(source_dir: Path, out: Path, manifest: dict | None = None) -> dict:
         if chapters[n]['verses_count'] != g['verse_counts'][n - 1]:
             raise ValueError(f'Gita chapter {n}: chapter metadata count mismatch')
     english = {}
+    english_source_names = []
     for book in manifest['english']:
-        raw = (source_dir / f"pg{book['id']}.txt").read_bytes()
-        validate_pg(raw, book)
+        parts = []
+        for name, _url, spec in english_files(book):
+            data = (source_dir / name).read_bytes()
+            if spec is None:
+                validate_pg(data, book)
+            else:
+                validate_git_file(data, spec, name)
+            parts.append(data)
+            english_source_names.append(name)
+        # Multi-file Git sources are joined in their pinned order, byte for byte.
+        raw = b''.join(parts)
         english[book['slug']] = {'text': raw.decode('utf-8-sig'), 'raw': raw}
     gretil = {}
     for item in manifest['gretil']:
@@ -704,7 +786,7 @@ def build(source_dir: Path, out: Path, manifest: dict | None = None) -> dict:
         gretil[item['slug']]['pages'] = segment_gretil(gretil[item['slug']]['text'])
     receipts = {'schema': 2, 'receipts': [
         {'file': name, 'sha256': hashlib.sha256((source_dir / name).read_bytes()).hexdigest(), 'bytes': (source_dir / name).stat().st_size}
-        for name in ['gita-verses.json', 'gita-chapters.json'] + [f"pg{b['id']}.txt" for b in manifest['english']] + [f"gretil-{b['slug']}.txt" for b in manifest['gretil']]
+        for name in ['gita-verses.json', 'gita-chapters.json'] + english_source_names + [f"gretil-{b['slug']}.txt" for b in manifest['gretil']]
     ]}
     if out.exists() and any(out.iterdir()):
         raise ValueError(f'Output must be absent or empty (safe build): {out}')
@@ -717,7 +799,8 @@ def build(source_dir: Path, out: Path, manifest: dict | None = None) -> dict:
     write(out, 'manifest.webmanifest', web_manifest())
     write(out, 'sw.js', service_worker(assets))
     write(out, 'index.html', render_home(manifest, chapters, 1 + len(manifest['english']) + len(manifest['gretil']), verse_records[0]['text']))
-    write(out, 'gita/index.html', render_gita_index(chapters, verse_records, g))
+    gita_english = next((b for b in manifest['english'] if b.get('work') == 'Bhagavad Gītā'), None)
+    write(out, 'gita/index.html', render_gita_index(chapters, verse_records, g, gita_english))
     grouped = defaultdict(list)
     for v in verse_records:
         grouped[v['chapter']].append(v)
@@ -727,7 +810,7 @@ def build(source_dir: Path, out: Path, manifest: dict | None = None) -> dict:
     write(out, 'downloads/gita-verses.json', vbytes)
     write(out, 'downloads/gita-chapters.json', cbytes)
     english_records=[]
-    english_pages={book['slug']:segment_gretil(english[book['slug']]['text']) for book in manifest['english']}
+    english_pages={book['slug']:english_segments(book, english[book['slug']]['text']) for book in manifest['english']}
     pg_sections=upanishad_sections(english['upanishads-paramananda']['text'],english_pages['upanishads-paramananda'])
     if set(pg_sections) != {'isa','katha','kena'}:
         raise ValueError('Paramananda source no longer exposes three verified Upaniṣad openings; refusing to mislink them')
@@ -797,7 +880,7 @@ def build(source_dir: Path, out: Path, manifest: dict | None = None) -> dict:
     write(out, 'sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{SITE_ORIGIN}{p}</loc><lastmod>{lastmod}</lastmod></url>\n' for p in paths) + '</urlset>\n')
     write(out, 'robots.txt', f'User-agent: *\nAllow: /\nSitemap: {SITE_ORIGIN}/sitemap.xml\n')
     write(out, '.nojekyll', '')
-    return {'books': 9 + len(manifest['gretil']), 'sanskrit_verses': len(verse_records), 'gretil_books':len(manifest['gretil']), 'gretil_lines':sum(x['lines'] for x in gretil_records),'english_reading_pages':sum(len(v) for v in english_pages.values()), 'chapters': 18, 'html_pages': len(paths), 'size_bytes': sum(p.stat().st_size for p in out.rglob('*') if p.is_file())}
+    return {'books': 1 + len(manifest['english']) + len(manifest['gretil']), 'sanskrit_verses': len(verse_records), 'gretil_books':len(manifest['gretil']), 'gretil_lines':sum(x['lines'] for x in gretil_records),'english_reading_pages':sum(len(v) for v in english_pages.values()), 'chapters': 18, 'html_pages': len(paths), 'size_bytes': sum(p.stat().st_size for p in out.rglob('*') if p.is_file())}
 
 
 def main() -> None:

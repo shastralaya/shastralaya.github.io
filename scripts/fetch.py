@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Obtain exact Gita Git blobs and validate eight Project Gutenberg sources.
+"""Obtain exact Git blobs (Gita, GRETIL, Git-hosted English) and validate Project Gutenberg sources.
 
 No dependencies; no TLS verification bypass. Always revalidate bytes, even when
 reusing local copies. Downloads to temporary files; never touch public output.
@@ -17,6 +17,7 @@ USER_AGENT = 'Shastralaya/1.0 (public-domain historical text preservation; no bu
 MAX_GITA = 2_000_000
 MAX_PG = 18_000_000
 MAX_GRETIL = 3_000_000
+MAX_GIT_TEXT = 3_000_000
 from gretil import validate_text as validate_gretil
 
 
@@ -41,6 +42,25 @@ def validate_pg(content: bytes, book: dict) -> None:
         raise ValueError(f'PG #{identifier}: closing marker missing')
     if 'full project gutenberg license' not in tail:
         raise ValueError(f'PG #{identifier}: complete licence missing')
+
+
+def validate_git_file(content: bytes, spec: dict, label: str) -> None:
+    """A Git-hosted source file must match its pinned blob exactly."""
+    if len(content) != spec['bytes'] or not (1 <= len(content) <= MAX_GIT_TEXT):
+        raise ValueError(f'{label}: unexpected size {len(content)}')
+    if git_blob_sha1(content) != spec['git_blob_sha1']:
+        raise ValueError(f'{label}: original Git blob SHA-1 mismatch')
+    content.decode('utf-8')
+
+
+def english_files(book: dict) -> list[tuple[str, str, dict | None]]:
+    """(local file name, URL, pinned Git spec or None) for one English book."""
+    if book.get('source_type', 'gutenberg') == 'git':
+        return [(f"en-{book['slug']}-{i}.txt",
+                 f"https://raw.githubusercontent.com/{book['repo']}/{book['upstream_commit']}/{spec['path']}", spec)
+                for i, spec in enumerate(book['files'], 1)]
+    book_id = book['id']
+    return [(f'pg{book_id}.txt', f'https://www.gutenberg.org/cache/epub/{book_id}/pg{book_id}.txt', None)]
 
 
 def validate_gita(content: bytes, sha1: str, label: str) -> None:
@@ -98,8 +118,11 @@ def fetch_all(dest: Path, manifest: dict) -> dict:
         ('gita-chapters.json', gita['chapter_url'], lambda d: validate_gita(d, gita['chapter_blob_sha1'], 'Gita chapters'), MAX_GITA),
     ]
     for book in manifest['english']:
-        book_id = book['id']
-        items.append((f'pg{book_id}.txt', f'https://www.gutenberg.org/cache/epub/{book_id}/pg{book_id}.txt', lambda d, b=book: validate_pg(d, b), MAX_PG))
+        for filename, url, spec in english_files(book):
+            if spec is None:
+                items.append((filename, url, lambda d, b=book: validate_pg(d, b), MAX_PG))
+            else:
+                items.append((filename, url, lambda d, s=spec, n=filename: validate_git_file(d, s, n), MAX_GIT_TEXT))
     # Pin original Git objects from the GRETIL-derived corpus. Check the
     # complete file SHA-1 and size instead of heuristically trusting a title.
     for book in manifest.get('gretil', []):
