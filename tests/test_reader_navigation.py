@@ -78,6 +78,37 @@ class ReadingNavigationTests(unittest.TestCase):
         self.assertIn('BOOK_BASE.test(data.base)', sw)
         self.assertIn('total > BOOK_LIMIT', sw)
 
+    def test_offline_choices_are_validated_and_separate(self):
+        js = (ROOT / 'src/assets/app.js').read_text(encoding='utf-8')
+        sw = (ROOT / 'src/sw.js').read_text(encoding='utf-8')
+        # Reading copies and source files live in different caches.
+        self.assertIn("const SOURCES = 'shastralaya-sources-v1'", sw)
+        self.assertIn('SOURCE_URL.test(data.url)', sw)
+        # Single chapters are bounded to the book's own range.
+        self.assertIn('n >= 1 && n <= total', sw)
+        self.assertIn("'/offline/'", sw)
+        self.assertIn('ignoreSearch: true', sw)
+        # Removing a book stops it from being silently re-kept on open.
+        self.assertIn("flag!=='removed'", js)
+        self.assertIn("shastralaya-autokeep", js)
+        self.assertIn('beforeinstallprompt', js)
+
+    def test_offline_page_offers_chapters_only_for_the_gita(self):
+        import build
+        books = [{'title': 'Bhagavad Gītā', 'base': '/gita/', 'total': 18, 'group': 'gita', 'lang': 'sa',
+                  'chapter_bytes': [1000] * 18, 'bytes': 20000,
+                  'sources': [{'url': '/downloads/gita-verses.json', 'label': 'Verses', 'bytes': 5}]},
+                 {'title': 'Mukundamālā', 'base': '/works/mukundamala/', 'total': 3, 'group': 'bhakti', 'lang': 'sa',
+                  'chapter_bytes': [], 'bytes': 3000,
+                  'sources': [{'url': '/downloads/mukundamala.txt', 'label': 'text file', 'bytes': 7}]}]
+        page = build.render_offline(books, 1000)
+        self.assertEqual(page.count('data-offline-chapter='), 18)
+        self.assertIn('data-base="/works/mukundamala/"', page)
+        self.assertIn('not chapters', page)
+        self.assertIn('Original source files', page)
+        self.assertIn('data-bytes="24000"', page)  # whole library = core + every book
+        self.assertEqual(build.human_size(39_427_717), '39 MB')
+
 
 if __name__ == '__main__':
     unittest.main()

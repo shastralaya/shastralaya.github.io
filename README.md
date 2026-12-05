@@ -18,6 +18,7 @@ A **free, text-first Sanskrit reading library** at **https://shastralaya.github.
 - Sanskrit Gītā: actual chapters and numbered, copyable verses. Other Sanskrit witnesses: source-faithful IAST text with source-line anchors; readable segments are clearly marked as technical divisions.
 - Font size and line-layout choices, focus mode (Escape to exit), reading-width toggle, a subtle scroll-progress line and a locally stored "continue reading" link. Pothi design: palm-leaf daylight and candlelit dark themes, which respect OS preference until manually overridden. Gītā chapters offer an optional "One leaf" mode (one verse at a time; ← → / Space / swipe).
 - Responsive layouts for 320px phones through large desktops; no external JS or font services.
+- Offline: an **Offline** page (footer link, and the ⋯ menu on reading pages) keeps the whole library, single books, or single Gītā chapters on the device, and, as a separate choice, the exact original source files, one source or all. It states each size. Opening a book still keeps it automatically unless turned off. Only the Gītā offers single chapters; other texts' reading pages are technical divisions, so they are kept whole. The site installs as an app (web manifest + service worker; "Install" button where the browser offers one).
 - Sanskrit search: exact Gītā verse references and the original text lines of the published IAST corpus. **Historical English full-book search is not implemented**; use browser Find on the open reading page and the per-book page list.
 
 ## Source, provenance and reuse

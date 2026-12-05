@@ -92,3 +92,12 @@
 - **Text integrity:** No source bytes, licences or `sources.json` entries changed. Gītā IAST is a deterministic machine transliteration displayed beside (never instead of) the Devanagari and is labelled as such. `check.py` still reconstructs every source line.
 - **Check changes:** HTML count now includes `404.html`; three site-owned PNGs (share card, two app icons) are the only raster files allowed; per-text search indexes are verified against the published text list and the Gītā's 701 verses.
 - **Verification:** 33 offline tests pass; full synthetic build passes `check.py`; Chromium at 1360, 390 and 320 px shows no horizontal overflow or script errors, toolbar no longer overlaps text on phones, Latin→Devanagari and Devanagari→IAST search work.
+
+
+## 2026-12-05 - Offline library, chapters, source files, install as app
+
+- **Trigger:** Owner asked for a "go completely offline" whole-library control, per-chapter saving where possible (else per book), separate per-source offline downloads, and a proper installable web app.
+- **Decision:** New `/offline/` page plus an Offline row in the reading ⋯ menu. Reading copies (`shastralaya-books-v1`, search shards) and original source files (`shastralaya-sources-v1`) are separate caches and separate choices, each with sizes computed from the built files. Single chapters only for the Gītā: technical reading pages are not presented as chapters. The page asks the worker for one book or file at a time, so long runs stop and resume cleanly. Removing a book marks it so auto-keep does not re-fetch it. Kept copies refresh when read online.
+- **Text integrity:** The Gītā's two pinned source JSON files are now also published unchanged under `/downloads/`. No other source bytes, licences or `sources.json` entries changed.
+- **App:** Manifest gains `id`, shortcuts and separate any/maskable icons; icons redrawn in the Rubric vermilion.
+- **Verification:** 36 tests pass; full build (real Gītā + GRETIL, synthetic English) passes `check.py`. Chromium on localhost: chapter keep, book keep, whole library (~40 MB) keep, source keep; then offline: home, Gītā chapter, GRETIL page, English page, kept source file and Gītā search all load.

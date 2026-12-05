@@ -76,7 +76,8 @@ def json_ld(data: dict) -> str:
 def document(title: str, desc: str, content: str, canonical_path: str = '/', *,
              og_type: str = 'website', structured: dict | None = None,
              noindex: bool = False, crumb: tuple[str, str] | None = ('Śāstrālaya', '/'),
-             options: str = '', offline_book: tuple[str, int] | None = None) -> str:
+             options: str = '', offline_book: tuple[str, int] | None = None,
+             offline_chapter: int | None = None) -> str:
     """One quiet page frame: a name on the left, search, theme and (on reading
     pages) a single options button on the right. Nothing else competes with
     the text."""
@@ -92,6 +93,8 @@ def document(title: str, desc: str, content: str, canonical_path: str = '/', *,
             f'<meta name="twitter:description" content="{e(desc)}"><meta name="twitter:image" content="{SITE_ORIGIN}/assets/og-image.png">')
     left=f'<a class="crumb" href="{e(crumb[1])}">{e(crumb[0])}</a>' if crumb else '<span></span>'
     offline=(f' data-offline-base="{e(offline_book[0])}" data-offline-total="{offline_book[1]}"') if offline_book else ''
+    if offline_book and offline_chapter:
+        offline+=f' data-offline-chapter="{offline_chapter}"'
     return f'''<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -99,7 +102,7 @@ def document(title: str, desc: str, content: str, canonical_path: str = '/', *,
 {THEME_BOOTSTRAP}
 <meta name="description" content="{e(desc)}">{robots}
 {social}
-<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg"><link rel="apple-touch-icon" href="/assets/icon-192.png"><link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg"><link rel="apple-touch-icon" href="/assets/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Śāstrālaya"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preload" href="/assets/fonts/eb-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/style.css"><script src="/assets/app.js" defer></script>
 {json_ld(structured) if structured else ''}
@@ -110,7 +113,7 @@ def document(title: str, desc: str, content: str, canonical_path: str = '/', *,
 <button type="button" class="icon-button theme-toggle" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">{THEME_ICON}</button>{options}
 </div></header>
 <main id="main">{content}</main>
-<footer class="site-footer"><a href="/">Śāstrālaya</a> · <a href="/sources/">Sources &amp; editions</a> · No ads, no tracking</footer>
+<footer class="site-footer"><a href="/">Śāstrālaya</a> · <a href="/sources/">Sources &amp; editions</a> · <a href="/offline/">Offline</a> · No ads, no tracking</footer>
 </body></html>'''
 
 
@@ -255,13 +258,25 @@ def render_gita_index(meta: dict[int, dict], verses: list[dict], gita: dict) -> 
 {begin_block('/gita/1/', 'gita')}
 <h2 class="contents-title smallcaps">Chapters</h2><ol class="chapter-list">{items}</ol>
 <div class="provenance"><p>All {len(verses)} verse records from the <em>gita/gita</em> digital transcription. {e(gita['disclaimer'])}</p>
-<p><a href="/sources/#gita">Edition and licence</a></p></div></div>'''
+<p><a href="/sources/#gita">Edition and licence</a> · <a href="/downloads/gita-verses.json" download>Download the exact source</a></p><p class="offline-note" data-offline-note hidden></p></div></div>'''
     desc='Read all 18 chapters of a source-attributed Sanskrit Bhagavad Gītā.'
     return document('Bhagavad Gītā', desc, body, '/gita/', og_type='book', offline_book=('/gita/', 18),
                     structured=book_ld('Bhagavad Gītā', '/gita/', 'sa', desc, license_url=gita['license_url'], alt='श्रीमद्भगवद्गीता'))
 
 
-def reader_controls(show_lines: bool = True, iast: bool = False, leaf: bool = False, links: str = '') -> str:
+def offline_row(chapters: bool = False) -> str:
+    """Quiet offline controls inside the options panel. Hidden until the
+    script confirms this browser can keep pages; the state is aria-pressed.
+    Only books with real chapters offer a single-chapter choice."""
+    chapter = ('<button type="button" data-offline-this-chapter aria-pressed="false" title="Keep this chapter on this device">This chapter</button>'
+               if chapters else '')
+    whole = 'Whole Gītā' if chapters else 'This book'
+    return (f'<div class="options-row" data-offline-row hidden><span>Offline</span><div class="font-tools">{chapter}'
+            f'<button type="button" data-offline-this-book aria-pressed="false" title="Keep every page on this device">{whole}</button></div></div>')
+
+
+def reader_controls(show_lines: bool = True, iast: bool = False, leaf: bool = False, links: str = '',
+                    chapters: bool = False) -> str:
     """The one quiet options button on a reading page.
 
     Toggle buttons keep a fixed label; aria-pressed alone carries the state.
@@ -275,6 +290,7 @@ def reader_controls(show_lines: bool = True, iast: bool = False, leaf: bool = Fa
         rows += row('One verse at a time', '<button type="button" data-leaf-toggle aria-pressed="false" title="Turn verses like leaves (← → or Space)">One leaf</button>')
     if show_lines:
         rows += row('Line breaks', '<button type="button" data-lines-toggle aria-pressed="false" title="Keep the source text\'s original line breaks">Original lines</button>')
+    rows += offline_row(chapters)
     return (f'<details class="reader-options" data-reader-options><summary class="icon-button" aria-label="Reading options" title="Reading options">{MORE_ICON}</summary>'
             f'<div class="options-panel">{rows}{"<hr>" + links if links else ""}</div></details>')
 
@@ -283,7 +299,7 @@ def book_links(index_href: str, index_label: str, slug: str, *, download: bool =
     out = f'<a href="{e(index_href)}">{e(index_label)}</a><a href="/sources/#{e(slug)}">Edition and licence</a>'
     if download:
         out += f'<a href="/downloads/{e(slug)}.txt" download>Download the exact source</a>'
-    return out
+    return out + '<a href="/offline/">Offline library &amp; source files</a>'
 
 
 def pager(prefix: str, index: int, total: int, unit: str, *, last_label: str = 'Contents') -> str:
@@ -303,7 +319,7 @@ def render_gita_chapter(chapter: int, entries: list[dict], meta: dict[int, dict]
     for v in entries:
         ref = f'{chapter}.{v["verse"]}'
         verse_html.append(f'''<article class="verse" id="v{v['verse']}"><p class="verse-devanagari" lang="sa">{e(verse_lines(v['text']))}</p><p class="verse-iast" lang="sa-Latn" data-iast>{e(to_iast(verse_lines(v['text'])))}</p><a class="verse-number" href="#v{v['verse']}" lang="sa" aria-label="Verse {e(ref)}" data-ref="{e(ref)}">{deva_num(chapter)}·{deva_num(v['verse'])}</a></article>''')
-    options = reader_controls(False, iast=True, leaf=True, links=book_links('/gita/', 'All chapters', 'gita', download=False))
+    options = reader_controls(False, iast=True, leaf=True, chapters=True, links=book_links('/gita/', 'All chapters', 'gita', download=False))
     body=f'''<div class="page" data-reading-page data-book-id="gita" data-part="{chapter}" data-part-total="{len(meta)}" data-reading-base="/gita/">
 <header class="chapter-head"><p class="chapter-numeral" lang="sa" aria-hidden="true">{deva_num(chapter)}</p><h1 lang="sa-Latn"><span class="visually-hidden">Chapter {chapter}: </span>{e(title_case(to_iast(item['sanskrit'])))}</h1><p class="deva-sub" lang="sa">{e(item['sanskrit'])}</p><p class="gloss">{e(item['english'])}</p></header>
 {ORNAMENT}<div class="verses" data-reader-text data-leaf-book>{''.join(verse_html)}</div>
@@ -311,7 +327,7 @@ def render_gita_chapter(chapter: int, entries: list[dict], meta: dict[int, dict]
 {pager('/gita/', chapter, 18, 'Chapter', last_label='All chapters')}
 <p class="end-note">Devanagari from a named digital transcription. The IAST line is a machine transliteration of the same Devanagari, not a separate edition. <a href="/sources/#gita">Edition</a></p></div>'''
     return document(f'Chapter {chapter}: {item["english"]}', f'Bhagavad Gītā Chapter {chapter}, Sanskrit verses from a documented digital edition.', body, f'/gita/{chapter}/',
-                    crumb=('Bhagavad Gītā', '/gita/'), options=options, offline_book=('/gita/', 18))
+                    crumb=('Bhagavad Gītā', '/gita/'), options=options, offline_book=('/gita/', 18), offline_chapter=chapter)
 
 
 def reading_paragraphs(page: dict, lang: str = 'en', poetic: bool = False) -> str:
@@ -417,7 +433,7 @@ def render_english_index(book: dict, pages: list[dict], sections: dict[str,str] 
 {begin_block(prefix + '1/', book['slug'])}{companions}
 {contents_block(book, pages, prefix)}
 <div class="provenance"><p>The complete Project Gutenberg edition, {e(book['kind']).lower()}, including its notices. The original file is unchanged.</p>
-<p><a href="/sources/">Edition notes</a> · <a href="/downloads/{e(book['slug'])}.txt" download>Download the exact source</a></p></div></div>'''
+<p><a href="/sources/">Edition notes</a> · <a href="/downloads/{e(book['slug'])}.txt" download>Download the exact source</a></p><p class="offline-note" data-offline-note hidden></p></div></div>'''
     desc=f"Read the historical English text {book['title']} by {book['translator']} in a comfortable, attributed web edition."
     return document(book['title'], desc, body, prefix, og_type='book', offline_book=(prefix, len(pages)),
                     structured=book_ld(book['title'],prefix,'en',desc,translator=book['translator']))
@@ -487,7 +503,7 @@ def render_gretil_index(book: dict, pages: list[dict], companions: dict[str,str]
 {begin_block(prefix + '1/', book['slug'])}{related_edition(book,companions or {})}
 {contents_block(book, pages, prefix)}
 <div class="provenance"><p>{e(book['source_note'])}</p><p>One attributed digital text, with its line order, spelling and editorial markers kept. Not a modern translation or an independent collation.</p>
-<p><a href="/sources/#{e(book['slug'])}">Edition and licence</a> · <a href="/downloads/{e(book['slug'])}.txt" download>Download the exact source</a></p></div></div>'''
+<p><a href="/sources/#{e(book['slug'])}">Edition and licence</a> · <a href="/downloads/{e(book['slug'])}.txt" download>Download the exact source</a></p><p class="offline-note" data-offline-note hidden></p></div></div>'''
     desc=f"Source-attributed IAST Sanskrit e-text: {book['title']}"
     return document(book['title'], desc, body, prefix, og_type='book', offline_book=(prefix, len(pages)),
                     structured=book_ld(book['title'], prefix, 'sa-Latn', desc, license_url=book.get('license_url','')))
@@ -510,14 +526,97 @@ def render_sources(manifest: dict, receipts: dict) -> str:
     gretil_rows=''.join(f'''<section id="{e(b['slug'])}"><h2>{e(b['title'])}</h2><p>{e(b['category'])}. Source witness: {e(b['source_note'])}</p><p>IAST Sanskrit, keeping line order and source markers. Not a paired translation, and not independently collated against print. <a href="/works/{e(b['slug'])}/">Read it</a> · <a href="{e(b['source'])}">Pinned original text</a></p><p>Text licence: <a href="{e(b['license_url'])}">{e(b['license'])}</a>. Credits: GRETIL / SUB Göttingen; INDOLOGY GRETIL-mirror; derived plain-text extraction by tokushige-koyasan. No commercial use; this adapted presentation is shared under the same licence.</p></section>''' for b in manifest['gretil'])
     receipt_rows=''.join(f'<li><code>{e(r["file"])}</code> · SHA-256 <code>{e(r["sha256"])}</code></li>' for r in receipts['receipts'])
     body=f'''<div class="prose"><h1>Sources &amp; editions</h1><p class="note">Every book names where its text came from, which edition it is, and what we do not claim. Sources are not interchangeable with translations or commentaries.</p>
-<section id="gita"><h2>Bhagavad Gītā · Sanskrit</h2><p>Edition: {e(g['edition'])}. Declared scope: {e(g['scope'])}.</p><p><a href="{e(g['source'])}">Pinned upstream Git revision</a> · <a href="{e(g['license_url'])}">Upstream Unlicense</a>. Attribution is given even though the source dedicates its contents to the public domain.</p><p>{e(g['disclaimer'])}</p><p>The Sanskrit is ancient; the digital transcription is separately attributed. The IAST shown under each verse is a machine transliteration made here. No modern translations, AI explanations or commentaries are reproduced.</p></section>
+<section id="gita"><h2>Bhagavad Gītā · Sanskrit</h2><p>Edition: {e(g['edition'])}. Declared scope: {e(g['scope'])}.</p><p><a href="{e(g['source'])}">Pinned upstream Git revision</a> · <a href="{e(g['license_url'])}">Upstream Unlicense</a> · Exact source files: <a href="/downloads/gita-verses.json" download>verses</a>, <a href="/downloads/gita-chapters.json" download>chapter names</a>. Attribution is given even though the source dedicates its contents to the public domain.</p><p>{e(g['disclaimer'])}</p><p>The Sanskrit is ancient; the digital transcription is separately attributed. The IAST shown under each verse is a machine transliteration made here. No modern translations, AI explanations or commentaries are reproduced.</p></section>
 <section><h2>Historical English editions</h2><p>Specific complete Project Gutenberg e-books, not whole scripture corpora. Each is kept in full, including the original Gutenberg notices. This site is independent of Project Gutenberg; its name is used only to identify provenance.</p><div class="table-scroll"><table><thead><tr><th>Work</th><th>Translator / editor</th><th>Scope</th><th>Source</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div></section>
 <section><h2>Sanskrit digital editions</h2><p>GRETIL-derived TEI body extractions (not page scans) kept in IAST, each identified by a pinned upstream Git blob, with editorial markers and source spelling retained. Extracted source notes are not a substitute for independent collation. Each digital text is licensed CC BY-NC-SA 4.0; reuse requires attribution, non-commerciality and share-alike. The site's interface has separate rights from these texts.</p></section>{gretil_rows}
 <section><h2>Not published yet</h2><p>Modern translations without permission to redistribute; uncollated Sanskrit witnesses; uncleared SARIT editorial reconstructions; and scanned PDFs. None of these are shown as hosted books.</p></section>
-<section><h2>Offline reading</h2><p>When you open a book, this browser quietly keeps a copy of all its pages so it can be read without a connection. Nothing is sent anywhere; there are no accounts, ads or analytics.</p></section>
+<section><h2>Offline reading</h2><p>When you open a book, this browser quietly keeps a copy of all its pages so it can be read without a connection. You can also keep the whole library, single books, single Gītā chapters, and, separately, the exact source files, on the <a href="/offline/">Offline</a> page. Nothing is sent anywhere; there are no accounts, ads or analytics.</p></section>
 <section><h2>Build receipts</h2><p>SHA-256 hashes of the exact source bytes used for this release. Upstream Gutenberg texts can change; each release records new receipts. The Sanskrit Git blobs are separately pinned by Git object hash.</p><ul class="receipt-list">{receipt_rows}</ul></section>
 <section><h2>Corrections</h2><p>Notice a missing passage or a transcription error? Report it with the text, chapter, verse and a cited witness. The source reading is kept and any correction documented, never silently mixed with another edition.</p><p>Traditional teachings are presented as attributed historical sources. Readers should distinguish the mūla, each bhāṣya, and any modern interpretation. Historical medicine, law and astrology are not modern professional advice.</p></section></div>'''
     return document('Sources and editorial policy', 'Source records, licenses, and editorial status for every hosted text.', body, '/sources/')
+
+
+def human_size(n: int) -> str:
+    """Decimal units, as phones and browsers report storage."""
+    if n >= 10_000_000:
+        return f'{n/1_000_000:.0f} MB'
+    if n >= 1_000_000:
+        return f'{n/1_000_000:.1f} MB'
+    return f'{max(1, round(n/1000))} KB'
+
+
+# Files the offline worker keeps on install; every saved library needs them.
+OFFLINE_CORE = ('index.html', 'gita/index.html', 'search/index.html', 'sources/index.html', 'offline/index.html',
+                '404.html', 'manifest.webmanifest', 'assets/style.css', 'assets/app.js', 'assets/favicon.svg',
+                'assets/icon-192.png', 'assets/fonts/tiro-devanagari-sanskrit-devanagari-400-normal.woff2',
+                'assets/fonts/eb-garamond-latin-400-normal.woff2', 'assets/fonts/eb-garamond-latin-ext-400-normal.woff2',
+                'assets/fonts/cormorant-garamond-latin-400-normal.woff2', 'assets/fonts/cormorant-garamond-latin-ext-400-normal.woff2',
+                'assets/fonts/cormorant-garamond-latin-400-italic.woff2', 'assets/fonts/cormorant-garamond-latin-ext-400-italic.woff2',
+                'search/index.json')
+
+
+def render_offline(books: list[dict], core_bytes: int) -> str:
+    """The one place for keeping things offline. Reading copies (pages and
+    search) and original source files are separate choices with separate
+    sizes. Only the Gītā has real chapters; other books are kept whole, since
+    their reading pages are technical divisions, not chapters."""
+    reading_total = core_bytes + sum(b['bytes'] for b in books)
+    source_total = sum(f['bytes'] for b in books for f in b['sources'])
+    groups = []
+    for key, name, _ in HOME_GROUPS:
+        rows = []
+        for b in (x for x in books if x['group'] == key):
+            tl = ' lang="sa-Latn"' if b['lang'] != 'en' else ''
+            chapters = ''
+            if b['chapter_bytes']:
+                chips = ''.join(f'<button type="button" data-offline-chapter="{n}" aria-pressed="false" '
+                                f'title="Chapter {n}, {human_size(size)}"><span class="visually-hidden">Chapter </span>{n}</button>'
+                                for n, size in enumerate(b['chapter_bytes'], 1))
+                chapters = f'<div class="offline-chapters" role="group" aria-label="Single chapters">{chips}</div>'
+            rows.append(f'<li class="offline-item" data-offline-item data-base="{e(b["base"])}" data-total="{b["total"]}">'
+                        f'<span class="offline-title"{tl}>{e(b["title"])}</span><small>{human_size(b["bytes"])}</small>'
+                        f'<button type="button" data-offline-toggle aria-pressed="false">Keep</button>{chapters}</li>')
+        if rows:
+            groups.append(f'<h3 class="smallcaps">{name}</h3><ul class="offline-list" role="list">{"".join(rows)}</ul>')
+    src_rows = []
+    order = [key for key, _, _ in HOME_GROUPS]
+    for b in sorted(books, key=lambda x: order.index(x['group'])):
+        tl = ' lang="sa-Latn"' if b['lang'] != 'en' else ''
+        files = ' '.join(f['url'] for f in b['sources'])
+        size = sum(f['bytes'] for f in b['sources'])
+        if len(b['sources']) == 1:
+            links = f'<a href="{e(b["sources"][0]["url"])}" download>Download</a>'
+        else:
+            links = ' '.join(f'<a href="{e(f["url"])}" download>{e(f["label"])}</a>' for f in b['sources'])
+        src_rows.append(f'<li class="offline-item" data-source-item data-urls="{e(files)}">'
+                        f'<span class="offline-title"{tl}>{e(b["title"])}</span><small>{human_size(size)}</small>'
+                        f'<span class="offline-files">{links}</span>'
+                        f'<button type="button" data-source-toggle aria-pressed="false">Keep</button></li>')
+    body = f'''<div class="page offline-page" data-offline-page>
+<header class="cover"><h1>Offline</h1><p class="note">Keep texts on this device to read them with no connection. They stay in this browser; nothing is sent anywhere.</p></header>
+<section class="offline-section" aria-labelledby="offline-app"><h2 id="offline-app">As an app</h2>
+<p class="note" data-install-note>Śāstrālaya can be installed like an app: it opens in its own window, without the browser around it, and works offline. Use your browser’s “Install app” or “Add to Home Screen”.</p>
+<p class="offline-whole" data-install-row hidden><button type="button" class="begin" data-install>Install Śāstrālaya</button></p></section>
+<p class="note" data-offline-unsupported hidden>This browser cannot keep pages for offline reading. Private windows and some older browsers do not allow it.</p>
+<section class="offline-section" data-offline-controls hidden aria-labelledby="offline-reading">
+<h2 id="offline-reading">Reading</h2>
+<p class="offline-whole"><button type="button" class="begin" data-offline-all data-bytes="{reading_total}">Keep the whole library</button><span class="offline-size">{human_size(reading_total)}, every page of all {len(books)} texts and their search</span></p>
+<p class="offline-status" data-offline-status role="status" aria-live="polite"></p>
+<div class="options-row offline-auto"><span>Keep each book I open</span><button type="button" data-offline-auto aria-pressed="true">On</button></div>
+{"".join(groups)}
+<p class="note">The Gītā can also be kept one chapter at a time. Other texts are kept whole: their reading pages are technical divisions, not chapters.</p>
+</section>
+<section class="offline-section" data-offline-controls hidden aria-labelledby="offline-sources">
+<h2 id="offline-sources">Original source files</h2>
+<p class="note">Separate from the reading copies above: the exact files each text was built from, byte for byte, for keeping or reuse under their <a href="/sources/">licences</a>. Keeping one here lets you open or download it offline.</p>
+<p class="offline-whole"><button type="button" class="begin" data-source-all data-bytes="{source_total}">Keep all source files</button><span class="offline-size">{human_size(source_total)}</span></p>
+<p class="offline-status" data-source-status role="status" aria-live="polite"></p>
+<ul class="offline-list" role="list">{"".join(src_rows)}</ul>
+</section>
+<p class="note offline-storage" data-offline-storage></p>
+<noscript><p class="note">Keeping texts offline needs JavaScript. Every source file can still be downloaded from its book page.</p></noscript>
+</div>'''
+    return document('Offline', 'Keep the Śāstrālaya library, single books or Gītā chapters, and the original source files, for reading without a connection.', body, '/offline/')
 
 
 ASSET_FILES = (
@@ -551,14 +650,21 @@ def site_lastmod() -> str:
 
 def web_manifest() -> str:
     return json.dumps({
-        'name': 'Śāstrālaya', 'short_name': 'Śāstrālaya',
-        'description': 'A free, text-first Sanskrit reading library.',
-        'start_url': '/', 'scope': '/', 'display': 'standalone',
+        'id': '/', 'name': 'Śāstrālaya', 'short_name': 'Śāstrālaya',
+        'description': 'A free, text-first Sanskrit reading library that works offline.',
+        'start_url': '/', 'scope': '/', 'display': 'standalone', 'orientation': 'any',
+        'categories': ['books', 'education'],
         'background_color': '#f6f1e7', 'theme_color': '#f6f1e7', 'lang': 'en',
         'icons': [
             {'src': '/assets/favicon.svg', 'sizes': 'any', 'type': 'image/svg+xml'},
             {'src': '/assets/icon-192.png', 'sizes': '192x192', 'type': 'image/png'},
-            {'src': '/assets/icon-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any maskable'},
+            {'src': '/assets/icon-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any'},
+            {'src': '/assets/icon-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'},
+        ],
+        'shortcuts': [
+            {'name': 'Bhagavad Gītā', 'url': '/gita/'},
+            {'name': 'Search', 'url': '/search/'},
+            {'name': 'Offline', 'url': '/offline/'},
         ],
     }, ensure_ascii=False, indent=2) + '\n'
 
@@ -617,6 +723,9 @@ def build(source_dir: Path, out: Path, manifest: dict | None = None) -> dict:
         grouped[v['chapter']].append(v)
     for n in range(1, 19):
         write(out, f'gita/{n}/index.html', render_gita_chapter(n, grouped[n], chapters))
+    # The Gītā's exact pinned source files, unchanged, like every other text.
+    write(out, 'downloads/gita-verses.json', vbytes)
+    write(out, 'downloads/gita-chapters.json', cbytes)
     english_records=[]
     english_pages={book['slug']:segment_gretil(english[book['slug']]['text']) for book in manifest['english']}
     pg_sections=upanishad_sections(english['upanishads-paramananda']['text'],english_pages['upanishads-paramananda'])
@@ -662,8 +771,29 @@ def build(source_dir: Path, out: Path, manifest: dict | None = None) -> dict:
     write(out, 'sources/index.html', render_sources(manifest, receipts))
     write(out, 'search/verses.json', json.dumps(verse_records, ensure_ascii=False, separators=(',', ':')) + '\n')
     write(out, 'source-receipts.json', json.dumps(receipts, ensure_ascii=False, indent=2) + '\n')
+    # Offline page last, so every size it states is of the files just written.
+    size_of = lambda rel: (out / rel.lstrip('/')).stat().st_size
+    dir_size = lambda rel: sum(f.stat().st_size for f in (out / rel.strip('/')).rglob('*') if f.is_file())
+    shard_of = {x['base']: x['file'] for x in search_index}
+    offline_books = [{'title': 'Bhagavad Gītā', 'base': '/gita/', 'total': 18, 'group': 'gita', 'lang': 'sa',
+                      'chapter_bytes': [size_of(f'/gita/{n}/index.html') for n in range(1, 19)],
+                      'sources': [{'url': '/downloads/gita-verses.json', 'label': 'Verses', 'bytes': len(vbytes)},
+                                  {'url': '/downloads/gita-chapters.json', 'label': 'Chapters', 'bytes': len(cbytes)}]}]
+    for item in manifest['gretil']:
+        offline_books.append({'title': item['title'], 'base': f"/works/{item['slug']}/", 'total': len(gretil[item['slug']]['pages']),
+                              'group': gretil_group(item), 'lang': 'sa', 'chapter_bytes': [],
+                              'sources': [{'url': f"/downloads/{item['slug']}.txt", 'label': 'text file', 'bytes': len(gretil[item['slug']]['raw'])}]})
+    for book in manifest['english']:
+        offline_books.append({'title': book['title'], 'base': f"/texts/{book['slug']}/", 'total': len(english_pages[book['slug']]),
+                              'group': 'english', 'lang': 'en', 'chapter_bytes': [],
+                              'sources': [{'url': f"/downloads/{book['slug']}.txt", 'label': 'text file', 'bytes': len(english[book['slug']]['raw'])}]})
+    for b in offline_books:
+        b['bytes'] = dir_size(b['base']) + (size_of(shard_of[b['base']]) if b['base'] in shard_of else 0)
+    write(out, 'offline/index.html', '')  # placeholder so the core size counts this page
+    core = sum(size_of(rel) for rel in OFFLINE_CORE)
+    write(out, 'offline/index.html', render_offline(offline_books, core))
     lastmod = site_lastmod()
-    paths = ['/','/gita/','/search/','/sources/'] + [f'/gita/{n}/' for n in range(1,19)] + [f"/texts/{b['slug']}/" for b in manifest['english']] + [f"/texts/{b['slug']}/{n}/" for b in manifest['english'] for n in range(1,len(english_pages[b['slug']])+1)] + [f"/works/{b['slug']}/" for b in manifest['gretil']] + [f"/works/{b['slug']}/{n}/" for b in manifest['gretil'] for n in range(1,len(gretil[b['slug']]['pages'])+1)]
+    paths = ['/','/gita/','/search/','/sources/','/offline/'] + [f'/gita/{n}/' for n in range(1,19)] + [f"/texts/{b['slug']}/" for b in manifest['english']] + [f"/texts/{b['slug']}/{n}/" for b in manifest['english'] for n in range(1,len(english_pages[b['slug']])+1)] + [f"/works/{b['slug']}/" for b in manifest['gretil']] + [f"/works/{b['slug']}/{n}/" for b in manifest['gretil'] for n in range(1,len(gretil[b['slug']]['pages'])+1)]
     write(out, 'sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{SITE_ORIGIN}{p}</loc><lastmod>{lastmod}</lastmod></url>\n' for p in paths) + '</urlset>\n')
     write(out, 'robots.txt', f'User-agent: *\nAllow: /\nSitemap: {SITE_ORIGIN}/sitemap.xml\n')
     write(out, '.nojekyll', '')

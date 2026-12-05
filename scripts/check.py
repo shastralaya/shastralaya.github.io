@@ -50,7 +50,7 @@ def check(out: Path) -> dict:
     gretil=json.loads((out/'gretil-build.json').read_text(encoding='utf-8'))
     if len(english)!=8 or len(gretil)!=21:
         raise ValueError('Book source inventory differs from 8 English + 21 Sanskrit e-texts')
-    expected=31 + len(gretil) + sum(b['pages'] for b in english + gretil)  # includes 404.html
+    expected=32 + len(gretil) + sum(b['pages'] for b in english + gretil)  # includes 404.html and /offline/
     if len(html_files)!=expected:
         raise ValueError(f'Unexpected HTML page count: {len(html_files)} (expected {expected})')
     # The only raster images allowed are the site's own share card and app icons.
@@ -58,7 +58,7 @@ def check(out: Path) -> dict:
     if any(p.suffix.lower() in ('.pdf','.png','.jpg','.jpeg','.mp3') and p.relative_to(out).as_posix() not in allowed_images for p in files):
         raise ValueError('No scans/photographs/audio belong in the initial text-first build')
     for rel in ['index.html','assets/style.css','assets/app.js','assets/favicon.svg','gita/index.html','search/index.html','search/verses.json','search/index.json','sources/index.html','sitemap.xml','robots.txt','.nojekyll',
-                '404.html','sw.js','manifest.webmanifest','assets/og-image.png','assets/icon-192.png','assets/icon-512.png',
+                '404.html','offline/index.html','downloads/gita-verses.json','downloads/gita-chapters.json','sw.js','manifest.webmanifest','assets/og-image.png','assets/icon-192.png','assets/icon-512.png',
                 'assets/fonts/tiro-devanagari-sanskrit-devanagari-400-normal.woff2','assets/fonts/OFL-TiroDevanagariSanskrit.txt']:
         if not (out/rel).is_file():raise ValueError(f'Missing required file {rel}')
     data=json.loads((out/'search/verses.json').read_text(encoding='utf-8'))

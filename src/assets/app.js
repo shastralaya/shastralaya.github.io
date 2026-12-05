@@ -322,19 +322,226 @@
     document.addEventListener('click',event=>{if(options.open&&!options.contains(event.target))options.open=false;});
     document.addEventListener('keydown',event=>{if(event.key==='Escape'&&options.open){options.open=false;options.querySelector('summary')?.focus();}});
   }
-  // Offline reading: opening a book quietly keeps the whole book, unless the
-  // reader has asked the browser to save data. Pages already kept are skipped.
-  if('serviceWorker' in navigator&&location.protocol==='https:'){
-    addEventListener('load',()=>{
-      navigator.serviceWorker.register('/sw.js').catch(()=>{});
-      const base=document.body.dataset.offlineBase||'';
-      const total=Number(document.body.dataset.offlineTotal);
-      if(!/^\/(?:gita|texts\/[a-z0-9-]+|works\/[a-z0-9-]+)\/$/.test(base)||!Number.isSafeInteger(total)||total<1)return;
-      if(navigator.connection?.saveData||storage.get(`shastralaya-saved:${base}`)===String(total))return;
-      navigator.serviceWorker.addEventListener('message',event=>{
-        if(event.data?.type==='book-saved'&&event.data.base===base)storage.set(`shastralaya-saved:${base}`,String(total));
-      });
-      navigator.serviceWorker.ready.then(reg=>reg.active?.postMessage({type:'save-book',base,total})).catch(()=>{});
+  // Install as an app. Browsers that offer an install prompt get a button on
+  // the Offline page; others get a one-line hint for their own menu.
+  const installNote=document.querySelector('[data-install-note]');
+  if(installNote){
+    const row=document.querySelector('[data-install-row]');
+    const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+    const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    if(standalone)installNote.textContent='Installed: you are reading in the Śāstrālaya app.';
+    else if(ios)installNote.textContent='To install: tap Share, then “Add to Home Screen”. It opens in its own window and works offline.';
+    let prompt=null;
+    addEventListener('beforeinstallprompt',event=>{event.preventDefault();prompt=event;if(row)row.hidden=false;});
+    row?.querySelector('[data-install]')?.addEventListener('click',async()=>{
+      if(!prompt)return;prompt.prompt();
+      const choice=await prompt.userChoice.catch(()=>null);prompt=null;row.hidden=true;
+      if(choice?.outcome==='accepted')installNote.textContent='Installed. Open Śāstrālaya from your apps or home screen.';
     });
+    addEventListener('appinstalled',()=>{if(row)row.hidden=true;installNote.textContent='Installed. Open Śāstrālaya from your apps or home screen.';});
+  }
+  // Offline. The worker does the keeping; the page asks for one book, chapter
+  // or source file at a time and waits, so long runs stop and resume cleanly.
+  const BOOK_RE=/^\/(?:gita|texts\/[a-z0-9-]+|works\/[a-z0-9-]+)\/$/;
+  const canKeep='serviceWorker' in navigator&&'caches' in window&&(location.protocol==='https:'||location.hostname==='localhost');
+  const worker=canKeep?new Promise(resolve=>addEventListener('load',()=>{
+    navigator.serviceWorker.register('/sw.js').catch(()=>{});
+    navigator.serviceWorker.ready.then(resolve);
+  })):null;
+  const ask=(message,onProgress)=>worker.then(reg=>new Promise((resolve,reject)=>{
+    const channel=new MessageChannel();
+    channel.port1.onmessage=event=>{
+      const d=event.data||{};
+      if(d.type==='progress')onProgress?.(d.done,d.of);
+      else if(d.type==='done'){channel.port1.close();d.ok?resolve(d):reject(new Error(d.error||'failed'));}
+    };
+    reg.active.postMessage(message,[channel.port2]);
+  }));
+  // Remembered per book: its page count once kept whole, or 'removed' once
+  // the reader removed it, so opening it again does not silently re-keep it.
+  const keptKey=base=>`shastralaya-saved:${base}`;
+  const autoKeep=()=>storage.get('shastralaya-autokeep')!=='false';
+  const isWhole=(have,total)=>have.length===total+1;
+  const why=err=>/quota/i.test(String(err&&(err.name||'')+err.message))?'This device has no more room for offline copies. What was kept so far stays.':
+    navigator.onLine===false?'The connection dropped. What was kept so far stays; press again to carry on.':'Something interrupted the download. What was kept so far stays; press again to carry on.';
+  const fmt=n=>n>=1e7?`${Math.round(n/1e6)} MB`:n>=1e6?`${(n/1e6).toFixed(1)} MB`:`${Math.max(1,Math.round(n/1e3))} KB`;
+  if(worker){
+    const base=document.body.dataset.offlineBase||'';
+    const total=Number(document.body.dataset.offlineTotal);
+    const chapter=Number(document.body.dataset.offlineChapter)||0;
+    const onBook=BOOK_RE.test(base)&&Number.isSafeInteger(total)&&total>=1;
+    const row=document.querySelector('[data-offline-row]');
+    const bookButton=row?.querySelector('[data-offline-this-book]');
+    const chapterButton=row?.querySelector('[data-offline-this-chapter]');
+    const note=document.querySelector('[data-offline-note]');
+    const showBook=have=>{
+      const whole=isWhole(have,total);
+      bookButton?.setAttribute('aria-pressed',String(whole));
+      chapterButton?.setAttribute('aria-pressed',String(have.includes(chapter)));
+      if(note){
+        const chapters=have.filter(n=>n>0).length;
+        note.replaceChildren();
+        if(whole)note.append('Kept on this device for reading offline. ');
+        else if(base==='/gita/'&&chapters)note.append(`${chapters} of ${total} chapters kept on this device. `);
+        if(whole||(base==='/gita/'&&chapters)){const a=document.createElement('a');a.href='/offline/';a.textContent='Offline';note.append(a);note.hidden=false;}
+        else note.hidden=true;
+      }
+    };
+    const refreshBook=()=>ask({type:'status',books:[{base,total}],sources:[]}).then(r=>showBook(r.books[base]||[])).catch(()=>{});
+    if(onBook){
+      if(row)row.hidden=false;
+      const label=row?.querySelector('span');
+      const run=async(button,message,removing)=>{
+        for(const b of row.querySelectorAll('button'))b.disabled=true;
+        try{
+          await ask(message,(done,of)=>{if(label)label.textContent=`Keeping ${done}/${of}`;});
+          if(message.pages===undefined)storage.set(keptKey(base),removing?'removed':String(total));
+          else if(removing)storage.set(keptKey(base),'removed');
+        }catch(err){if(label)label.textContent='Not kept';}
+        for(const b of row.querySelectorAll('button'))b.disabled=false;
+        if(label&&/^Keeping/.test(label.textContent))label.textContent='Offline';
+        refreshBook();
+      };
+      bookButton?.addEventListener('click',()=>{
+        const removing=bookButton.getAttribute('aria-pressed')==='true';
+        run(bookButton,{type:removing?'remove-book':'save-book',base,total},removing);
+      });
+      chapterButton?.addEventListener('click',()=>{
+        const removing=chapterButton.getAttribute('aria-pressed')==='true';
+        run(chapterButton,{type:removing?'remove-book':'save-book',base,total,pages:[chapter]},removing);
+      });
+      // Opening a book keeps all of it, unless the reader turned that off,
+      // removed this book, or asked the browser to save data.
+      const flag=storage.get(keptKey(base));
+      worker.then(()=>{
+        if(autoKeep()&&!navigator.connection?.saveData&&flag!==String(total)&&flag!=='removed'){
+          ask({type:'save-book',base,total}).then(()=>{storage.set(keptKey(base),String(total));refreshBook();}).catch(()=>{});
+        }
+        refreshBook();
+      });
+    }
+    const page=document.querySelector('[data-offline-page]');
+    if(page)setupOfflinePage(page);
+  }else{
+    document.querySelector('[data-offline-unsupported]')?.removeAttribute('hidden');
+  }
+  function setupOfflinePage(page){
+    for(const s of page.querySelectorAll('[data-offline-controls]'))s.hidden=false;
+    const items=[...page.querySelectorAll('[data-offline-item]')].map(node=>({node,base:node.dataset.base,total:Number(node.dataset.total),title:node.querySelector('.offline-title')?.textContent||'',have:[]}))
+      .filter(x=>BOOK_RE.test(x.base)&&Number.isSafeInteger(x.total));
+    const sources=[...page.querySelectorAll('[data-source-item]')].map(node=>({node,urls:(node.dataset.urls||'').split(' ').filter(u=>/^\/downloads\/[a-z0-9-]+\.(?:txt|json)$/.test(u)),title:node.querySelector('.offline-title')?.textContent||'',kept:false}));
+    const allButton=page.querySelector('[data-offline-all]');
+    const sourceAll=page.querySelector('[data-source-all]');
+    const status=page.querySelector('[data-offline-status]');
+    const sourceStatus=page.querySelector('[data-source-status]');
+    const storageNote=page.querySelector('[data-offline-storage]');
+    const auto=page.querySelector('[data-offline-auto]');
+    let busy=false,stop=false;
+    const setAuto=()=>{auto.setAttribute('aria-pressed',String(autoKeep()));auto.textContent=autoKeep()?'On':'Off';};
+    setAuto();
+    auto.addEventListener('click',()=>{storage.set('shastralaya-autokeep',autoKeep()?'false':'true');setAuto();});
+    const paint=()=>{
+      for(const it of items){
+        const whole=isWhole(it.have,it.total);
+        const t=it.node.querySelector('[data-offline-toggle]');
+        t.setAttribute('aria-pressed',String(whole));
+        t.toggleAttribute('data-partial',!whole&&it.have.length>0);
+        t.textContent=whole?'Kept':it.have.length?'Keep rest':'Keep';
+        t.setAttribute('aria-label',`${whole?'Remove':'Keep'} ${it.title}`);
+        for(const c of it.node.querySelectorAll('[data-offline-chapter]'))c.setAttribute('aria-pressed',String(it.have.includes(Number(c.dataset.offlineChapter))));
+      }
+      for(const src of sources){
+        const t=src.node.querySelector('[data-source-toggle]');
+        t.setAttribute('aria-pressed',String(src.kept));t.textContent=src.kept?'Kept':'Keep';
+        t.setAttribute('aria-label',`${src.kept?'Remove':'Keep'} the source files of ${src.title}`);
+      }
+      const all=items.every(it=>isWhole(it.have,it.total));
+      if(!busy){
+        allButton.textContent=all?'The whole library is kept':'Keep the whole library';
+        allButton.disabled=all;
+        const allSrc=sources.every(s=>s.kept);
+        sourceAll.textContent=allSrc?'All source files are kept':'Keep all source files';
+        sourceAll.disabled=allSrc;
+      }
+      navigator.storage?.estimate?.().then(est=>{
+        if(!storageNote||!est||!est.usage)return;
+        storageNote.textContent=`This browser is using ${fmt(est.usage)} for Śāstrālaya on this device.`;
+      }).catch(()=>{});
+    };
+    const refresh=()=>ask({type:'status',books:items.map(({base,total})=>({base,total})),sources:sources.flatMap(s=>s.urls)}).then(r=>{
+      for(const it of items)it.have=r.books[it.base]||[];
+      for(const s of sources)s.kept=s.urls.every(u=>r.sources[u]);
+      paint();
+    }).catch(()=>{});
+    const lock=on=>{busy=on;for(const b of page.querySelectorAll('.offline-list button,[data-offline-chapter]'))b.disabled=on;};
+    const keepBook=async(it,onPage)=>{
+      await ask({type:'save-book',base:it.base,total:it.total},onPage);
+      storage.set(keptKey(it.base),String(it.total));
+    };
+    allButton.addEventListener('click',async()=>{
+      if(busy){stop=true;allButton.textContent='Stopping after this book…';return;}
+      navigator.storage?.persist?.().catch(()=>{});
+      const todo=items.filter(it=>!isWhole(it.have,it.total));
+      const pages=todo.reduce((n,it)=>n+it.total+1-it.have.length,0);
+      let done=0;stop=false;lock(true);allButton.disabled=false;allButton.textContent='Stop';
+      try{
+        for(const it of todo){
+          if(stop)break;
+          const before=done,already=it.have.length;
+          await keepBook(it,d=>{done=Math.min(pages,before+Math.max(0,d-already));status.textContent=`Keeping ${it.title} · ${done.toLocaleString()} of ${pages.toLocaleString()} pages`;});
+          done=before+it.total+1-already;
+        }
+        status.textContent=stop?'Stopped. What was kept so far stays.':'The whole library is on this device. It can be read with no connection.';
+      }catch(err){status.textContent=why(err);}
+      lock(false);await refresh();
+    });
+    page.addEventListener('click',async event=>{
+      const button=event.target.closest('button');
+      if(!button||busy)return;
+      const item=items.find(it=>it.node.contains(button));
+      if(button.matches('[data-offline-toggle]')&&item){
+        const whole=isWhole(item.have,item.total);
+        lock(true);
+        try{
+          if(whole){await ask({type:'remove-book',base:item.base,total:item.total});storage.set(keptKey(item.base),'removed');status.textContent=`${item.title} removed from this device.`;}
+          else{await keepBook(item,(d,of)=>{status.textContent=`Keeping ${item.title} · ${d} of ${of} pages`;});status.textContent=`${item.title} is kept.`;}
+        }catch(err){status.textContent=why(err);}
+        lock(false);refresh();
+      }else if(button.matches('[data-offline-chapter]')&&item){
+        const n=Number(button.dataset.offlineChapter);
+        const has=item.have.includes(n);
+        lock(true);
+        try{
+          await ask({type:has?'remove-book':'save-book',base:item.base,total:item.total,pages:[n]});
+          if(has)storage.set(keptKey(item.base),'removed');
+          status.textContent=`Chapter ${n} ${has?'removed':'kept'}.`;
+        }catch(err){status.textContent=why(err);}
+        lock(false);refresh();
+      }else if(button.matches('[data-source-toggle]')){
+        const src=sources.find(s=>s.node.contains(button));if(!src)return;
+        lock(true);
+        try{
+          for(const url of src.urls)await ask({type:src.kept?'remove-source':'save-source',url});
+          sourceStatus.textContent=`Source files of ${src.title} ${src.kept?'removed':'kept'}.`;
+        }catch(err){sourceStatus.textContent=why(err);}
+        lock(false);refresh();
+      }
+    });
+    sourceAll.addEventListener('click',async()=>{
+      if(busy)return;
+      navigator.storage?.persist?.().catch(()=>{});
+      const todo=sources.filter(s=>!s.kept);
+      lock(true);sourceAll.disabled=true;
+      try{
+        let n=0;
+        for(const src of todo){
+          sourceStatus.textContent=`Keeping ${src.title} · ${++n} of ${todo.length}`;
+          for(const url of src.urls)await ask({type:'save-source',url});
+        }
+        sourceStatus.textContent='Every source file is on this device.';
+      }catch(err){sourceStatus.textContent=why(err);}
+      lock(false);refresh();
+    });
+    worker.then(refresh);
   }
 })();

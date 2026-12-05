@@ -2,8 +2,11 @@
  * - Site assets: served from cache, refreshed in the background.
  * - Pages: network first, so readers always get the published text when
  *   online; every page you open is kept so it can be reread offline.
- * - Books: when a reader opens a book, the page asks for the whole book to
- *   be kept (its pages and its search index), fetched one page at a time.
+ * - Books: a reader can keep the whole library, one book, or (where the
+ *   text has real chapters) single chapters. Opening a book also keeps it,
+ *   unless the reader turns that off. Fetched one page at a time.
+ * - Source files: the exact original files can be kept separately from the
+ *   reading copies, one source at a time or all together.
  * - Search indexes: content-addressed file names, so a cached copy is exact.
  * No analytics, no third-party requests, nothing leaves the browser.
  */
@@ -13,7 +16,7 @@ const CORE = `shastralaya-core-${VERSION}`;
 const PAGES = 'shastralaya-pages-v1';
 const SEARCH = 'shastralaya-search-v1';
 const PRECACHE = [
-  '/', '/gita/', '/search/', '/sources/', '/404.html', '/manifest.webmanifest',
+  '/', '/gita/', '/search/', '/sources/', '/offline/', '/404.html', '/manifest.webmanifest',
   '/assets/style.css', '/assets/app.js', '/assets/favicon.svg', '/assets/icon-192.png',
   '/assets/fonts/tiro-devanagari-sanskrit-devanagari-400-normal.woff2',
   '/assets/fonts/eb-garamond-latin-400-normal.woff2',
@@ -24,6 +27,9 @@ const PRECACHE = [
   '/assets/fonts/cormorant-garamond-latin-ext-400-italic.woff2',
 ];
 const BOOKS = 'shastralaya-books-v1';
+const SOURCES = 'shastralaya-sources-v1';
+const SOURCE_URL = /^\/downloads\/[a-z0-9-]+\.(?:txt|json)$/;
+const SEARCH_FILE = /^\/search\/index\/[a-z0-9-]+\.[0-9a-f]{12}\.json$/;
 const PAGE_LIMIT = 400;
 const BOOK_LIMIT = 2000;
 const BOOK_BASE = /^\/(?:gita|texts\/[a-z0-9-]+|works\/[a-z0-9-]+)\/$/;
@@ -54,10 +60,13 @@ async function networkFirst(request) {
     if (response.ok) {
       await cache.put(request, response.clone());
       trim(PAGES, PAGE_LIMIT);
+      await refreshKept(BOOKS, request, response);
     }
     return response;
   } catch (err) {
-    const cached = await cache.match(request) || await caches.match(request);
+    // A search or a shared link may carry ?q=…; the kept page is the same.
+    const cached = await cache.match(request) || await caches.match(request) ||
+      await caches.match(request, {ignoreSearch: true});
     if (cached) return cached;
     return new Response(
       '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
@@ -67,6 +76,13 @@ async function networkFirst(request) {
       '<a href="/">Return to the library</a>.</p></main></html>',
       {status: 503, headers: {'Content-Type': 'text/html; charset=utf-8'}});
   }
+}
+
+// A page or file the reader chose to keep is refreshed whenever it is read
+// online, so a kept copy never lags far behind the published text.
+async function refreshKept(cacheName, request, response) {
+  const kept = await caches.open(cacheName);
+  if (await kept.match(request)) await kept.put(request, response.clone());
 }
 
 async function staleWhileRevalidate(request, cacheName) {
@@ -86,7 +102,12 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return;
   if (request.mode === 'navigate') {
     event.respondWith(networkFirst(request));
-  } else if (/^\/search\/index\/[a-z0-9-]+\.[0-9a-f]{12}\.json$/.test(url.pathname)) {
+  } else if (SOURCE_URL.test(url.pathname)) {
+    event.respondWith(fetch(request).then(async response => {
+      if (response.ok) await refreshKept(SOURCES, url.pathname, response);
+      return response;
+    }).catch(async () => (await caches.open(SOURCES).then(c => c.match(url.pathname))) || Response.error()));
+  } else if (SEARCH_FILE.test(url.pathname)) {
     event.respondWith(caches.open(SEARCH).then(async cache =>
       (await cache.match(request)) || fetch(request).then(response => {
         if (response.ok) cache.put(request, response.clone());
@@ -103,48 +124,118 @@ self.addEventListener('fetch', event => {
   }
 });
 
-// Keep a whole book, one request at a time so a reader's own page loads are
-// never crowded out. Pages already kept are skipped; a lost connection simply
-// stops the run, and the next visit carries on where it left off.
-const saving = new Set();
-async function saveBook(base, total, client) {
-  if (saving.has(base)) return;
-  saving.add(base);
+// Keeping and removing. The page asks for one book (or some of its chapters)
+// or one source file at a time and waits for the answer, so a long run, such
+// as the whole library, is many short jobs: each finishes or stops cleanly,
+// and pages already kept are skipped, so a stopped run simply resumes.
+function bookUrls(base, total, pages) {
+  const urls = [];
+  if (!pages) urls.push(base);
+  for (const n of pages || Array.from({length: total}, (_, i) => i + 1)) urls.push(`${base}${n}/`);
+  return urls;
+}
+
+async function searchFileFor(base) {
   try {
-    const cache = await caches.open(BOOKS);
-    const urls = [base];
-    for (let i = 1; i <= total; i++) urls.push(`${base}${i}/`);
-    for (const url of urls) {
-      if (await cache.match(url)) continue;
-      const seen = await caches.match(url);
-      if (seen) { await cache.put(url, seen); continue; }
-      const response = await fetch(url, {credentials: 'same-origin'});
-      if (!response.ok) return;
-      await cache.put(url, response);
-    }
-    try {
-      const list = await (await fetch('/search/index.json')).json();
-      const entry = Array.isArray(list) && list.find(book => book && book.base === base);
-      if (entry && /^\/search\/index\/[a-z0-9-]+\.[0-9a-f]{12}\.json$/.test(entry.file)) {
-        const search = await caches.open(SEARCH);
-        if (!(await search.match(entry.file))) {
-          const response = await fetch(entry.file);
-          if (response.ok) await search.put(entry.file, response);
-        }
-      }
-    } catch (_) {}
-    client?.postMessage({type: 'book-saved', base});
-  } catch (_) {
-    // Offline or storage full: nothing to report; reading is unaffected.
-  } finally {
-    saving.delete(base);
+    // Keep the current list too, so search works with no connection.
+    const response = await fetch('/search/index.json');
+    if (response.ok) await (await caches.open(SEARCH)).put('/search/index.json', response.clone());
+    const list = await response.json();
+    const entry = Array.isArray(list) && list.find(book => book && book.base === base);
+    return entry && SEARCH_FILE.test(entry.file) ? entry.file : null;
+  } catch (_) { return null; }
+}
+
+async function keep(cacheName, url) {
+  const cache = await caches.open(cacheName);
+  if (await cache.match(url)) return;
+  const seen = await caches.match(url);
+  if (seen) { await cache.put(url, seen); return; }
+  const response = await fetch(url, {credentials: 'same-origin'});
+  if (!response.ok) throw new Error(`${url}: ${response.status}`);
+  await cache.put(url, response);
+}
+
+async function saveBook(base, total, pages, progress) {
+  const urls = bookUrls(base, total, pages);
+  let done = 0;
+  for (const url of urls) {
+    await keep(BOOKS, url);
+    progress?.(++done, urls.length);
   }
+  // A whole book also brings its search index (Sanskrit texts only).
+  if (!pages) {
+    const file = await searchFileFor(base);
+    if (file) await keep(SEARCH, file);
+  }
+}
+
+async function removeBook(base, total, pages) {
+  const books = await caches.open(BOOKS);
+  const recent = await caches.open(PAGES);
+  for (const url of bookUrls(base, total, pages)) {
+    await books.delete(url);
+    await recent.delete(url);
+  }
+  if (!pages) {
+    const file = await searchFileFor(base);
+    if (file) await (await caches.open(SEARCH)).delete(file);
+  }
+}
+
+async function status(books, sources) {
+  const cache = await caches.open(BOOKS);
+  const kept = new Set((await cache.keys()).map(r => new URL(r.url).pathname));
+  const result = {books: {}, sources: {}};
+  for (const {base, total} of books) {
+    const have = [];
+    if (kept.has(base)) have.push(0);
+    for (let n = 1; n <= total; n++) if (kept.has(`${base}${n}/`)) have.push(n);
+    result.books[base] = have;
+  }
+  const files = await caches.open(SOURCES);
+  for (const url of sources) result.sources[url] = Boolean(await files.match(url));
+  return result;
+}
+
+function validBook(data) {
+  const total = Number(data.total);
+  if (typeof data.base !== 'string' || !BOOK_BASE.test(data.base)) return null;
+  if (!Number.isSafeInteger(total) || total < 1 || total > BOOK_LIMIT) return null;
+  let pages = null;
+  if (data.pages !== undefined) {
+    if (!Array.isArray(data.pages) || !data.pages.length || data.pages.length > total) return null;
+    if (!data.pages.every(n => Number.isSafeInteger(n) && n >= 1 && n <= total)) return null;
+    pages = [...new Set(data.pages)];
+  }
+  return {base: data.base, total, pages};
+}
+
+async function handle(data, port) {
+  const progress = (done, of) => port?.postMessage({type: 'progress', done, of});
+  if (data.type === 'save-book' || data.type === 'remove-book') {
+    const book = validBook(data);
+    if (!book) throw new Error('Not a book in this library');
+    if (data.type === 'save-book') await saveBook(book.base, book.total, book.pages, progress);
+    else await removeBook(book.base, book.total, book.pages);
+  } else if (data.type === 'save-source' || data.type === 'remove-source') {
+    if (typeof data.url !== 'string' || !SOURCE_URL.test(data.url)) throw new Error('Not a source file');
+    if (data.type === 'save-source') await keep(SOURCES, data.url);
+    else await (await caches.open(SOURCES)).delete(data.url);
+  } else if (data.type === 'status') {
+    const books = (Array.isArray(data.books) ? data.books : []).map(validBook).filter(Boolean).slice(0, 100);
+    const sources = (Array.isArray(data.sources) ? data.sources : []).filter(u => typeof u === 'string' && SOURCE_URL.test(u)).slice(0, 100);
+    return status(books, sources);
+  } else {
+    throw new Error('Unknown request');
+  }
+  return {};
 }
 
 self.addEventListener('message', event => {
   const data = event.data || {};
-  if (data.type !== 'save-book' || typeof data.base !== 'string' || !BOOK_BASE.test(data.base)) return;
-  const total = Number(data.total);
-  if (!Number.isSafeInteger(total) || total < 1 || total > BOOK_LIMIT) return;
-  event.waitUntil(saveBook(data.base, total, event.source));
+  const port = event.ports && event.ports[0];
+  event.waitUntil(handle(data, port).then(
+    result => port?.postMessage({type: 'done', ok: true, ...result}),
+    err => port?.postMessage({type: 'done', ok: false, error: String(err && err.message || err)})));
 });
