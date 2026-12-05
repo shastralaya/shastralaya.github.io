@@ -578,12 +578,13 @@
   const fmt=n=>n>=1e7?`${Math.round(n/1e6)} MB`:n>=1e6?`${(n/1e6).toFixed(1)} MB`:`${Math.max(1,Math.round(n/1e3))} KB`;
   // Downloads that can be paused and resumed at any moment, even after the
   // browser is closed: the books still to keep are listed on this device,
-  // every page already kept stays, and none is fetched twice. Fewer files
-  // come at once on a slow connection or with data saver on.
+  // every page already kept stays, and none is fetched twice. Several books
+  // come at once whatever the connection reports, so mobile data is not held back.
   const DL='shastralaya-downloads';
   const loadQ=()=>{try{const q=JSON.parse(storage.get(DL)||'null');return q&&Array.isArray(q.jobs)&&q.jobs.length?q:null;}catch{return null;}};
   const saveQ=q=>storage.set(DL,q&&q.jobs.length?JSON.stringify(q):'');
-  const lanesNow=()=>{const c=navigator.connection;if(c?.saveData||/2g$/.test(c?.effectiveType||''))return 1;if(c?.effectiveType==='3g')return 2;return 3;};
+  // Never slowed on purpose: the connection's own speed is the only limit.
+  const lanesNow=()=>4;
   const isPause=err=>/Paused/.test(String(err&&err.message));
   const isQuota=err=>/quota/i.test(String(err&&(err.name||'')+err.message));
   const dl={running:false,done:0,pages:0,watchers:new Set()};

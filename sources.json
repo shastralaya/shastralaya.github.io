@@ -20787,23 +20787,6 @@
       "scope": "One specifically identified Sanskrit e-text. Original line breaks and editorial markers retained; original edition boundaries not inferred."
     },
     {
-      "slug": "kamasutra",
-      "title": "Kāmasūtra",
-      "category": "",
-      "shelf": "niti",
-      "author": "Vātsyāyana",
-      "source_path": "6_sastra/6_kama/sa_vAtsyAyana-kAmasUtra.txt",
-      "git_blob_sha1": "50ff59982c9b79e4482b47914a6c14aedc17eee4",
-      "expected_bytes": 217434,
-      "source_note": "GRETIL e-text of the work by Vātsyāyana; the GRETIL record names no print source.",
-      "script": "IAST",
-      "upstream_commit": "b724739ac7dcdec4d81f76b38bd478f84875242f",
-      "source": "https://github.com/tokushige-koyasan/gretil-corpus/blob/b724739ac7dcdec4d81f76b38bd478f84875242f/6_sastra/6_kama/sa_vAtsyAyana-kAmasUtra.txt",
-      "license": "CC BY-NC-SA 4.0",
-      "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
-      "scope": "One specifically identified Sanskrit e-text. Original line breaks and editorial markers retained; original edition boundaries not inferred."
-    },
-    {
       "slug": "anandakanda",
       "title": "Ānandakanda",
       "category": "",
@@ -22432,12 +22415,11 @@
       "version": "Yamasmṛti (South Indian recension)"
     },
     {
-      "slug": "vatsyayana-kamasutra",
+      "slug": "kamasutra",
       "title": "Kāmasūtra",
       "category": "",
       "shelf": "niti",
       "author": "Vātsyāyana",
-      "work": "kamasutra",
       "source_path": "6_sastra/6_kama/sa_vAtsyAyana-kAmasUtra-ednirnaya.txt",
       "git_blob_sha1": "65594250a4e6379438e35848adf7cf8b6a39013d",
       "expected_bytes": 199291,
