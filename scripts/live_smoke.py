@@ -11,13 +11,13 @@ import urllib.request
 
 ORIGIN='https://shastralaya.github.io'
 EXPECTED={
-    '/': ('<main id="main">','class="hero wrap"','The collection'),
+    '/': ('<main id="main">','class="masthead"','data-frontispiece'),
     '/gita/2/': ('<main id="main">','id="v47"','Bhagavad Gītā'),
     '/works/mukundamala/1/': ('<main id="main">','data-source-lines','Mukundamālā'),
     '/texts/gita-arnold/1/': ('<main id="main">','reader-paper','The Song Celestial'),
-    '/search/': ('<main id="main">','data-verse-search','Find a'),
-    '/works/ramanuja-gita-bhashya/': ('<main id="main">','Rāmānuja', 'reading pages'),
-    '/works/isha-upanishad-sankara/': ('<main id="main">','Śaṅkara', 'Read a historical English rendering'),
+    '/search/': ('<main id="main">','data-verse-search','data-search-scope'),
+    '/works/ramanuja-gita-bhashya/': ('<main id="main">','Rāmānuja', 'Reading pages'),
+    '/works/isha-upanishad-sankara/': ('<main id="main">','Śaṅkara', 'kept separately'),
 }
 
 

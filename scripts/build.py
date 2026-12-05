@@ -25,6 +25,8 @@ SITE_ORIGIN = 'https://shastralaya.github.io'
 
 # Runs before CSS loads to prevent a light-theme flash on dark-mode systems.
 # Manual preference is honoured on every reader, search page and source page.
+# Runs before CSS loads to prevent a light-theme flash on dark-mode systems.
+# Manual preference is honoured on every reader, search page and source page.
 THEME_BOOTSTRAP = """<script>
 (function () {
   var preference = null;
@@ -33,13 +35,32 @@ THEME_BOOTSTRAP = """<script>
   var theme = (preference === 'dark' || preference === 'light') ? preference : (systemDark ? 'dark' : 'light');
   document.documentElement.dataset.theme = theme;
   var meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = (theme === 'dark' ? '#120d08' : '#efe4c9');
+  if (meta) meta.content = (theme === 'dark' ? '#14120f' : '#f6f1e7');
 })();
 </script>"""
+
+SEARCH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>'
+THEME_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>'
+MORE_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>'
+DEVA_DIGITS = str.maketrans('0123456789', '०१२३४५६७८९')
 
 
 def e(v) -> str:
     return html.escape(str(v), quote=True)
+
+
+def deva_num(n: int | str) -> str:
+    return str(n).translate(DEVA_DIGITS)
+
+
+def verse_lines(text: str) -> str:
+    """Display only: blank rows between a verse's lines become single breaks.
+    No character other than that whitespace is touched."""
+    return re.sub(r'\n[ \t]*(?:\r?\n[ \t]*)+', '\n', text.replace('\r\n', '\n'))
+
+
+def title_case(s: str) -> str:
+    return s[:1].upper() + s[1:]
 
 
 def norm_space(s: str) -> str:
@@ -54,7 +75,11 @@ def json_ld(data: dict) -> str:
 
 def document(title: str, desc: str, content: str, canonical_path: str = '/', *,
              og_type: str = 'website', structured: dict | None = None,
-             noindex: bool = False) -> str:
+             noindex: bool = False, crumb: tuple[str, str] | None = ('Śāstrālaya', '/'),
+             options: str = '', offline_book: tuple[str, int] | None = None) -> str:
+    """One quiet page frame: a name on the left, search, theme and (on reading
+    pages) a single options button on the right. Nothing else competes with
+    the text."""
     full_title=f'{title} · Śāstrālaya'
     url=f'{SITE_ORIGIN}{canonical_path}'
     robots='<meta name="robots" content="noindex">' if noindex else f'<link rel="canonical" href="{e(url)}">'
@@ -65,27 +90,27 @@ def document(title: str, desc: str, content: str, canonical_path: str = '/', *,
             f'<meta property="og:image:alt" content="Śāstrālaya: a free, text-first Sanskrit reading library">'
             f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(full_title)}">'
             f'<meta name="twitter:description" content="{e(desc)}"><meta name="twitter:image" content="{SITE_ORIGIN}/assets/og-image.png">')
+    left=f'<a class="crumb" href="{e(crumb[1])}">{e(crumb[0])}</a>' if crumb else '<span></span>'
+    offline=(f' data-offline-base="{e(offline_book[0])}" data-offline-total="{offline_book[1]}"') if offline_book else ''
     return f'''<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#efe4c9"><meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f1e7"><meta name="color-scheme" content="light dark">
 {THEME_BOOTSTRAP}
 <meta name="description" content="{e(desc)}">{robots}
 {social}
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg"><link rel="apple-touch-icon" href="/assets/icon-192.png"><link rel="manifest" href="/manifest.webmanifest">
-<link rel="preload" href="/assets/fonts/noto-serif-devanagari-devanagari-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/eb-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/style.css"><script src="/assets/app.js" defer></script>
 {json_ld(structured) if structured else ''}
 <title>{e(full_title)}</title></head>
-<body><a class="skip-link" href="#main">Skip to content</a>
-<header class="site-header"><div class="wrap header-inner">
-<a class="brand" href="/" aria-label="Śāstrālaya home"><span class="brand-symbol" lang="sa">श्री</span><span class="brand-words">Śāstrālaya<small>A library of original words</small></span></a>
-<nav class="nav" aria-label="Main navigation"><a href="/">Library</a><a href="/search/">Search verses</a><a href="/sources/">Sources</a></nav>
-<button type="button" class="icon-button theme-toggle" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode"><span aria-hidden="true">☾</span></button>
+<body{offline}><a class="skip-link" href="#main">Skip to the text</a>
+<header class="site-header">{left}<div class="header-actions">
+<a class="icon-button" href="/search/" aria-label="Search" title="Search">{SEARCH_ICON}</a>
+<button type="button" class="icon-button theme-toggle" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">{THEME_ICON}</button>{options}
 </div></header>
 <main id="main">{content}</main>
-<footer class="site-footer"><div class="wrap footer-inner"><div><strong>Śāstrālaya</strong><p>Read carefully. Attribute faithfully. Preserve without alteration.</p></div><div><a href="/sources/">Editions &amp; rights</a><span class="dot" aria-hidden="true">·</span><span>No ads. No analytics.</span></div></div></footer>
+<footer class="site-footer"><a href="/">Śāstrālaya</a> · <a href="/sources/">Sources &amp; editions</a> · No ads, no tracking</footer>
 </body></html>'''
 
 
@@ -158,6 +183,7 @@ GROUP_OF_SLUG = {
     'gita-four-commentaries': 'gita', 'ramanuja-gita-bhashya': 'gita',
     'brahma-sutra': 'darshana', 'mandukya-karika': 'darshana', 'patanjali-yoga-sutra': 'darshana',
 }
+ORNAMENT = '<div class="ornament" aria-hidden="true">॥</div>'
 
 
 def gretil_group(book: dict) -> str:
@@ -166,53 +192,38 @@ def gretil_group(book: dict) -> str:
     return 'upanishad' if book['category'].startswith('Upaniṣad') else 'bhakti'
 
 
-def render_card(title: str, label: str, detail: str, href: str, eyebrow: str, keywords: str, kind: str,
-                symbol='॥', book_id: str = '', title_lang: str = '') -> str:
-    lang=f' lang="{e(title_lang)}"' if title_lang else ''
-    sym_lang='en' if symbol=='En' else 'sa'
-    return f'''<article class="book-card" data-kind="{e(kind)}" data-search="{e(keywords.casefold())}" data-book-id="{e(book_id)}" data-book-href="{e(href)}" data-book-title="{e(title)}">
-  <div class="book-card-head"><span class="eyebrow">{e(eyebrow)}</span><span class="small-symbol" lang="{sym_lang}" aria-hidden="true">{e(symbol)}</span></div>
-  <h3{lang}>{e(title)}</h3><p class="edition-tag">{e(label)}</p><p class="book-description">{e(detail)}</p>
-  <a class="card-link" href="{e(href)}">Open <span class="visually-hidden">{e(title)}</span><span aria-hidden="true">→</span></a>
-</article>'''
+def shelf_item(title: str, href: str, book_id: str, side: str = '', *, title_lang: str = '', side_lang: str = '') -> str:
+    tl=f' lang="{e(title_lang)}"' if title_lang else ''
+    sl=f' lang="{e(side_lang)}"' if side_lang else ''
+    side_html=f'<small{sl}>{e(side)}</small>' if side else ''
+    return (f'<li><a class="shelf-item" href="{e(href)}" data-book-id="{e(book_id)}" data-book-title="{e(title)}">'
+            f'<span{tl}>{e(title)}</span>{side_html}</a></li>')
 
 
-def render_home(manifest: dict, chapters: dict[int, dict], count: int) -> str:
+def render_home(manifest: dict, chapters: dict[int, dict], count: int, first_verse: str = '') -> str:
     groups: dict[str, list[str]] = {key: [] for key, _, _ in HOME_GROUPS}
-    symbols = {key: sym for key, _, sym in HOME_GROUPS}
-    groups['gita'].append(render_card('Bhagavad Gītā', 'Sanskrit · 18 chapters', 'Verse-by-verse digital Sanskrit text with stable chapter links and an optional machine IAST transliteration. This is one attributed digital edition.', '/gita/', 'Mūla · Sanskrit', 'gita bhagavad गीता संस्कृत sanskrit krishna कृष्ण', 'sanskrit', 'गी', 'gita', 'sa-Latn'))
+    groups['gita'].append(shelf_item('Bhagavad Gītā', '/gita/', 'gita', 'श्रीमद्भगवद्गीता', title_lang='sa-Latn', side_lang='sa'))
     for b in manifest['gretil']:
-        group = gretil_group(b)
-        groups[group].append(render_card(b['title'], 'Sanskrit · IAST · ' + b['category'],
-            b['source_note'] + ' Original line order preserved; exact source and licence recorded.',
-            '/works/' + b['slug'] + '/', 'Sanskrit e-text',
-            ' '.join([b['title'], b['category'], b['source_note'], b['slug']]), 'sanskrit', symbols[group], b['slug'], 'sa-Latn'))
+        groups[gretil_group(b)].append(shelf_item(b['title'], '/works/' + b['slug'] + '/', b['slug'], title_lang='sa-Latn'))
     for b in manifest['english']:
-        groups['english'].append(render_card(b['title'], b['kind'] + ' · English', b['description'], '/texts/' + b['slug'] + '/', 'Historical English', ' '.join([b['title'], b['work'], b['translator'], b['description'], b['slug']]), 'english', 'En', b['slug']))
+        groups['english'].append(shelf_item(b['title'], '/texts/' + b['slug'] + '/', b['slug'], b['translator']))
     shelves = ''.join(
-        f'<section class="shelf" data-shelf aria-labelledby="shelf-{key}"><h3 class="shelf-title" id="shelf-{key}"><span lang="{"en" if sym=="En" else "sa"}" aria-hidden="true">{sym}</span>{name} <span class="shelf-count">{len(groups[key])}</span></h3>'
-        f'<div class="book-grid">{"".join(groups[key])}</div></section>'
-        for key, name, sym in HOME_GROUPS if groups[key])
-    lead = f'''<section class="hero wrap"><div class="hero-text">
-<p class="eyebrow hero-overline">A free, independent reading library</p>
-<h1>Come closer<br>to the <em>text.</em></h1>
-<p class="hero-desc">The original Sanskrit where we can verify it. Historical translations with their authors named. A calm space for reading, inquiry, and study.</p>
-<div class="hero-ctas"><a class="button button-primary" href="/gita/">Begin with the Gītā <span aria-hidden="true">→</span></a><a class="quiet-link" href="#collection">Browse the collection ↓</a></div>
-</div><div class="hero-art" aria-hidden="true"><div class="art-circle art-circle-outer"></div><div class="art-circle art-circle-inner"></div><div class="art-script" lang="sa">श्री</div><div class="art-caption">पठनम् · मननम्</div></div></section>
-<section class="wrap continue-strip" data-continue-strip aria-labelledby="continue-title" hidden><h2 id="continue-title" class="continue-title">Continue reading</h2><ol class="continue-list" data-continue-list></ol></section>
-<div class="wrap"><div class="divider-ornament"><span>✧</span></div></div>
-<section class="collection wrap" id="collection" aria-labelledby="collection-title"><div class="section-heading"><div><p class="eyebrow">The reading room</p><h2 id="collection-title">The collection<span class="accent">.</span></h2><p>Each card identifies the language and scope of its edition. Books without a verified Sanskrit edition are never presented as Sanskrit originals. Shelves are a browsing aid, not a claim about school or lineage.</p></div><div class="collection-stat">{count} texts<span>{1+len(manifest['gretil'])} Sanskrit e-texts · {len(manifest['english'])} English editions</span></div></div>
-<div class="toolbar"><div class="search-input-wrap"><label for="library-search">Find a work</label><input id="library-search" type="search" placeholder="Try Gītā, Upaniṣad, yoga, Viṣṇu…" autocomplete="off" data-library-search></div>
-<div class="filter-tabs" role="group" aria-label="Filter editions"><button type="button" class="filter-tab selected" data-filter="all" aria-pressed="true">All</button><button type="button" class="filter-tab" data-filter="sanskrit" aria-pressed="false">Sanskrit</button><button type="button" class="filter-tab" data-filter="english" aria-pressed="false">English</button></div></div>
-<p class="result-count" data-result-count role="status" aria-live="polite">Showing {count} editions</p>
-<div class="shelves" data-book-grid>{shelves}</div><p class="empty-message" data-empty-message hidden>No editions match your search. Try a different name or language.</p></section>
-<section class="afterword wrap"><div><p class="eyebrow">Our approach</p><h2>Texts first, always.<br><em>No borrowed certainty.</em></h2></div><p>Every published transcription has a named source. Different recensions, commentaries, and translations remain distinct. Scans and research leads do not count as hosted readable books. The library expands only when an edition meets its checks. <a href="/sources/">Read the editorial method →</a></p></section>'''
+        f'<section class="shelf" data-shelf aria-labelledby="shelf-{key}"><h2 id="shelf-{key}">{name}</h2>'
+        f'<ul class="shelf-list" role="list">{"".join(groups[key])}</ul></section>'
+        for key, name, _ in HOME_GROUPS if groups[key])
+    verse = (f'<span class="frontispiece-verse" lang="sa">{e(verse_lines(first_verse))}</span>' if first_verse else '')
+    lead = f'''<header class="masthead"><p class="deva-name" lang="sa">शास्त्रालय</p><h1>Śāstrālaya</h1>
+<p class="note">Sanskrit originals and historical English translations, each with its source named. Free, quiet, and readable offline.</p></header>
+<a class="frontispiece" href="/gita/1/" data-frontispiece>{verse}<span class="frontispiece-caption" data-frontispiece-caption>Begin with the Bhagavad Gītā</span></a>
+{ORNAMENT}
+<div class="shelves" id="collection">{shelves}</div>
+<p class="note">{count} texts. Shelves are a browsing aid, not a claim about school or lineage. <a href="/sources/">How the texts are chosen</a></p>'''
     site = {'@context': 'https://schema.org', '@type': 'WebSite', 'name': 'Śāstrālaya', 'url': SITE_ORIGIN + '/',
             'description': 'Free, text-first Sanskrit scriptures and attributed historical English editions.',
             'inLanguage': ['en', 'sa'],
             'potentialAction': {'@type': 'SearchAction', 'target': SITE_ORIGIN + '/search/?q={search_term_string}',
                                 'query-input': 'required name=search_term_string'}}
-    return document('The reading library', 'Free, text-first Sanskrit scriptures and attributed historical English editions.', lead, structured=site)
+    return document('The reading library', 'Free, text-first Sanskrit scriptures and attributed historical English editions.', lead, structured=site, crumb=None)
 
 
 def book_ld(name: str, path: str, lang: str, desc: str, *, license_url: str = '', translator: str = '', alt: str = '') -> dict:
@@ -228,78 +239,62 @@ def book_ld(name: str, path: str, lang: str, desc: str, *, license_url: str = ''
     return data
 
 
+def begin_block(first: str, book_id: str) -> str:
+    return (f'{ORNAMENT}<p class="center"><a class="begin" href="{e(first)}">Begin reading</a></p>'
+            f'<p class="continue-note center" data-continue-book="{e(book_id)}" hidden></p>')
+
+
 def render_gita_index(meta: dict[int, dict], verses: list[dict], gita: dict) -> str:
-    cards = []
-    for n in range(1, 19):
-        info = meta[n]
-        cards.append(f'''<a href="/gita/{n}/" class="chapter-card"><span class="chapter-number">{n:02d}</span><div><span class="chapter-native" lang="sa">{e(info['sanskrit'])}</span><span class="chapter-trans">{e(info['english'])}</span></div><span class="chapter-count">{gita['verse_counts'][n-1]} verses</span><span class="chapter-arrow" aria-hidden="true">↗</span></a>''')
-    body = f'''<div class="wrap page-container"><a class="breadcrumb" href="/">← Library</a>
-<div class="intro-block"><p class="eyebrow">Sanskrit · Itihāsa</p><h1>Bhagavad <em>Gītā.</em></h1><p class="native-subtitle" lang="sa">श्रीमद्भगवद्गीता</p><p>All {len(verses)} verse records from the identified <em>gita/gita</em> digital transcription, grouped in 18 chapters. No English translation has been silently paired with these verses.</p><div class="source-strip"><span>18 chapters</span><span>{len(verses)} verse records</span><a href="/sources/#gita">Edition &amp; attribution ↗</a></div></div>
-<p class="continue-note" data-continue-book="gita" hidden></p><section aria-label="Chapters" class="chapter-section"><h2 class="section-title">Choose a chapter</h2><div class="chapter-grid">{''.join(cards)}</div></section>
-<div class="reading-note"><strong>About this witness</strong><p>{e(gita['disclaimer'])}</p></div></div>'''
+    items = ''.join(
+        f'<li><a href="/gita/{n}/"><span class="num" lang="sa" aria-hidden="true">{deva_num(n)}</span>'
+        f'<span class="name" lang="sa-Latn"><span class="visually-hidden">Chapter {n}: </span>{e(title_case(to_iast(meta[n]["sanskrit"])))}</span>'
+        f'<span class="gloss">{e(meta[n]["english"])} · {gita["verse_counts"][n-1]} verses</span></a></li>'
+        for n in range(1, 19))
+    body = f'''<div class="page"><header class="cover"><p class="deva-title" lang="sa">श्रीमद्भगवद्गीता</p><h1 lang="sa-Latn">Bhagavad Gītā</h1>
+<p class="byline">Sanskrit, in eighteen chapters</p></header>
+{begin_block('/gita/1/', 'gita')}
+<h2 class="contents-title smallcaps">Chapters</h2><ol class="chapter-list">{items}</ol>
+<div class="provenance"><p>All {len(verses)} verse records from the <em>gita/gita</em> digital transcription. {e(gita['disclaimer'])}</p>
+<p><a href="/sources/#gita">Edition and licence</a></p></div></div>'''
     desc='Read all 18 chapters of a source-attributed Sanskrit Bhagavad Gītā.'
-    return document('Bhagavad Gītā', desc, body, '/gita/', og_type='book',
+    return document('Bhagavad Gītā', desc, body, '/gita/', og_type='book', offline_book=('/gita/', 18),
                     structured=book_ld('Bhagavad Gītā', '/gita/', 'sa', desc, license_url=gita['license_url'], alt='श्रीमद्भगवद्गीता'))
 
 
+def reader_controls(show_lines: bool = True, iast: bool = False, leaf: bool = False, links: str = '') -> str:
+    """The one quiet options button on a reading page.
 
-def page_sidebar(prefix: str, current: int, total: int, title: str,
-                 kind: str = 'Page', labels: dict[int, str] | None = None) -> str:
-    """Accessible, bounded left-side navigation for a static reading page.
-
-    Always render the current twenty-page group in HTML, independently of JS.
-    Other groups can be selected in place with JS, without loading hundreds
-    of links in every one of a long book's reading pages.
+    Toggle buttons keep a fixed label; aria-pressed alone carries the state.
+    The IAST line under Gītā verses is shown unless the reader turns it off.
     """
-    if not 1 <= current <= total:
+    row = lambda label, control: f'<div class="options-row"><span>{label}</span>{control}</div>'
+    rows = row('Text size', '<div class="font-tools" role="group" aria-label="Text size"><button type="button" data-font-step="-1" aria-label="Smaller text">A−</button><button type="button" data-font-step="1" aria-label="Larger text">A+</button></div>')
+    if iast:
+        rows += row('Transliteration', '<button type="button" data-iast-toggle aria-pressed="true" title="Machine IAST under each verse">IAST</button>')
+    if leaf:
+        rows += row('One verse at a time', '<button type="button" data-leaf-toggle aria-pressed="false" title="Turn verses like leaves (← → or Space)">One leaf</button>')
+    if show_lines:
+        rows += row('Line breaks', '<button type="button" data-lines-toggle aria-pressed="false" title="Keep the source text\'s original line breaks">Original lines</button>')
+    return (f'<details class="reader-options" data-reader-options><summary class="icon-button" aria-label="Reading options" title="Reading options">{MORE_ICON}</summary>'
+            f'<div class="options-panel">{rows}{"<hr>" + links if links else ""}</div></details>')
+
+
+def book_links(index_href: str, index_label: str, slug: str, *, download: bool = True) -> str:
+    out = f'<a href="{e(index_href)}">{e(index_label)}</a><a href="/sources/#{e(slug)}">Edition and licence</a>'
+    if download:
+        out += f'<a href="/downloads/{e(slug)}.txt" download>Download the exact source</a>'
+    return out
+
+
+def pager(prefix: str, index: int, total: int, unit: str, *, last_label: str = 'Contents') -> str:
+    """Previous and next, as real links; refuses a page outside its book."""
+    if not 1 <= index <= total:
         raise ValueError('Reader page outside its published range')
     if not re.fullmatch(r'/(?:gita|texts/[a-z0-9-]+|works/[a-z0-9-]+)/', prefix):
         raise ValueError('Invalid reader URL prefix')
-    group = 20
-    first = ((current - 1) // group) * group + 1
-    last = min(first + group - 1, total)
-    labels = labels or {}
-    items = ''.join(
-        '<li><a href="' + e(f'{prefix}{i}/') + '"'
-        + (' aria-current="page"' if i == current else '')
-        + '><span>' + e(f'{kind} {i}') + '</span>'
-        + (f'<small>{e(labels[i])}</small>' if i in labels else '')
-        + '</a></li>'
-        for i in range(first, last + 1)
-    )
-    ranges = ''
-    if total > group:
-        choices = ''.join(
-            f'<option value="{i}"' + (' selected' if i == first else '')
-            + f'>{e(kind)}s {i}–{min(i + group - 1, total)}</option>'
-            for i in range(1, total + 1, group)
-        )
-        ranges = (f'<label class="reading-range-label">Choose {kind.lower()} range'
-                  f'<select data-reading-range>{choices}</select></label>')
-    # Long works get the numeric jump here, beside the list it complements,
-    # instead of a second copy above the reading text.
-    jump = page_jump(prefix, total, compact=True) if total > group and prefix != '/gita/' else ''
-    content = (
-        f'<p class="eyebrow">Reading navigation</p>'
-        f'<a class="reading-sidebar-book" href="{e(prefix)}">{e(title)}</a>'
-        f'<p class="reading-sidebar-count">{e(kind)} {current} of {total}</p>'
-        f'<p class="reading-sidebar-hint">Use ← / → to turn {kind.lower()}s</p>'
-        f'{ranges}{jump}<nav aria-label="{e(kind)} list"><ol class="reading-sidebar-list"'
-        f' data-reading-page-list>{items}</ol></nav>'
-    )
-    attrs = (f'data-reading-sidebar data-reading-base="{e(prefix)}"'
-             f' data-reading-total="{total}" data-reading-current="{current}"'
-             f' data-reading-kind="{e(kind)}"')
-    # Two responsive views share the same source-generated links; the mobile
-    # disclosure stays closed until the reader explicitly opens it.
-    return (
-        f'<div class="reading-page-sidebar" {attrs}>'
-        f'<div class="reading-sidebar-desktop">{content}</div>'
-        f'<details class="reading-sidebar-mobile"><summary>'
-        f'{e(kind)}s <strong>{current} / {total}</strong> <span>View list</span>'
-        f'</summary><div class="reading-sidebar-mobile-content">{content}</div>'
-        f'</details></div>'
-    )
+    prev = f'<a data-reader-prev href="{prefix}{index-1}/" rel="prev">← {unit} {index-1}</a>' if index > 1 else f'<a href="{prefix}">← {last_label}</a>'
+    next_ = f'<a data-reader-next href="{prefix}{index+1}/" rel="next">{unit} {index+1} →</a>' if index < total else f'<a href="{prefix}">{last_label} →</a>'
+    return f'<nav class="pager" aria-label="{unit}s">{prev}{next_}</nav>'
 
 
 def render_gita_chapter(chapter: int, entries: list[dict], meta: dict[int, dict]) -> str:
@@ -307,36 +302,16 @@ def render_gita_chapter(chapter: int, entries: list[dict], meta: dict[int, dict]
     verse_html = []
     for v in entries:
         ref = f'{chapter}.{v["verse"]}'
-        verse_html.append(f'''<article class="verse" id="v{v['verse']}"><div class="verse-meta"><span>Verse {e(ref)}</span><a class="verse-permalink" href="#v{v['verse']}" aria-label="Direct link to verse {e(ref)}">#</a></div>
-<p class="verse-devanagari" lang="sa">{e(v['text'])}</p><p class="verse-iast" lang="sa-Latn" data-iast>{e(to_iast(v['text']))}</p><button type="button" class="copy-verse" data-copy-verse data-ref="{e(ref)}">Copy verse <span aria-hidden="true">⧉</span></button></article>''')
-    prev=f'<a data-reader-prev href="/gita/{chapter-1}/">← Chapter {chapter-1}</a>' if chapter>1 else '<span></span>'
-    next_=f'<a data-reader-next href="/gita/{chapter+1}/">Chapter {chapter+1} →</a>' if chapter<18 else '<a href="/gita/">All chapters ↑</a>'
-    body=f'''<div class="wrap reader-layout"><aside class="reader-side"><a class="breadcrumb" href="/gita/">← All chapters</a><div class="side-card"><p class="eyebrow">Bhagavad Gītā</p><strong>Chapter {chapter}</strong><p lang="sa">{e(item['sanskrit'])}</p><small>{len(entries)} verses · Sanskrit</small><a href="/sources/#gita">Source &amp; rights ↗</a></div>
-{page_sidebar('/gita/',chapter,18,'Bhagavad Gītā','Chapter',{n:meta[n]['english'] for n in range(1,19)})}</aside>
-<div class="reader-main" data-reading-page data-book-id="gita" data-part="{chapter}" data-part-total="18"><div class="chapter-heading"><p class="eyebrow">अध्याय {chapter} · Chapter {chapter:02d}</p><h1 lang="sa">{e(item['sanskrit'])}</h1><p><span lang="sa-Latn">{e(to_iast(item['sanskrit']))}</span> · {e(item['english'])}</p><div class="read-tools"><span>Original Sanskrit transcription. The optional IAST line is a machine transliteration of the same Devanagari, not a separate edition.</span></div></div>
-{reader_controls(False, iast=True, leaf=True)}<div class="verses" data-reader-text data-leaf-book>{''.join(verse_html)}</div>
-<nav class="leaf-bar" data-leaf-bar aria-label="Turn the leaf" hidden><button type="button" data-leaf-step="-1">← Previous</button><span class="leaf-count" data-leaf-count role="status" aria-live="polite"></span><button type="button" data-leaf-step="1">Next →</button><button type="button" data-leaf-exit>Whole chapter</button></nav><nav class="chapter-nav" aria-label="Adjacent chapters">{prev}{next_}</nav><p class="end-note">This is a named digital transcription, not a claim that all Sanskrit manuscripts agree on every reading.</p></div></div>'''
-    return document(f'Chapter {chapter}: {item["english"]}', f'Bhagavad Gītā Chapter {chapter}, Sanskrit verses from a documented digital edition.', body, f'/gita/{chapter}/')
-
-
-
-def reader_controls(show_lines: bool = True, iast: bool = False, leaf: bool = False) -> str:
-    """Toggle buttons keep a fixed label; aria-pressed alone carries the state."""
-    lines = ('<button type="button" class="reader-tool-button" data-lines-toggle aria-pressed="false" '
-             'title="Keep the source text\'s original line breaks">Original lines</button>') if show_lines else ''
-    iast_button = ('<button type="button" class="reader-tool-button" data-iast-toggle aria-pressed="false" '
-                   'title="Show a machine IAST transliteration under each verse">IAST</button>') if iast else ''
-    leaf_button = ('<button type="button" class="reader-tool-button" data-leaf-toggle aria-pressed="false" '
-                   'title="Read one verse at a time, like turning the leaves of a pothi (← → or Space)">One leaf</button>') if leaf else ''
-    return f'''<div class="reading-toolbar" aria-label="Reading preferences">
-      <div class="reading-toolbar-label"><span aria-hidden="true">✦</span> Reading room</div>
-      <div class="reading-toolbar-actions">
-        <div class="font-tools" role="group" aria-label="Text size"><button type="button" data-font-step="-1" aria-label="Decrease text size">A−</button><button type="button" data-font-step="1" aria-label="Increase text size">A+</button></div>
-        {lines}{iast_button}{leaf_button}
-        <button type="button" class="reader-tool-button reader-width-button" data-width-toggle aria-pressed="false">Wide page</button>
-        <button type="button" class="reader-tool-button" data-focus-toggle aria-pressed="false" title="Hide everything but the text (Esc to leave)">Focus</button>
-      </div>
-    </div>'''
+        verse_html.append(f'''<article class="verse" id="v{v['verse']}"><p class="verse-devanagari" lang="sa">{e(verse_lines(v['text']))}</p><p class="verse-iast" lang="sa-Latn" data-iast>{e(to_iast(verse_lines(v['text'])))}</p><a class="verse-number" href="#v{v['verse']}" lang="sa" aria-label="Verse {e(ref)}" data-ref="{e(ref)}">{deva_num(chapter)}·{deva_num(v['verse'])}</a></article>''')
+    options = reader_controls(False, iast=True, leaf=True, links=book_links('/gita/', 'All chapters', 'gita', download=False))
+    body=f'''<div class="page" data-reading-page data-book-id="gita" data-part="{chapter}" data-part-total="{len(meta)}" data-reading-base="/gita/">
+<header class="chapter-head"><p class="chapter-numeral" lang="sa" aria-hidden="true">{deva_num(chapter)}</p><h1 lang="sa-Latn"><span class="visually-hidden">Chapter {chapter}: </span>{e(title_case(to_iast(item['sanskrit'])))}</h1><p class="deva-sub" lang="sa">{e(item['sanskrit'])}</p><p class="gloss">{e(item['english'])}</p></header>
+{ORNAMENT}<div class="verses" data-reader-text data-leaf-book>{''.join(verse_html)}</div>
+<nav class="leaf-bar" data-leaf-bar aria-label="Turn the leaf" hidden><button type="button" data-leaf-step="-1">← Previous</button><span class="leaf-count" data-leaf-count role="status" aria-live="polite"></span><button type="button" data-leaf-step="1">Next →</button><button type="button" data-leaf-exit>Whole chapter</button></nav>
+{pager('/gita/', chapter, 18, 'Chapter', last_label='All chapters')}
+<p class="end-note">Devanagari from a named digital transcription. The IAST line is a machine transliteration of the same Devanagari, not a separate edition. <a href="/sources/#gita">Edition</a></p></div>'''
+    return document(f'Chapter {chapter}: {item["english"]}', f'Bhagavad Gītā Chapter {chapter}, Sanskrit verses from a documented digital edition.', body, f'/gita/{chapter}/',
+                    crumb=('Bhagavad Gītā', '/gita/'), options=options, offline_book=('/gita/', 18))
 
 
 def reading_paragraphs(page: dict, lang: str = 'en', poetic: bool = False) -> str:
@@ -368,19 +343,25 @@ def reading_paragraphs(page: dict, lang: str = 'en', poetic: bool = False) -> st
 
 def page_jump(prefix: str, total: int, compact: bool = False) -> str:
     """Keyboard-accessible jump; no dependence on a server-side route handler."""
-    return (f'<form class="page-jump{" page-jump-compact" if compact else ""}" data-page-jump-form data-page-base="{e(prefix)}" data-page-total="{total}">'
-            f'<label>Go to {"page" if compact else "reading page"} <input type="number" name="page" min="1" max="{total}" required inputmode="numeric" autocomplete="off" placeholder="1–{total}"></label>'
-            '<button type="submit">Go →</button></form>')
+    return (f'<form class="page-jump" data-page-jump-form data-page-base="{e(prefix)}" data-page-total="{total}">'
+            f'<label>Go to reading page <input type="number" name="page" min="1" max="{total}" required inputmode="numeric" autocomplete="off" placeholder="1–{total}"></label>'
+            '<button type="submit">Go</button></form>')
 
 
 def book_parts(book: dict, parts: list[dict], prefix: str) -> str:
     def entries_for(start: int, end: int) -> str:
-        return ''.join(f'<li><a href="{prefix}{i}/"><span class="part-number">{i:02d}</span><span>Reading page {i}</span><small>Source lines {parts[i-1]["first_line"]}–{parts[i-1]["last_line"]}</small><span class="part-arrow" aria-hidden="true">↗</span></a></li>' for i in range(start, end+1))
-    if len(parts) <= 24:
+        return ''.join(f'<li><a href="{prefix}{i}/" title="Source lines {parts[i-1]["first_line"]}–{parts[i-1]["last_line"]}"><span class="visually-hidden">Reading page </span><span class="part-number">{i}</span></a></li>' for i in range(start, end+1))
+    if len(parts) <= 40:
         return f'<ol class="part-list">{entries_for(1,len(parts))}</ol>'
     # Hundreds of pages must not produce a huge *landing-page* scroll.
-    grouped=''.join(f'<details class="part-range"><summary>Reading pages {first}–{min(first+19,len(parts))} <span aria-hidden="true">⌄</span></summary><ol class="part-list">{entries_for(first,min(first+19,len(parts)))}</ol></details>' for first in range(1,len(parts)+1,20))
+    grouped=''.join(f'<details class="part-range"><summary>Pages {first}–{min(first+39,len(parts))} <span aria-hidden="true">⌄</span></summary><ol class="part-list">{entries_for(first,min(first+39,len(parts)))}</ol></details>' for first in range(1,len(parts)+1,40))
     return page_jump(prefix,len(parts)) + '<div class="page-ranges">' + grouped + '</div>'
+
+
+def contents_block(book: dict, pages: list[dict], prefix: str) -> str:
+    return (f'<h2 class="contents-title smallcaps">Reading pages</h2>'
+            f'<p class="note contents-note">Technical divisions of the source, about the same length each. They are not traditional chapters.</p>'
+            f'{book_parts(book, pages, prefix)}')
 
 
 def upanishad_sections(text: str, pages: list[dict]) -> dict[str, str]:
@@ -413,61 +394,71 @@ def related_edition(book: dict, companions: dict[str,str]) -> str:
         key='katha' if slug=='katha-upanishad' else 'isa'
         label='Kaṭha' if key=='katha' else 'Īśā'
         link=companions.get(key,'/texts/upanishads-paramananda/')
-        return f'<aside class="reading-note companion-note"><strong>Read a historical English rendering</strong><p>Swami Paramananda’s 1919 English translation and explanation of the {label} Upaniṣad is hosted separately. It reflects the translator’s interpretive tradition, not a certified line-by-line match to this digital Sanskrit witness.</p><a class="quiet-link" href="{e(link)}">Read Paramananda’s {label} section →</a></aside>'
+        return f'<p class="note companion-note">Swami Paramananda’s 1919 English rendering of the {label} Upaniṣad is <a href="{e(link)}">kept separately</a>. It reflects the translator’s own tradition and is not a certified line-by-line match to this Sanskrit text.</p>'
     related={
       'patanjali-yoga-sutra':('/texts/yoga-sutras-johnston/','Charles Johnston’s historical English interpretation'),
       'brahma-sutra':('/texts/vedanta-sutras-sankara/','George Thibaut’s English rendering of the Śaṅkara commentary (Volume I)'),
-      'gita-four-commentaries':('/gita/','Bhagavad Gītā Sanskrit mūla in another digital edition'),
-      'ramanuja-gita-bhashya':('/gita/','Bhagavad Gītā Sanskrit mūla in another digital edition'),
+      'gita-four-commentaries':('/gita/','The Bhagavad Gītā mūla in another digital edition'),
+      'ramanuja-gita-bhashya':('/gita/','The Bhagavad Gītā mūla in another digital edition'),
     }
     if slug not in related:return ''
     link,label=related[slug]
-    return f'<aside class="reading-note companion-note"><strong>Related edition, not automatic verse alignment</strong><p>{e(label)} is available as a separate source. Its text, editorial choices and doctrinal viewpoint are not silently merged with this edition.</p><a class="quiet-link" href="{e(link)}">Open related edition →</a></aside>'
+    return f'<p class="note companion-note">{e(label)} is <a href="{e(link)}">kept as a separate edition</a>. It is not aligned verse by verse or merged with this one.</p>'
 
 
 def render_english_index(book: dict, pages: list[dict], sections: dict[str,str] | None = None) -> str:
     prefix=f"/texts/{book['slug']}/"
-    body=f'''<div class="wrap page-container book-landing"><a class="breadcrumb" href="/">← Library</a>
-    <div class="intro-block"><p class="eyebrow">Historical English · {e(book['kind'])}</p>
-    <h1>{e(book['title'])}</h1><p class="english-byline">{e(book['translator'])}</p><p>{e(book['description'])}</p>
-    <div class="hero-ctas"><a class="button button-primary" href="{prefix}1/">Start reading →</a><a class="button button-outline" href="/downloads/{e(book['slug'])}.txt" download>Original source TXT ↓</a></div>
-    <p class="continue-note" data-continue-book="{e(book['slug'])}" hidden></p></div>
-    {('<aside class="reading-note companion-note"><strong>Jump to a translated Upaniṣad</strong><p>These are Paramananda’s own English passages and commentary, preserved in their original order. They are not silently synchronised with another Sanskrit edition.</p>' + ''.join(f'<a class="companion-link" href="{e(sections[key])}">{e(name)} translation →</a>' for key,name in (("isa","Īśā"),("katha","Kaṭha"),("kena","Kena"))) + '</aside>') if book['slug']=="upanishads-paramananda" and sections and all(sections.get(k) for k in ("isa","katha","kena")) else ''}
-    <div class="reading-note"><strong>What you're reading</strong><p>The complete, attributed Project Gutenberg edition including its notices, displayed as comfortable HTML reading pages. These pages are <em>not</em> source chapters. The original download remains unchanged.</p></div>
-    <section class="parts-section" aria-label="Reading pages"><h2 class="section-title">Reading pages <span class="subtle-count">{len(pages)}</span></h2>{book_parts(book,pages,prefix)}</section></div>'''
-    desc=f"Read the historical English text {book['title']} by {book['translator']} in a comfortable web reader."
-    return document(book['title'],desc,body,prefix,og_type='book',
+    companions=''
+    if book['slug']=='upanishads-paramananda' and sections and all(sections.get(k) for k in ('isa','katha','kena')):
+        companions=('<p class="note companion-note">Go straight to the ' + ', the '.join(f'<a href="{e(sections[key])}">{e(name)} translation</a>' for key,name in (('isa','Īśā'),('katha','Kaṭha'),('kena','Kena')))
+                    + '. These are Paramananda’s own English passages, in their original order, not synchronised with a Sanskrit edition.</p>')
+    body=f'''<div class="page"><header class="cover"><h1>{e(book['title'])}</h1><p class="byline">{e(book['translator'])}</p>
+<p class="note">{e(book['description'])}</p></header>
+{begin_block(prefix + '1/', book['slug'])}{companions}
+{contents_block(book, pages, prefix)}
+<div class="provenance"><p>The complete Project Gutenberg edition, {e(book['kind']).lower()}, including its notices. The original file is unchanged.</p>
+<p><a href="/sources/">Edition notes</a> · <a href="/downloads/{e(book['slug'])}.txt" download>Download the exact source</a></p></div></div>'''
+    desc=f"Read the historical English text {book['title']} by {book['translator']} in a comfortable, attributed web edition."
+    return document(book['title'], desc, body, prefix, og_type='book', offline_book=(prefix, len(pages)),
                     structured=book_ld(book['title'],prefix,'en',desc,translator=book['translator']))
+
+
+def render_reading_page(book: dict, page: dict, index: int, total: int, *, prefix: str, lang: str,
+                        prose_class: str, default_lines: bool, slug_for_sources: str, label: str) -> str:
+    options = reader_controls(links=book_links(prefix, 'All reading pages', slug_for_sources))
+    tl = f' lang="{lang}"' if lang != 'en' else ''
+    body=f'''<div class="reader" data-reading-page data-book-id="{e(book['slug'])}" data-part="{index}" data-part-total="{total}" data-reading-base="{e(prefix)}" data-default-lines="{'true' if default_lines else 'false'}">
+<header class="reader-head"><p class="smallcaps">Reading page {index} of {total}</p><h1{tl}>{e(book['title'])}</h1>{label}</header>
+<div class="reader-paper" data-reader-text><div class="reader-prose {prose_class}" lang="{lang}" data-source-lines>{reading_paragraphs(page, lang=lang)}</div></div>
+{pager(prefix, index, total, 'Page')}
+<p class="end-note">Reading pages are technical divisions, not chapters. <a href="/sources/#{e(slug_for_sources)}">Edition and licence</a></p></div>'''
+    return body, options
 
 
 def render_english_part(book: dict, page: dict, index: int, total: int) -> str:
     prefix=f"/texts/{book['slug']}/"
-    prev=f'<a data-reader-prev href="{prefix}{index-1}/">← Previous page</a>' if index>1 else '<span></span>'
-    next_=f'<a data-reader-next href="{prefix}{index+1}/">Next page →</a>' if index<total else f'<a href="{prefix}">All pages ↑</a>'
     poetic=(book['slug']=='gita-arnold')
-    body=f'''<div class="wrap literary-reader reading-with-sidebar" data-reading-page data-book-id="{e(book['slug'])}" data-part="{index}" data-part-total="{total}" data-default-lines="{'true' if poetic else 'false'}">
-    {page_sidebar(prefix,index,total,book['title'])}
-    <div class="reading-content-column"><a class="breadcrumb" href="{prefix}">← {e(book['title'])} · All pages</a>
-    <div class="book-page-heading"><p class="eyebrow">Historical English · {e(book['kind'])}</p><h1>{e(book['title'])}</h1><p>{e(book['translator'])} · Reading page {index} / {total}</p></div>
-    {reader_controls()}
-    <div class="reader-paper" data-reader-text><div class="reader-prose {'poetic-lines' if poetic else ''}" lang="en" data-source-lines>{reading_paragraphs(page)}</div></div>
-    <nav class="chapter-nav reading-pager" aria-label="Page navigation">{prev}{next_}</nav>
-    <div class="reader-end"><a href="{prefix}">All pages</a> · <a href="/sources/">Edition notes</a> · <a href="/downloads/{e(book['slug'])}.txt" download>Download exact original</a></div></div></div>'''
-    return document(f"{book['title']} · Reading page {index}", f"Read page {index} of {book['title']}, historical English edition.",body,f'{prefix}{index}/')
+    body, options = render_reading_page(book, page, index, total, prefix=prefix, lang='en',
+        prose_class='poetic-lines' if poetic else '', default_lines=poetic, slug_for_sources=book['slug'],
+        label=f'<p class="quiet">{e(book["translator"])}</p>')
+    return document(f"{book['title']} · Reading page {index}", f"Read page {index} of {book['title']}, historical English edition.",body,f'{prefix}{index}/',
+                    crumb=(book['title'], prefix), options=options, offline_book=(prefix, total))
+
 
 def render_search() -> str:
-    body='''<section class="wrap search-page"><a class="breadcrumb" href="/">← Library</a><div class="intro-block compact-intro"><p class="eyebrow">Search the actual words</p><h1>Find a <em>passage.</em></h1><p>Search the Sanskrit Gītā and the other attributed Sanskrit texts. Type in Devanagari or in IAST (with or without diacritics, so <strong>karmanye</strong> finds कर्मण्ये), or enter a Gītā reference such as <strong>2.47</strong>.</p></div>
-<form class="search-box-large" role="search" data-search-form action="/search/" method="get"><div class="search-fields"><div class="search-field-main"><label for="verse-search">Search Sanskrit texts</label><input type="search" id="verse-search" name="q" placeholder="Try kṛṣṇa, bhakti, dharmakṣetre or 2.47" autocomplete="off" data-verse-search></div>
-<div class="search-field-scope"><label for="search-scope">Search in</label><select id="search-scope" name="book" data-search-scope><option value="">All Sanskrit texts</option></select></div></div>
-<p class="hint">Source spellings and original punctuation are preserved. Gītā verses are matched through a machine IAST transliteration; results always show the Devanagari source. Each text's index downloads only when you search it.</p></form>
-<p class="result-count" role="status" aria-live="polite" data-verse-status>Enter at least two characters to begin.</p><div data-verse-results class="search-results"></div></section>'''
-    return document('Search Sanskrit texts', 'Search attributed Sanskrit source lines and Bhagavad Gītā verses in Devanagari or IAST.', body, '/search/')
+    body='''<section class="page"><form class="search-form" role="search" data-search-form action="/search/" method="get">
+<label for="verse-search" class="visually-hidden">Search the Sanskrit texts</label><input type="search" id="verse-search" name="q" placeholder="Search the texts" autocomplete="off" autofocus data-verse-search>
+<div class="search-scope"><label for="search-scope">in</label><select id="search-scope" name="book" data-search-scope><option value="">all Sanskrit texts</option></select></div></form>
+<p class="result-count" role="status" aria-live="polite" data-verse-status></p><div data-verse-results class="search-results"></div>
+<p class="search-hint" data-search-hint>Type in Devanagari or IAST, with or without diacritics, so <em>karmanye</em> finds कर्मण्ये. A reference such as 2.47 opens that Gītā verse. Results always show the source text.</p></section>'''
+    return document('Search', 'Search attributed Sanskrit source lines and Bhagavad Gītā verses in Devanagari or IAST.', body, '/search/')
 
 
 def render_not_found() -> str:
-    body='''<section class="wrap page-container not-found"><div class="intro-block"><p class="eyebrow">Page not found · 404</p><h1>This page is <em>not on the shelf.</em></h1><p>The address may be mistyped, or a reading page number may be past the end of its book. Nothing here has been moved silently: every published text keeps its stable address.</p>
-<form class="search-box-large not-found-search" role="search" action="/search/" method="get"><label for="nf-search">Search the Sanskrit texts</label><input type="search" id="nf-search" name="q" placeholder="Try kṛṣṇa, yoga or 2.47" autocomplete="off"></form>
-<div class="hero-ctas"><a class="button button-primary" href="/">Browse the library →</a><a class="button button-outline" href="/gita/">Open the Bhagavad Gītā</a><a class="quiet-link" href="/sources/">Sources &amp; editions</a></div></div></section>'''
+    body='''<section class="page center"><header class="cover"><p class="chapter-numeral" lang="sa" aria-hidden="true">४०४</p><h1>This page is not on the shelf.</h1></header>
+<p class="note">The address may be mistyped, or a reading page number may be past the end of its book. Every published text keeps its address.</p>
+<form class="search-form" role="search" action="/search/" method="get"><label for="nf-search" class="visually-hidden">Search the Sanskrit texts</label><input type="search" id="nf-search" name="q" placeholder="Search the texts" autocomplete="off"></form>
+<p class="center spaced"><a class="begin" href="/">Return to the library</a></p></section>'''
     return document('Page not found', 'This address is not part of the Śāstrālaya library.', body, '/404.html', noindex=True)
 
 
@@ -492,57 +483,51 @@ def search_shards(verse_records: list[dict], manifest: dict, gretil: dict) -> tu
 
 def render_gretil_index(book: dict, pages: list[dict], companions: dict[str,str] | None = None) -> str:
     prefix=f"/works/{book['slug']}/"
-    body=f'''<div class="wrap page-container book-landing"><a class="breadcrumb" href="/">← Library</a>
-<div class="intro-block"><p class="eyebrow">{e(book['category'])} · Sanskrit / IAST</p><h1 lang="sa-Latn">{e(book['title'])}</h1>
-<p>{e(book['source_note'])}</p><div class="source-strip"><span>{len(pages)} reading pages</span><span>{pages[-1]['last_line']:,} source lines</span><a href="/sources/#{e(book['slug'])}">Source &amp; rights ↗</a></div>
-<div class="hero-ctas"><a class="button button-primary" href="{prefix}1/">Start reading →</a><a class="button button-outline" href="/downloads/{e(book['slug'])}.txt" download>Exact original TXT ↓</a></div>
-<p class="continue-note" data-continue-book="{e(book['slug'])}" hidden></p></div>
-<div class="reading-note"><strong>Faithful presentation.</strong><p>Readable IAST Sanskrit, with original line order and punctuation preserved. Page divisions below are technical reading segments, not traditional chapters or skandhas. This is one attributed digital witness, not a modern translation or independent collation.</p></div>{related_edition(book,companions or {})}
-<section class="parts-section" aria-label="Reading pages"><h2 class="section-title">Reading pages <span class="subtle-count">{len(pages)}</span></h2>{book_parts(book,pages,prefix)}</section></div>'''
+    body=f'''<div class="page"><header class="cover"><h1 lang="sa-Latn">{e(book['title'])}</h1><p class="byline">{e(book['category'])} · Sanskrit in IAST</p></header>
+{begin_block(prefix + '1/', book['slug'])}{related_edition(book,companions or {})}
+{contents_block(book, pages, prefix)}
+<div class="provenance"><p>{e(book['source_note'])}</p><p>One attributed digital text, with its line order, spelling and editorial markers kept. Not a modern translation or an independent collation.</p>
+<p><a href="/sources/#{e(book['slug'])}">Edition and licence</a> · <a href="/downloads/{e(book['slug'])}.txt" download>Download the exact source</a></p></div></div>'''
     desc=f"Source-attributed IAST Sanskrit e-text: {book['title']}"
-    return document(book['title'], desc, body, prefix, og_type='book',
+    return document(book['title'], desc, body, prefix, og_type='book', offline_book=(prefix, len(pages)),
                     structured=book_ld(book['title'], prefix, 'sa-Latn', desc, license_url=book.get('license_url','')))
 
 
 def render_gretil_part(book: dict, page: dict, index: int, total: int) -> str:
     prefix=f"/works/{book['slug']}/"
-    prev=f'<a data-reader-prev href="{prefix}{index-1}/">← Previous page</a>' if index>1 else '<span></span>'
-    next_=f'<a data-reader-next href="{prefix}{index+1}/">Next page →</a>' if index<total else f'<a href="{prefix}">All pages ↑</a>'
-    body=f'''<div class="wrap literary-reader reading-with-sidebar" data-reading-page data-book-id="{e(book['slug'])}" data-part="{index}" data-part-total="{total}" data-default-lines="true">
-    {page_sidebar(prefix,index,total,book['title'])}
-    <div class="reading-content-column"><a class="breadcrumb" href="{prefix}">← {e(book['title'])} · All pages</a>
-    <div class="book-page-heading"><p class="eyebrow">{e(book['category'])} · Sanskrit in IAST</p><h1 lang="sa-Latn">{e(book['title'])}</h1><p>Reading page {index} / {total} · Source lines {page['first_line']}–{page['last_line']}</p></div>
-    {reader_controls()}
-    <div class="reader-paper" data-reader-text><div class="reader-prose sanskrit-lines" lang="sa-Latn" data-source-lines>{reading_paragraphs(page,lang='sa-Latn',poetic=True)}</div></div>
-    <nav class="chapter-nav reading-pager" aria-label="Reading navigation">{prev}{next_}</nav>
-    <p class="reader-end">Navigation pages are not traditional chapters. <a href="/sources/#{e(book['slug'])}">Edition and licence</a> · <a href="/downloads/{e(book['slug'])}.txt" download>Exact source TXT</a></p></div></div>'''
-    return document(f'{book["title"]}, page {index}',f'IAST Sanskrit reading page {index} of {book["title"]}.',body,f'{prefix}{index}/')
+    body, options = render_reading_page(book, page, index, total, prefix=prefix, lang='sa-Latn',
+        prose_class='sanskrit-lines', default_lines=True, slug_for_sources=book['slug'],
+        label=f'<p class="quiet">Source lines {page["first_line"]}–{page["last_line"]}</p>')
+    return document(f'{book["title"]}, page {index}',f'IAST Sanskrit reading page {index} of {book["title"]}.',body,f'{prefix}{index}/',
+                    crumb=(book['title'], prefix), options=options, offline_book=(prefix, total))
+
 
 def render_sources(manifest: dict, receipts: dict) -> str:
     g=manifest['sanskrit'][0]
     rows=[]
     for b in manifest['english']:
-        rows.append(f'''<tr><td><a href="/texts/{e(b['slug'])}/">{e(b['title'])}</a></td><td>{e(b['translator'])}</td><td>English, {e(b['kind'])}</td><td><a href="https://www.gutenberg.org/ebooks/{b['id']}">PG #{b['id']}</a></td></tr>''')
-    gretil_rows=''.join(f'''<article class="source-detail" id="{e(b['slug'])}"><h2>{e(b['title'])}</h2><p><strong>Category:</strong> {e(b['category'])}. <strong>Source witness:</strong> {e(b['source_note'])}</p><p><strong>Form:</strong> IAST Sanskrit, preserving line order and source markers. Not a paired translation, not independently collated against print. <a href="/works/{e(b['slug'])}/">Read the edition</a> · <a href="{e(b['source'])}">Pinned original text ↗</a></p><p><strong>Text licence:</strong> <a href="{e(b['license_url'])}">{e(b['license'])}</a>. Credits: GRETIL / SUB Göttingen; INDOLOGY GRETIL-mirror; derived plain-text extraction by tokushige-koyasan. No commercial use; adapted presentation is shared under the same licence. Source details remain with the downloaded text.</p></article>''' for b in manifest['gretil'])
+        rows.append(f'''<tr id="{e(b['slug'])}"><td><a href="/texts/{e(b['slug'])}/">{e(b['title'])}</a></td><td>{e(b['translator'])}</td><td>English, {e(b['kind'])}</td><td><a href="https://www.gutenberg.org/ebooks/{b['id']}">PG #{b['id']}</a></td></tr>''')
+    gretil_rows=''.join(f'''<section id="{e(b['slug'])}"><h2>{e(b['title'])}</h2><p>{e(b['category'])}. Source witness: {e(b['source_note'])}</p><p>IAST Sanskrit, keeping line order and source markers. Not a paired translation, and not independently collated against print. <a href="/works/{e(b['slug'])}/">Read it</a> · <a href="{e(b['source'])}">Pinned original text</a></p><p>Text licence: <a href="{e(b['license_url'])}">{e(b['license'])}</a>. Credits: GRETIL / SUB Göttingen; INDOLOGY GRETIL-mirror; derived plain-text extraction by tokushige-koyasan. No commercial use; this adapted presentation is shared under the same licence.</p></section>''' for b in manifest['gretil'])
     receipt_rows=''.join(f'<li><code>{e(r["file"])}</code> · SHA-256 <code>{e(r["sha256"])}</code></li>' for r in receipts['receipts'])
-    body=f'''<div class="wrap sources-page"><a class="breadcrumb" href="/">← Library</a><div class="intro-block compact-intro"><p class="eyebrow">Accountability</p><h1>Sources &amp; <em>editions.</em></h1><p>Every hosted book identifies where its text came from, which edition is represented, and what we do not claim. Sources are not interchangeable with translations or commentaries.</p></div>
-<section class="source-detail" id="gita"><h2>Bhagavad Gītā · Sanskrit</h2><p><strong>Edition:</strong> {e(g['edition'])}. <strong>Declared scope:</strong> {e(g['scope'])}.</p><p><a href="{e(g['source'])}">Pinned upstream Git revision ↗</a> · <a href="{e(g['license_url'])}">Upstream Unlicense ↗</a>. Attribution is supplied even though the source release dedicates its contents to the public domain.</p><p>{e(g['disclaimer'])}</p><p>The text's original Sanskrit is ancient. The modern digital transcription is separately attributed. No modern translations, AI explanations, or commentaries are reproduced under this licence claim.</p></section>
-<section class="source-detail"><h2>Historical English editions</h2><p>These are specific complete Project Gutenberg e-books, not whole scripture corpora. Source text is preserved in full, including original Gutenberg notices. The website is independent of Project Gutenberg; its trademark is used only to identify provenance.</p><div class="table-scroll"><table><thead><tr><th>Hosted work</th><th>Translator / editor</th><th>Scope</th><th>Source</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div></section>
-<section class="source-detail"><h2>New Sanskrit digital editions</h2><p>These are GRETIL-derived TEI body extractions (not page scans) preserved in IAST, each identified by a pinned upstream Git blob, retaining editorial markers and source spelling. Extracted source notes are not a substitute for independent collation. Each digital text is licensed CC BY-NC-SA 4.0; reuse requires attribution, non-commerciality and share-alike. The shared website interface has separate rights from these texts.</p></section>{gretil_rows}
-<section class="source-detail"><h2>What is not published yet</h2><p>Modern translations without redistribution permission; uncollated Sanskrit witnesses; uncleared SARIT-specific editorial reconstructions; and scanned PDFs. These are not shown as hosted books.</p></section>
-<section class="source-detail"><h2>Build receipts</h2><p>These SHA-256 hashes identify the exact source bytes used for this particular generated release. Upstream Gutenberg texts can change; future releases must generate new receipts. The Sanskrit Git blobs are separately pinned by original Git object hash.</p><ul class="receipt-list">{receipt_rows}</ul></section>
-<section class="source-detail"><h2>Corrections and stewardship</h2><p>Notice a missing passage or transcription error? Report it with the text, chapter, verse and a cited witness. We preserve the source reading and document any correction rather than silently mixing editions.</p><p>Traditional teachings are presented as attributed historical sources. A reader should distinguish the mūla, each bhāṣya, and any modern editorial interpretation. Historical medicine, law and astrology are not presented as modern professional advice.</p></section></div>'''
+    body=f'''<div class="prose"><h1>Sources &amp; editions</h1><p class="note">Every book names where its text came from, which edition it is, and what we do not claim. Sources are not interchangeable with translations or commentaries.</p>
+<section id="gita"><h2>Bhagavad Gītā · Sanskrit</h2><p>Edition: {e(g['edition'])}. Declared scope: {e(g['scope'])}.</p><p><a href="{e(g['source'])}">Pinned upstream Git revision</a> · <a href="{e(g['license_url'])}">Upstream Unlicense</a>. Attribution is given even though the source dedicates its contents to the public domain.</p><p>{e(g['disclaimer'])}</p><p>The Sanskrit is ancient; the digital transcription is separately attributed. The IAST shown under each verse is a machine transliteration made here. No modern translations, AI explanations or commentaries are reproduced.</p></section>
+<section><h2>Historical English editions</h2><p>Specific complete Project Gutenberg e-books, not whole scripture corpora. Each is kept in full, including the original Gutenberg notices. This site is independent of Project Gutenberg; its name is used only to identify provenance.</p><div class="table-scroll"><table><thead><tr><th>Work</th><th>Translator / editor</th><th>Scope</th><th>Source</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div></section>
+<section><h2>Sanskrit digital editions</h2><p>GRETIL-derived TEI body extractions (not page scans) kept in IAST, each identified by a pinned upstream Git blob, with editorial markers and source spelling retained. Extracted source notes are not a substitute for independent collation. Each digital text is licensed CC BY-NC-SA 4.0; reuse requires attribution, non-commerciality and share-alike. The site's interface has separate rights from these texts.</p></section>{gretil_rows}
+<section><h2>Not published yet</h2><p>Modern translations without permission to redistribute; uncollated Sanskrit witnesses; uncleared SARIT editorial reconstructions; and scanned PDFs. None of these are shown as hosted books.</p></section>
+<section><h2>Offline reading</h2><p>When you open a book, this browser quietly keeps a copy of all its pages so it can be read without a connection. Nothing is sent anywhere; there are no accounts, ads or analytics.</p></section>
+<section><h2>Build receipts</h2><p>SHA-256 hashes of the exact source bytes used for this release. Upstream Gutenberg texts can change; each release records new receipts. The Sanskrit Git blobs are separately pinned by Git object hash.</p><ul class="receipt-list">{receipt_rows}</ul></section>
+<section><h2>Corrections</h2><p>Notice a missing passage or a transcription error? Report it with the text, chapter, verse and a cited witness. The source reading is kept and any correction documented, never silently mixed with another edition.</p><p>Traditional teachings are presented as attributed historical sources. Readers should distinguish the mūla, each bhāṣya, and any modern interpretation. Historical medicine, law and astrology are not modern professional advice.</p></section></div>'''
     return document('Sources and editorial policy', 'Source records, licenses, and editorial status for every hosted text.', body, '/sources/')
 
 
 ASSET_FILES = (
     'style.css', 'app.js', 'favicon.svg', 'og-image.png', 'icon-192.png', 'icon-512.png',
-    'fonts/noto-serif-devanagari-devanagari-400-normal.woff2',
-    'fonts/noto-serif-devanagari-devanagari-600-normal.woff2', 'fonts/OFL.txt',
+    'fonts/tiro-devanagari-sanskrit-devanagari-400-normal.woff2', 'fonts/OFL-TiroDevanagariSanskrit.txt',
     'fonts/eb-garamond-latin-400-normal.woff2', 'fonts/eb-garamond-latin-ext-400-normal.woff2',
-    'fonts/eb-garamond-latin-400-italic.woff2', 'fonts/eb-garamond-latin-ext-400-italic.woff2',
-    'fonts/eb-garamond-latin-500-normal.woff2', 'fonts/eb-garamond-latin-ext-500-normal.woff2',
     'fonts/OFL-EBGaramond.txt',
+    'fonts/cormorant-garamond-latin-400-normal.woff2', 'fonts/cormorant-garamond-latin-ext-400-normal.woff2',
+    'fonts/cormorant-garamond-latin-400-italic.woff2', 'fonts/cormorant-garamond-latin-ext-400-italic.woff2',
+    'fonts/OFL-CormorantGaramond.txt',
 )
 
 
@@ -569,7 +554,7 @@ def web_manifest() -> str:
         'name': 'Śāstrālaya', 'short_name': 'Śāstrālaya',
         'description': 'A free, text-first Sanskrit reading library.',
         'start_url': '/', 'scope': '/', 'display': 'standalone',
-        'background_color': '#efe4c9', 'theme_color': '#9c2a1c', 'lang': 'en',
+        'background_color': '#f6f1e7', 'theme_color': '#f6f1e7', 'lang': 'en',
         'icons': [
             {'src': '/assets/favicon.svg', 'sizes': 'any', 'type': 'image/svg+xml'},
             {'src': '/assets/icon-192.png', 'sizes': '192x192', 'type': 'image/png'},
@@ -625,7 +610,7 @@ def build(source_dir: Path, out: Path, manifest: dict | None = None) -> dict:
         shutil.copyfile(assets / file, out / 'assets' / file)
     write(out, 'manifest.webmanifest', web_manifest())
     write(out, 'sw.js', service_worker(assets))
-    write(out, 'index.html', render_home(manifest, chapters, 1 + len(manifest['english']) + len(manifest['gretil'])))
+    write(out, 'index.html', render_home(manifest, chapters, 1 + len(manifest['english']) + len(manifest['gretil']), verse_records[0]['text']))
     write(out, 'gita/index.html', render_gita_index(chapters, verse_records, g))
     grouped = defaultdict(list)
     for v in verse_records:

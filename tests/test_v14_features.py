@@ -48,7 +48,7 @@ class PageFeatureTests(unittest.TestCase):
         meta = {n: {'sanskrit': 'अर्जुनविषादयोगः', 'english': f'Chapter {n}', 'verses_count': 1} for n in range(1, 19)}
         page = build.render_gita_chapter(1, [{'chapter': 1, 'verse': 1, 'text': 'धर्मक्षेत्रे कुरुक्षेत्रे'}], meta)
         self.assertIn('<p class="verse-iast" lang="sa-Latn" data-iast>dharmakṣetre kurukṣetre</p>', page)
-        self.assertIn('data-iast-toggle aria-pressed="false"', page)
+        self.assertIn('data-iast-toggle aria-pressed="true"', page)  # shown by default, can be hidden
         self.assertIn('machine transliteration', page)
         self.assertNotIn('data-chapter-jump', page)
 
@@ -72,10 +72,11 @@ class PageFeatureTests(unittest.TestCase):
         self.assertNotIn("'Flowing text'", js)
         self.assertNotIn("'Exit focus'", js)
 
-    def test_page_jump_lives_in_sidebar_only_for_long_books(self):
-        self.assertNotIn('data-page-jump-form', build.page_sidebar('/texts/a/', 2, 8, 'A'))
-        self.assertIn('data-page-jump-form', build.page_sidebar('/works/a/', 2, 80, 'A'))
-        self.assertNotIn('data-page-jump-form', build.page_sidebar('/gita/', 2, 18, 'Gītā', 'Chapter'))
+    def test_page_jump_only_on_long_book_contents(self):
+        parts = [{'first_line': i, 'last_line': i} for i in range(1, 9)]
+        self.assertNotIn('data-page-jump-form', build.book_parts({}, parts, '/texts/a/'))
+        many = [{'first_line': i, 'last_line': i} for i in range(1, 81)]
+        self.assertIn('data-page-jump-form', build.book_parts({}, many, '/works/a/'))
 
     def test_every_gretil_work_has_a_home_shelf(self):
         manifest = json.loads((ROOT / 'sources.json').read_text(encoding='utf-8'))

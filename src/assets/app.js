@@ -11,14 +11,12 @@
     root.dataset.theme=dark?'dark':'light';
     if(persist)storage.set('shastralaya-theme',root.dataset.theme);
     const color=document.querySelector('meta[name="theme-color"]');
-    if(color)color.setAttribute('content',dark?'#120d08':'#efe4c9');
+    if(color)color.setAttribute('content',dark?'#14120f':'#f6f1e7');
     if(toggle){
       const label=dark?'Switch to light mode':'Switch to dark mode';
       toggle.setAttribute('aria-label',label);
       toggle.setAttribute('title',label);
       toggle.setAttribute('aria-pressed',String(dark));
-      const icon=toggle.querySelector('[aria-hidden="true"]');
-      if(icon)icon.textContent=dark?'☀':'☾';
     }
   };
   const storedTheme=storage.get('shastralaya-theme');
@@ -30,27 +28,6 @@
     if(choice!=='light'&&choice!=='dark')applyTheme(event.matches?'dark':'light');
   });
   const normalized=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ṣ/g,'s').replace(/ṭ/g,'t').replace(/ḍ/g,'d').replace(/ṇ/g,'n').replace(/ṃ/g,'m').replace(/ḥ/g,'h');
-  const search=document.querySelector('[data-library-search]');
-  if(search){
-    const cards=[...document.querySelectorAll('.book-card')];
-    const tabs=[...document.querySelectorAll('[data-filter]')];
-    const count=document.querySelector('[data-result-count]');
-    const empty=document.querySelector('[data-empty-message]');
-    let filter='all';
-    const update=()=>{
-      const needle=normalized(search.value.trim());let visible=0;
-      for(const card of cards){const hit=(filter==='all'||card.dataset.kind===filter)&&normalized(card.dataset.search||card.textContent).includes(needle);card.hidden=!hit;if(hit)visible++;}
-      for(const shelf of document.querySelectorAll('[data-shelf]'))shelf.hidden=!shelf.querySelector('.book-card:not([hidden])');
-      count.textContent=`Showing ${visible} ${visible===1?'edition':'editions'}`;
-      if(empty)empty.hidden=visible!==0;
-    };
-    search.addEventListener('input',update);
-    for(const tab of tabs)tab.addEventListener('click',()=>{
-      filter=tab.dataset.filter;
-      for(const other of tabs){other.classList.toggle('selected',other===tab);other.setAttribute('aria-pressed',String(other===tab));}
-      update();
-    });
-  }
   for(const form of document.querySelectorAll('[data-page-jump-form]'))form.addEventListener('submit',event=>{
     event.preventDefault();
     const number=Number(form.elements.namedItem('page')?.value);
@@ -69,16 +46,16 @@
     const book=readingPage.dataset.bookId;
     const part=Number(readingPage.dataset.part);
     const total=Number(readingPage.dataset.partTotal);
-    const fontHost=readingPage.querySelector('[data-reader-text]')||readingPage;
+    const fontHost=readingPage;
     let size=Number(storage.get('shastralaya-font'))||0;
     size=Math.max(-3,Math.min(6,size));
-    const applyFont=()=>fontHost.style.setProperty('--reading-size',`${(1.27+size*.105).toFixed(3)}rem`);
+    const applyFont=()=>fontHost.style.setProperty('--reading-size',`${(1.25+size*.1).toFixed(3)}rem`);
     applyFont();
-    for(const b of readingPage.querySelectorAll('[data-font-step]'))b.addEventListener('click',()=>{
+    for(const b of document.querySelectorAll('[data-font-step]'))b.addEventListener('click',()=>{
       size=Math.max(-3,Math.min(6,size+Number(b.dataset.fontStep||0)));
       applyFont();storage.set('shastralaya-font',String(size));
     });
-    const linesButton=readingPage.querySelector('[data-lines-toggle]');
+    const linesButton=document.querySelector('[data-lines-toggle]');
     const savedLines=storage.get(`shastralaya-lines:${book}`);
     let originalLines=savedLines==='true'||(savedLines===null&&readingPage.dataset.defaultLines==='true');
     const setLines=()=>{
@@ -90,37 +67,18 @@
       originalLines=!originalLines;
       storage.set(`shastralaya-lines:${book}`,String(originalLines));setLines();
     });
-    const widthButton=readingPage.querySelector('[data-width-toggle]');
-    let wide=storage.get('shastralaya-reader-wide')==='true';
-    const setWide=()=>{
-      readingPage.classList.toggle('reader-wide',wide);
-      widthButton?.setAttribute('aria-pressed',String(wide));
-    };
-    setWide();
-    widthButton?.addEventListener('click',()=>{
-      wide=!wide;storage.set('shastralaya-reader-wide',String(wide));setWide();
-    });
-    const focusButton=readingPage.querySelector('[data-focus-toggle]');
-    const setFocus=on=>{
-      document.body.classList.toggle('focus-reading',on);
-      focusButton?.setAttribute('aria-pressed',String(on));
-    };
-    focusButton?.addEventListener('click',()=>setFocus(!document.body.classList.contains('focus-reading')));
-    document.addEventListener('keydown',e=>{
-      if(e.key==='Escape'&&document.body.classList.contains('focus-reading'))setFocus(false);
-    });
-    // Optional machine IAST line under each Gītā verse; off unless chosen.
-    const iastButton=readingPage.querySelector('[data-iast-toggle]');
+    // Machine IAST under each Gītā verse: shown unless the reader hides it.
+    const iastButton=document.querySelector('[data-iast-toggle]');
     if(iastButton){
-      let iast=storage.get('shastralaya-iast')==='true';
-      const setIast=()=>{readingPage.classList.toggle('show-iast',iast);iastButton.setAttribute('aria-pressed',String(iast));};
+      let iast=storage.get('shastralaya-iast')!=='false';
+      const setIast=()=>{readingPage.classList.toggle('hide-iast',!iast);iastButton.setAttribute('aria-pressed',String(iast));};
       setIast();
       iastButton.addEventListener('click',()=>{iast=!iast;storage.set('shastralaya-iast',String(iast));setIast();});
     }
     // One leaf: read a single Gītā verse at a time, like turning a pothi.
     // Arrow keys, Space and swipes turn the leaf; the URL keeps the verse.
     const leafBook=readingPage.querySelector('[data-leaf-book]');
-    const leafButton=readingPage.querySelector('[data-leaf-toggle]');
+    const leafButton=document.querySelector('[data-leaf-toggle]');
     const leafBar=readingPage.querySelector('[data-leaf-bar]');
     if(leafBook&&leafButton&&leafBar){
       const leaves=[...leafBook.querySelectorAll('.verse')];
@@ -132,8 +90,8 @@
       let leafOn=false;
       const show=()=>{
         leaves.forEach((v,i)=>v.classList.toggle('leaf-current',i===index));
-        const label=leaves[index]?.querySelector('.verse-meta span')?.textContent||'';
-        if(counter)counter.textContent=`${label} · ${index+1} of ${leaves.length}`;
+        const label=leaves[index]?.querySelector('.verse-number')?.textContent||'';
+        if(counter)counter.textContent=label;
         if(leafOn&&leaves[index])history.replaceState(null,'','#'+leaves[index].id);
       };
       const setLeaf=(on,persist=false)=>{
@@ -153,7 +111,7 @@
         if(target>=leaves.length){if(nextChapter&&nextChapter.hasAttribute('data-reader-next'))location.assign(nextChapter.getAttribute('href')+'#v1');return;}
         index=target;show();
       };
-      leafButton.addEventListener('click',()=>setLeaf(!leafOn,true));
+      leafButton.addEventListener('click',()=>{setLeaf(!leafOn,true);leafButton.closest('details')?.removeAttribute('open');});
       for(const b of leafBar.querySelectorAll('[data-leaf-step]'))b.addEventListener('click',()=>step(Number(b.dataset.leafStep)));
       leafBar.querySelector('[data-leaf-exit]')?.addEventListener('click',()=>setLeaf(false,true));
       // Capture phase, so chapter-turning arrows yield to leaf-turning ones.
@@ -182,15 +140,6 @@
     if(book&&Number.isInteger(part)&&part>=1&&part<=total){
       storage.set(`shastralaya-last:${book}`,String(part));
       storage.set(`shastralaya-last-at:${book}`,String(Date.now()));
-      const bar=document.createElement('div');bar.className='reading-progress';bar.setAttribute('aria-hidden','true');document.body.append(bar);
-      let ticking=false;
-      const update=()=>{
-        const max=Math.max(1,document.documentElement.scrollHeight-innerHeight);
-        bar.style.width=`${Math.max(0,Math.min(100,scrollY/max*100)).toFixed(1)}%`;
-        ticking=false;
-      };
-      const schedule=()=>{if(!ticking){ticking=true;requestAnimationFrame(update)}};
-      addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);schedule();
     }
   }
   for(const node of document.querySelectorAll('[data-continue-book]')){
@@ -199,38 +148,27 @@
     if(!Number.isInteger(number)||number<1)continue;
     const prefix=book==='gita'?'/gita/':location.pathname;
     const link=document.createElement('a');link.href=`${prefix}${number}/`;
-    link.textContent=`Continue from ${book==='gita'?'chapter':'reading page'} ${number} →`;
-    node.append('Your last place: ',link);node.hidden=false;
+    link.textContent=`or continue from ${book==='gita'?'chapter':'page'} ${number}`;
+    node.append(link);node.hidden=false;
   }
-  // Home: the most recently opened books, from this browser's own bookmarks.
-  const strip=document.querySelector('[data-continue-strip]');
-  if(strip){
-    const recent=[];
-    for(const card of document.querySelectorAll('.book-card[data-book-id]')){
-      const id=card.dataset.bookId,href=card.dataset.bookHref||'';
+  // Home: the frontispiece becomes the way back into the last book opened.
+  const front=document.querySelector('[data-frontispiece]');
+  if(front){
+    let best=null;
+    for(const item of document.querySelectorAll('.shelf-item[data-book-id]')){
+      const id=item.dataset.bookId,href=item.getAttribute('href')||'';
       const number=Number(storage.get(`shastralaya-last:${id}`));
+      const at=Number(storage.get(`shastralaya-last-at:${id}`))||0;
       if(!id||!Number.isSafeInteger(number)||number<1||!/^\/(?:gita|texts\/[a-z0-9-]+|works\/[a-z0-9-]+)\/$/.test(href))continue;
-      recent.push({id,href,number,title:card.dataset.bookTitle||id,at:Number(storage.get(`shastralaya-last-at:${id}`))||0});
+      if(!best||at>best.at)best={href,number,at,id,title:item.dataset.bookTitle||id};
     }
-    recent.sort((a,b)=>b.at-a.at);
-    const list=strip.querySelector('[data-continue-list]');
-    for(const item of recent.slice(0,4)){
-      const li=document.createElement('li'),link=document.createElement('a');
-      link.href=`${item.href}${item.number}/`;
-      const title=document.createElement('strong');title.textContent=item.title;
-      const where=document.createElement('span');where.textContent=`${item.id==='gita'?'Chapter':'Reading page'} ${item.number} →`;
-      link.append(title,where);li.append(link);list.append(li);
+    if(best){
+      front.href=`${best.href}${best.number}/`;
+      const caption=front.querySelector('[data-frontispiece-caption]');
+      if(caption)caption.textContent=`Continue ${best.title}, ${best.id==='gita'?'chapter':'page'} ${best.number}`;
+      if(best.id!=='gita')front.querySelector('.frontispiece-verse')?.remove();
     }
-    strip.hidden=recent.length===0;
   }
-  for(const b of document.querySelectorAll('[data-copy-verse]'))b.addEventListener('click',async()=>{
-    const article=b.closest('.verse');
-    const verse=article?.querySelector('.verse-devanagari')?.textContent;
-    if(!verse)return;
-    const text=`Bhagavad Gītā ${b.dataset.ref}\n${verse}\n${location.href.split('#')[0]}#${article.id}`;
-    try{await navigator.clipboard.writeText(text);const old=b.textContent;b.textContent='Copied ✓';setTimeout(()=>b.textContent=old,1700)}
-    catch{b.textContent='Select and copy the text';}
-  });
   // Devanagari -> IAST, mirroring scripts/translit.py, so Devanagari queries
   // also find IAST works. Used for matching only; results show the source.
   const DV={vowels:{'अ':'a','आ':'ā','इ':'i','ई':'ī','उ':'u','ऊ':'ū','ऋ':'ṛ','ॠ':'ṝ','ऌ':'ḷ','ॡ':'ḹ','ए':'e','ऐ':'ai','ओ':'o','औ':'au'},
@@ -262,6 +200,7 @@
     const target=document.querySelector('[data-verse-results]');
     const scope=document.querySelector('[data-search-scope]');
     const form=document.querySelector('[data-search-form]');
+    const hint=document.querySelector('[data-search-hint]');
     const LIMIT=60;
     let books=[];const loaded=new Map();const pending=new Map();let generation=0;
     const loadBook=book=>{
@@ -288,13 +227,14 @@
       const run=++generation;
       const raw=verseSearch.value.trim();
       target.replaceChildren();
-      if(raw.length<2){status.textContent='Enter at least two characters or a Gītā verse reference.';return;}
+      if(raw.length<2){status.textContent='';if(hint)hint.hidden=false;return;}
       const isRef=/^\d{1,2}\.\d{1,2}$/.test(raw);
       const folded=fold(/[ऀ-ॿ]/.test(raw)?toIast(raw):raw);
       const devanagari=/[ऀ-ॿ]/.test(raw)?raw.replace(/\s+/g,' '):'';
       if(!isRef&&folded.length<2&&!devanagari){status.textContent='Enter at least two letters.';return;}
       const chosen=scope?.value?books.filter(b=>b.id===scope.value):books;
-      let found=0,done=0;
+      let found=0,done=0,missed=0;
+      if(hint)hint.hidden=true;
       const show=(book,rows)=>{
         for(const row of rows){
           const hit=book.kind==='gita'&&isRef?row.ref===raw:
@@ -302,15 +242,16 @@
           if(!hit)continue;
           found++;if(found>LIMIT)continue;
           const link=document.createElement('a');link.className='search-result';link.href=row.url;
-          const ref=document.createElement('strong');ref.textContent=`${book.book} · ${row.ref}`;
           const excerpt=document.createElement('p');
-          excerpt.className=book.kind==='gita'?'':'iast-line';excerpt.lang=book.kind==='gita'?'sa':'sa-Latn';
-          excerpt.textContent=row.text;link.append(ref,excerpt);target.append(link);
+          excerpt.lang=book.kind==='gita'?'sa':'sa-Latn';excerpt.textContent=row.text;
+          const ref=document.createElement('small');ref.textContent=`${book.book} · ${row.ref}`;
+          link.append(excerpt,ref);target.append(link);
         }
       };
       const report=()=>{
-        const more=done<chosen.length?` · searching ${chosen.length-done} more ${chosen.length-done===1?'text':'texts'}…`:'';
-        status.textContent=`${found} ${found===1?'passage':'passages'} found${found>LIMIT?` · showing first ${LIMIT}`:''}${more}`;
+        const more=done<chosen.length?' · still searching…':'';
+        const away=missed&&done>=chosen.length?(navigator.onLine===false?' · Offline, so only the books you have opened were searched.':` · ${missed} ${missed===1?'text':'texts'} could not be reached.`):'';
+        status.textContent=`${found} ${found===1?'passage':'passages'}${found>LIMIT?`, showing the first ${LIMIT}`:''}${more}${away}`;
       };
       report();
       // Gītā first (small, most searched), then the rest as each index arrives.
@@ -322,14 +263,14 @@
           show(book,rows);
         }catch{
           if(run!==generation)return;
-          const note=document.createElement('p');note.className='hint';note.textContent=`${book.book}: index could not be loaded.`;target.append(note);
+          missed++;
         }
         done++;report();
       }
     };
     let timer;
     const schedule=()=>{clearTimeout(timer);timer=setTimeout(()=>{syncUrl();render();},160);};
-    status.textContent='Loading the list of searchable texts…';
+
     fetch('/search/index.json').then(r=>{if(!r.ok)throw Error('Search list unavailable');return r.json();}).then(list=>{
       books=list.filter(b=>b&&typeof b.id==='string'&&/^[a-z0-9-]+$/.test(b.id)&&/^\/search\/index\/[a-z0-9-]+\.[0-9a-f]{12}\.json$/.test(b.file)&&/^\/(?:gita|works\/[a-z0-9-]+)\/$/.test(b.base));
       if(!books.some(b=>b.kind==='gita'))throw Error('Search list incomplete');
@@ -340,48 +281,19 @@
       verseSearch.addEventListener('input',schedule);
       scope?.addEventListener('change',()=>{syncUrl();render();});
       form?.addEventListener('submit',event=>{event.preventDefault();syncUrl();render();});
-      status.textContent='Search the published Sanskrit collection.';
+
       if(verseSearch.value.trim())render();
-    }).catch(()=>status.textContent='The search list could not be loaded. Try again later.');
+    }).catch(()=>status.textContent=navigator.onLine===false?'Offline, and search has not been opened here before.':'Search could not be loaded. Try again later.');
   }
 
 
-  // Bounded, usable page lists: change the visible group without navigating.
-  // A long work never needs hundreds of links duplicated on each reading page.
-  for(const sidebar of document.querySelectorAll('[data-reading-sidebar]')){
-    const base=sidebar.dataset.readingBase||'';
-    const total=Number(sidebar.dataset.readingTotal);
-    const current=Number(sidebar.dataset.readingCurrent);
-    const kind=sidebar.dataset.readingKind||'Page';
-    if(!/^\/(?:gita|texts\/[a-z0-9-]+|works\/[a-z0-9-]+)\/$/.test(base)||
-       !Number.isSafeInteger(total)||total<1||
-       !Number.isSafeInteger(current)||current<1||current>total)continue;
-    for(const range of sidebar.querySelectorAll('[data-reading-range]')){
-      range.addEventListener('change',()=>{
-        const first=Number(range.value);
-        if(!Number.isSafeInteger(first)||first<1||first>total||(first-1)%20!==0)return;
-        for(const other of sidebar.querySelectorAll('[data-reading-range]'))other.value=String(first);
-        for(const list of sidebar.querySelectorAll('[data-reading-page-list]')){
-          const fragment=document.createDocumentFragment();
-          for(let i=first;i<=Math.min(first+19,total);i++){
-            const li=document.createElement('li'),link=document.createElement('a');
-            link.href=`${base}${i}/`;
-            link.textContent=`${kind} ${i}`;
-            if(i===current)link.setAttribute('aria-current','page');
-            li.append(link);fragment.append(li);
-          }
-          list.replaceChildren(fragment);
-        }
-      });
-    }
-  }
   // Turn real reading pages/chapters with the arrow keys. Never capture arrows
   // from typing, selection, native controls, or modified shortcuts.
   const activeReader=document.querySelector('[data-reading-page]');
   if(activeReader){
     const part=Number(activeReader.dataset.part);
     const total=Number(activeReader.dataset.partTotal);
-    const base=document.querySelector('[data-reading-sidebar]')?.dataset.readingBase;
+    const base=activeReader.dataset.readingBase;
     if(base&&Number.isSafeInteger(part)&&Number.isSafeInteger(total)&&
        part>=1&&part<=total){
       document.addEventListener('keydown',event=>{
@@ -406,35 +318,23 @@
     }
   }
 
-  // The CSS line box is not the painted bounds of a Devanagari ligature.
-  // Center the actual ink using the resolved browser font, on every device.
-  const ornamentGlyph=document.querySelector('.hero-art .art-script');
-  if(ornamentGlyph){
-    const centerOrnament=()=>{
-      const style=getComputedStyle(ornamentGlyph);
-      const canvas=document.createElement('canvas');
-      const ctx=canvas.getContext('2d');
-      if(!ctx)return;
-      ctx.font=`${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-      const m=ctx.measureText(ornamentGlyph.textContent.trim());
-      const values=[m.width,m.actualBoundingBoxLeft,m.actualBoundingBoxRight,
-        m.actualBoundingBoxAscent,m.actualBoundingBoxDescent,
-        m.fontBoundingBoxAscent,m.fontBoundingBoxDescent];
-      if(!values.every(Number.isFinite))return; // Safe CSS fallback on older browsers.
-      // Horizontal advance center -> painted center; line-box center -> ink center.
-      const dx=(m.width+m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2;
-      const dy=(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent
-        -m.fontBoundingBoxAscent+m.fontBoundingBoxDescent)/2;
-      ornamentGlyph.style.setProperty('--art-ink-x',`${dx.toFixed(2)}px`);
-      ornamentGlyph.style.setProperty('--art-ink-y',`${dy.toFixed(2)}px`);
-    };
-    centerOrnament();
-    document.fonts?.ready?.then(centerOrnament).catch(()=>{});
-    window.addEventListener('resize',centerOrnament,{passive:true});
+  for(const options of document.querySelectorAll('[data-reader-options]')){
+    document.addEventListener('click',event=>{if(options.open&&!options.contains(event.target))options.open=false;});
+    document.addEventListener('keydown',event=>{if(event.key==='Escape'&&options.open){options.open=false;options.querySelector('summary')?.focus();}});
   }
-
-  // Offline reading: pages you open are kept by the service worker.
+  // Offline reading: opening a book quietly keeps the whole book, unless the
+  // reader has asked the browser to save data. Pages already kept are skipped.
   if('serviceWorker' in navigator&&location.protocol==='https:'){
-    addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+    addEventListener('load',()=>{
+      navigator.serviceWorker.register('/sw.js').catch(()=>{});
+      const base=document.body.dataset.offlineBase||'';
+      const total=Number(document.body.dataset.offlineTotal);
+      if(!/^\/(?:gita|texts\/[a-z0-9-]+|works\/[a-z0-9-]+)\/$/.test(base)||!Number.isSafeInteger(total)||total<1)return;
+      if(navigator.connection?.saveData||storage.get(`shastralaya-saved:${base}`)===String(total))return;
+      navigator.serviceWorker.addEventListener('message',event=>{
+        if(event.data?.type==='book-saved'&&event.data.base===base)storage.set(`shastralaya-saved:${base}`,String(total));
+      });
+      navigator.serviceWorker.ready.then(reg=>reg.active?.postMessage({type:'save-book',base,total})).catch(()=>{});
+    });
   }
 })();

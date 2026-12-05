@@ -59,7 +59,7 @@ def check(out: Path) -> dict:
         raise ValueError('No scans/photographs/audio belong in the initial text-first build')
     for rel in ['index.html','assets/style.css','assets/app.js','assets/favicon.svg','gita/index.html','search/index.html','search/verses.json','search/index.json','sources/index.html','sitemap.xml','robots.txt','.nojekyll',
                 '404.html','sw.js','manifest.webmanifest','assets/og-image.png','assets/icon-192.png','assets/icon-512.png',
-                'assets/fonts/noto-serif-devanagari-devanagari-400-normal.woff2','assets/fonts/OFL.txt']:
+                'assets/fonts/tiro-devanagari-sanskrit-devanagari-400-normal.woff2','assets/fonts/OFL-TiroDevanagariSanskrit.txt']:
         if not (out/rel).is_file():raise ValueError(f'Missing required file {rel}')
     data=json.loads((out/'search/verses.json').read_text(encoding='utf-8'))
     if len(data)!=701 or sorted(set(row['chapter'] for row in data))!=list(range(1,19)):

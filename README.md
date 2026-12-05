@@ -102,20 +102,24 @@ chapters, nor change the edition, translation, source lines, or downloads.
   `?q=` / `&book=` URLs are shareable. Latin typing finds Devanagari Gītā
   verses (with or without diacritics, e.g. `karmanye`, `dharmakshetre`), and
   Devanagari typing finds IAST works.
-- **Gītā:** an optional IAST line under each verse (off by default, labelled as
-  machine transliteration by `scripts/translit.py`). The Devanagari source is
-  unchanged and remains the text that `check.py` verifies.
-- **Fonts:** Noto Serif Devanagari (SIL OFL 1.1, Devanagari subset, two
-  weights) is self-hosted in `src/assets/fonts/` with its licence.
-  EB Garamond (SIL OFL 1.1, Latin + Latin Extended for IAST, from
-  @fontsource/eb-garamond 5.3.0) is self-hosted alongside it, licence in
-  `fonts/OFL-EBGaramond.txt`.
-- **Home:** works are grouped onto shelves (a browsing aid, not a claim about
-  school or lineage); whole cards are clickable; a "Continue reading" strip
-  shows the last four books opened in this browser.
-- **Reader controls:** toggles keep fixed labels and use `aria-pressed`; the
-  numeric page jump moved into the sidebar for long books; the Gītā sidebar no
-  longer duplicates its chapter list in a dropdown.
+- **Gītā:** a quiet IAST line under each verse (shown by default, can be
+  hidden from the options button, labelled as machine transliteration by
+  `scripts/translit.py`). The Devanagari source is unchanged and remains the
+  text that `check.py` verifies.
+- **Fonts (Rubric design):** Tiro Devanagari Sanskrit (Devanagari subset),
+  EB Garamond (Latin + Latin Extended for IAST and English) and Cormorant
+  Garamond (display lines), all SIL OFL 1.1, self-hosted in
+  `src/assets/fonts/` with their licences (`OFL-*.txt`).
+- **Offline:** opening a book asks the service worker to keep the whole book
+  (pages and search index), one request at a time; skipped when the browser
+  asks to save data.
+- **Home:** a masthead, the first Gītā verse as a frontispiece (it becomes
+  "Continue …" for the last book opened in this browser), and shelves (a
+  browsing aid, not a claim about school or lineage).
+- **Reader controls:** no toolbars or sidebars. Text size, IAST, One leaf,
+  original line breaks and the book's links sit behind one options button in
+  the header; toggles keep fixed labels and use `aria-pressed`. The page list
+  and numeric page jump live on each book's contents page.
 - **Sharing/SEO:** Open Graph + Twitter cards (`assets/og-image.png`),
   schema.org `WebSite`/`Book` JSON-LD, `lang="sa-Latn"` on IAST titles, and
   sitemap `<lastmod>` from the published commit date.
