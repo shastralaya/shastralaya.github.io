@@ -834,7 +834,7 @@ def render_offline(books: list[dict], core_bytes: int) -> str:
             groups.append(f'<h3 class="smallcaps">{name}</h3><ul class="offline-list" role="list">{"".join(rows)}</ul>')
     src_rows = []
     order = [key for key, _, _ in HOME_GROUPS]
-    for b in sorted(books, key=lambda x: order.index(x['group'])):
+    for b in sorted((x for x in books if x['sources']), key=lambda x: order.index(x['group'])):
         tl = ' lang="sa-Latn"' if b['lang'] != 'en' else ''
         files = ' '.join(f['url'] for f in b['sources'])
         size = sum(f['bytes'] for f in b['sources'])
@@ -869,6 +869,7 @@ def render_offline(books: list[dict], core_bytes: int) -> str:
 <p class="note">Separate from the reading copies above: the exact files each text was built from, byte for byte, for keeping or reuse under their <a href="/sources/">licences</a>. Keeping one here lets you open or download it offline.</p>
 <p class="offline-whole"><button type="button" class="begin" data-source-all data-bytes="{source_total}">Keep all source files</button><span class="offline-size">{human_size(source_total)}</span></p>
 <p class="offline-status" data-source-status role="status" aria-live="polite"></p>
+<p class="offline-whole" data-source-clear-row hidden><button type="button" class="link-button" data-source-clear>Remove all source files</button></p>
 <ul class="offline-list" role="list">{"".join(src_rows)}</ul>
 </section>
 <p class="note offline-storage" data-offline-storage></p>

@@ -589,6 +589,8 @@
     const readToggle=page.querySelector('[data-offline-read]');
     const clearRow=page.querySelector('[data-offline-clear-row]');
     const clearButton=page.querySelector('[data-offline-clear]');
+    const sourceClearRow=page.querySelector('[data-source-clear-row]');
+    const sourceClear=page.querySelector('[data-source-clear]');
     const setRead=on=>{readToggle.setAttribute('aria-pressed',String(on));readToggle.textContent=on?'On':'Off';};
     ask({type:'get-prefs'}).then(r=>setRead(r.keepRead!==false)).catch(()=>{});
     readToggle.addEventListener('click',async()=>{
@@ -628,6 +630,7 @@
       }
       const all=items.every(it=>isWhole(it.have,it.total));
       if(clearRow)clearRow.hidden=!items.some(it=>it.have.length);
+      if(sourceClearRow)sourceClearRow.hidden=!sources.some(s=>s.kept);
       if(!busy){
         allButton.textContent=all?'The whole library is kept':'Keep the whole library';
         allButton.disabled=all;
@@ -642,7 +645,7 @@
     };
     const refresh=()=>ask({type:'status',books:items.map(({base,total})=>({base,total})),sources:sources.flatMap(s=>s.urls)}).then(r=>{
       for(const it of items)it.have=r.books[it.base]||[];
-      for(const s of sources)s.kept=s.urls.every(u=>r.sources[u]);
+      for(const s of sources)s.kept=s.urls.length>0&&s.urls.every(u=>r.sources[u]);
       paint();
     }).catch(()=>{});
     const lock=on=>{busy=on;for(const b of page.querySelectorAll('.offline-list button,[data-offline-chapter]'))b.disabled=on;};
@@ -735,11 +738,17 @@
       try{
         let n=0;
         for(const src of todo){
-          sourceStatus.textContent=`Keeping ${src.title} · ${++n} of ${todo.length}`;pill.progress('Keeping source files',n,todo.length);
+          sourceStatus.textContent=`Keeping source files · ${++n} of ${todo.length}`;pill.progress('Keeping source files',n,todo.length);
           for(const url of src.urls)await ask({type:'save-source',url});
         }
         sourceStatus.textContent='Every source file is on this device.';pill.say(sourceStatus.textContent);
       }catch(err){sourceStatus.textContent=why(err);}
+      lock(false);refresh();
+    });
+    sourceClear?.addEventListener('click',async()=>{
+      if(busy)return;lock(true);
+      try{await ask({type:'clear-sources'});sourceStatus.textContent='All source files were removed from this device.';pill.say(sourceStatus.textContent);}
+      catch(err){sourceStatus.textContent=why(err);}
       lock(false);refresh();
     });
     worker.then(refresh);

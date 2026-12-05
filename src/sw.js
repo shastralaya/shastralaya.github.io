@@ -329,6 +329,8 @@ async function handle(data, port) {
   } else if (data.type === 'clear-reading') {
     // Everything kept for reading: whole books, chapters, read pages, search.
     for (const name of [BOOKS, PAGES, SEARCH]) await caches.delete(name);
+  } else if (data.type === 'clear-sources') {
+    await caches.delete(SOURCES);
   } else if (data.type === 'set-prefs') {
     await setPrefs({keepRead: data.keepRead !== false});
   } else if (data.type === 'get-prefs') {
