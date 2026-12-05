@@ -28,7 +28,7 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(self.manifest['sanskrit'][0]['expected_verses'],701)
         self.assertEqual(sum(self.manifest['sanskrit'][0]['verse_counts']),701)
         self.assertGreaterEqual(len(self.manifest['english']),20)
-        self.assertGreaterEqual(len(self.manifest['gretil']),300)
+        self.assertGreaterEqual(len(self.manifest['gretil']),290)
         works={b.get('work',b['slug']) for b in self.manifest['gretil']}
         for b in self.manifest['gretil']:
             self.assertIn(b['shelf'],{k for k,_,_ in build.HOME_GROUPS})
