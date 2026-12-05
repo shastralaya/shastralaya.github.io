@@ -47,8 +47,12 @@ button,input,select{font:inherit;color:inherit}
 .reader-options>summary::-webkit-details-marker{display:none}
 .icon-button svg,.reader-options svg{width:1.2rem;height:1.2rem}
 .reader-options{position:relative}
-.options-panel{position:absolute;right:0;top:3rem;width:17rem;padding:.5rem;border:1px solid var(--rule);border-radius:12px;background:var(--paper) var(--grain);box-shadow:0 10px 36px rgba(0,0,0,.12);font-size:1rem}
-.options-row{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.35rem .6rem}
+.options-panel{position:absolute;right:0;top:3rem;width:17rem;max-width:calc(100vw - 1.5rem);padding:.5rem;border:1px solid var(--rule);border-radius:12px;background:var(--paper) var(--grain);box-shadow:0 10px 36px rgba(0,0,0,.12);font-size:1rem}
+/* A closed panel takes no room, so it can never widen the page. */
+.reader-options:not([open])>.options-panel{display:none}
+.options-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem .5rem;padding:.35rem .6rem}
+.options-row>span{flex:1 1 auto;min-width:0}
+.options-row .font-tools{flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
 .options-panel button{border:1px solid var(--rule);border-radius:8px;background:none;min-height:2.25rem;padding:0 .8rem;cursor:pointer}
 .options-panel button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .options-panel a{display:block;padding:.55rem .6rem;color:var(--quiet)}
@@ -56,7 +60,7 @@ button,input,select{font:inherit;color:inherit}
 .options-panel hr{border:0;border-top:1px solid var(--rule);margin:.35rem .3rem}
 .font-tools{display:flex;gap:.3rem}
 
-.site-footer{padding:3rem 1.5rem 2.5rem;text-align:center;font-family:var(--display);font-style:italic;font-size:1.05rem;color:var(--quiet)}
+.site-footer{padding:3rem 1.5rem calc(2.5rem + env(safe-area-inset-bottom,0px));text-align:center;font-family:var(--display);font-style:italic;font-size:1.05rem;color:var(--quiet)}
 .site-footer a{color:var(--quiet)}
 .site-footer a:hover{color:var(--ink)}
 
@@ -76,6 +80,8 @@ button,input,select{font:inherit;color:inherit}
 /* Library */
 .masthead{text-align:center;padding:3.5rem 1.5rem 0}
 .masthead .deva-name{margin:0;font-family:var(--deva);font-size:1.4rem;color:var(--red)}
+/* A long compound title or verse line wraps rather than pushing the page sideways. */
+h1,h2{overflow-wrap:break-word}
 .masthead h1{margin:.1rem 0 0;font-family:var(--display);font-weight:400;font-size:clamp(2.6rem,7vw,3.6rem);letter-spacing:.02em;line-height:1.1}
 .frontispiece{display:block;max-width:40rem;margin:4rem auto 0;padding:0 1.5rem;text-align:center}
 .frontispiece-verse{display:block;font-family:var(--deva);font-size:clamp(1.35rem,3.4vw,1.9rem);line-height:1.8;white-space:pre-line}
@@ -127,15 +133,15 @@ button,input,select{font:inherit;color:inherit}
 .chapter-head .gloss{margin:.2rem 0 0;font-family:var(--display);font-style:italic;font-size:1.2rem;color:var(--quiet)}
 .verses{display:flex;flex-direction:column;gap:4rem;max-width:40rem;margin:0 auto;text-align:center}
 .verse{scroll-margin-top:5rem}
-.verse-devanagari{margin:0;font-family:var(--deva);font-size:calc(var(--reading-size)*1.32);line-height:1.85;white-space:pre-line}
-.verse-iast{margin:.9rem 0 0;font-size:calc(var(--reading-size)*.9);line-height:1.65;color:var(--quiet);white-space:pre-line}
+.verse-devanagari{margin:0;font-family:var(--deva);font-size:calc(var(--reading-size)*1.32);line-height:1.85;white-space:pre-line;overflow-wrap:break-word}
+.verse-iast{margin:.9rem 0 0;font-size:calc(var(--reading-size)*.9);line-height:1.65;color:var(--quiet);white-space:pre-line;overflow-wrap:break-word}
 .verse-number{display:inline-block;margin-top:.9rem;font-family:var(--deva);font-size:1rem;color:var(--red)}
 .verse-number:hover{color:var(--ink)}
 .leaf-mode .verse{display:none}
 .leaf-mode .verse.leaf-current{display:block}
 @supports(display:flex){.leaf-mode .verse.leaf-current{display:flex;flex-direction:column;justify-content:center;min-height:calc(100vh - 13rem)}}
 .leaf-mode .chapter-head,.leaf-mode .ornament,.leaf-mode .pager,.leaf-mode .end-note{display:none}
-.leaf-bar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:1.5rem;padding:.8rem 1rem 1.2rem;background:var(--veil)}
+.leaf-bar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:1.5rem;padding:.8rem 1rem calc(1.2rem + env(safe-area-inset-bottom,0px));background:var(--veil)}
 .leaf-bar button{border:0;background:none;min-height:2.75rem;padding:0 .9rem;cursor:pointer;font-family:var(--display);font-size:1.15rem;color:var(--quiet)}
 .leaf-bar button:hover{color:var(--ink)}
 .leaf-count{font-family:var(--deva);color:var(--red);min-width:4rem;text-align:center}
@@ -191,7 +197,8 @@ button,input,select{font:inherit;color:inherit}
   .site-header{padding-left:1.1rem}
   .shelf-item{font-size:1.15rem}
   .verses{gap:3.2rem}
-  .options-panel{position:fixed;left:.75rem;right:.75rem;top:3.6rem;width:auto}
+  .chapter-head h1{font-size:clamp(1.5rem,7vw,2.3rem)}
+  .options-panel{position:fixed;left:.75rem;right:.75rem;top:3.6rem;width:auto;max-height:calc(100dvh - 4.5rem);overflow-y:auto;overscroll-behavior:contain}
 }
 /* Offline: one quiet page; rows are a title, a size and one toggle. */
 .offline-section{max-width:34rem;margin:2.5rem auto 0}
@@ -204,7 +211,7 @@ button,input,select{font:inherit;color:inherit}
 .offline-status{min-height:3.2em;margin:.3rem 0 0;text-align:center;color:var(--quiet);font-size:1rem;font-variant-numeric:tabular-nums}
 .offline-auto{max-width:22rem;margin:0 auto;font-size:1rem;color:var(--quiet)}
 .offline-list{list-style:none;margin:0;padding:0}
-.offline-item{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:.2rem .9rem;padding:.45rem 0;border-bottom:1px solid var(--rule)}
+.offline-item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:.2rem .9rem;padding:.45rem 0;border-bottom:1px solid var(--rule)}
 .offline-item small{color:var(--quiet);font-size:.95rem;white-space:nowrap}
 .offline-section button[aria-pressed],.offline-chapters button{border:1px solid var(--rule);border-radius:8px;background:none;min-height:2.25rem;padding:0 .8rem;cursor:pointer;color:var(--quiet)}
 .offline-section button[aria-pressed=true]{color:var(--ink);border-color:var(--quiet)}
@@ -213,7 +220,8 @@ button,input,select{font:inherit;color:inherit}
 .offline-chapters{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.3rem;padding:.2rem 0 .3rem}
 .offline-chapters button{min-width:2.4rem;min-height:2.1rem;padding:0 .4rem;font-size:.95rem}
 .offline-chapters button[aria-pressed=true]{color:var(--red);border-color:var(--red)}
-.offline-item[data-source-item]{grid-template-columns:1fr auto auto auto}
+.offline-item[data-source-item]{grid-template-columns:minmax(0,1fr) auto auto auto}
+.offline-title{min-width:0;overflow-wrap:anywhere}
 .offline-files{font-size:.95rem;color:var(--quiet);display:flex;gap:.6rem;white-space:nowrap}
 .offline-files a{border-bottom:1px solid var(--rule)}
 .offline-storage{font-size:.95rem}
@@ -255,7 +263,7 @@ button,input,select{font:inherit;color:inherit}
 .verse-number{cursor:pointer}
 
 /* Compare: what each commentary says on one verse. */
-.compare-sheet{position:fixed;z-index:30;left:50%;bottom:0;transform:translateX(-50%);width:min(40rem,100vw);max-height:78vh;display:flex;flex-direction:column;border:1px solid var(--rule);border-bottom:0;border-radius:16px 16px 0 0;background:var(--paper) var(--grain);box-shadow:0 -12px 40px rgba(0,0,0,.16)}
+.compare-sheet{position:fixed;z-index:30;left:50%;bottom:0;transform:translateX(-50%);width:min(40rem,100vw);max-height:78vh;display:flex;flex-direction:column;border:1px solid var(--rule);border-bottom:0;border-radius:16px 16px 0 0;padding-bottom:env(safe-area-inset-bottom,0px);background:var(--paper) var(--grain);box-shadow:0 -12px 40px rgba(0,0,0,.16)}
 .compare-head{display:flex;align-items:baseline;gap:1rem;padding:1rem 1.25rem .6rem;border-bottom:1px solid var(--rule)}
 .compare-head h2{margin:0;flex:1;font-family:var(--display);font-weight:500;font-size:1.35rem}
 .compare-link{font-size:.95rem;color:var(--quiet)}

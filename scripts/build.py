@@ -98,7 +98,7 @@ def document(title: str, desc: str, content: str, canonical_path: str = '/', *,
         offline+=f' data-offline-chapter="{offline_chapter}"'
     return f'''<!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#eee1c8" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#17130e" media="(prefers-color-scheme: dark)"><meta name="color-scheme" content="light dark">
 {THEME_BOOTSTRAP}
 <meta name="description" content="{e(desc)}">{robots}
