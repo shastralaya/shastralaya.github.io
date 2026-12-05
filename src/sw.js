@@ -1,7 +1,10 @@
 /* Śāstrālaya offline reader.
  * - Site assets: served from cache, refreshed in the background.
- * - Pages: network first, so readers always get the published text when
- *   online; every page you open is kept so it can be reread offline.
+ * - Pages: a page already kept on this device opens from the device, online
+ *   or not. When online, the published page is fetched in the background; if
+ *   it differs, the kept copy is replaced and the reader is told the page was
+ *   updated, with a Reload button. Pages not kept yet come from the network
+ *   first, and every page you open is kept so it can be reread offline.
  * - Books: a reader can keep the whole library, one book, or (where the
  *   text has real chapters) single chapters. Opening a book also keeps it,
  *   unless the reader turns that off. A whole book comes as one pack file,
@@ -117,13 +120,69 @@ async function staleWhileRevalidate(request, cacheName) {
   return cached || refresh;
 }
 
+// The kept copy of a page, from whichever cache holds it: a kept book, a
+// recently read page, or the site's own core pages.
+const PAGE_CACHES = [BOOKS, PAGES, CORE];
+async function keptPage(request) {
+  for (const name of PAGE_CACHES) {
+    const cache = await caches.open(name);
+    const hit = await cache.match(request) || await cache.match(request, {ignoreSearch: true});
+    if (hit) return {name, hit};
+  }
+  return null;
+}
+
+// Fetch the published page and, if it differs from the kept copy, replace
+// that copy everywhere it is kept. Returns true when the page changed.
+async function checkForUpdate(request, kept) {
+  let fresh;
+  // no-cache: ask the server, so a browser-cached copy is not taken for the
+  // published one; an unchanged page costs only a short "not modified" reply.
+  try { fresh = await fetch(request.url, {credentials: 'same-origin', cache: 'no-cache'}); }
+  catch (_) { return false; }  // Offline: the kept copy is all there is.
+  if (!fresh.ok || fresh.redirected) return false;
+  const [now, before] = await Promise.all([fresh.clone().text(), kept.text()]);
+  if (now === before) return false;
+  const key = new URL(request.url); key.search = '';
+  for (const name of PAGE_CACHES) {
+    const cache = await caches.open(name);
+    if (await cache.match(key.href)) await cache.put(key.href, fresh.clone());
+  }
+  return true;
+}
+
+// Tell the open page its text has changed. A page that has just been opened
+// may not be ready to listen yet, so look for it a few times.
+async function tellUpdated(clientId) {
+  for (let i = 0; i < 20 && clientId; i++) {
+    const client = await self.clients.get(clientId);
+    if (client) { client.postMessage({type: 'page-updated'}); return; }
+    await new Promise(resolve => setTimeout(resolve, 250));
+  }
+}
+
+function keptFirst(event) {
+  const request = event.request;
+  return keptPage(request).then(found => {
+    if (!found) return networkFirst(request);
+    // Clone now: the kept copy's body is about to be handed to the browser.
+    const check = checkForUpdate(request, found.hit.clone()).then(changed => {
+      // Only a page the reader opened gets the notice; the Compare panel
+      // simply shows the new text next time it is opened.
+      if (changed && request.mode === 'navigate') return tellUpdated(event.resultingClientId || event.clientId);
+    });
+    event.waitUntil(check);
+    return found.hit;
+  });
+}
+
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   if (request.mode === 'navigate' || COMMENTARY_PAGE.test(url.pathname)) {
-    event.respondWith(networkFirst(request));
+    event.respondWith(keptFirst(event));
   } else if (SOURCE_URL.test(url.pathname)) {
     event.respondWith(fetch(request).then(async response => {
       if (response.ok) await refreshKept(SOURCES, url.pathname, response);

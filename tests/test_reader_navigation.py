@@ -78,6 +78,16 @@ class ReadingNavigationTests(unittest.TestCase):
         self.assertIn('BOOK_BASE.test(data.base)', sw)
         self.assertIn('total > BOOK_LIMIT', sw)
 
+    def test_kept_pages_open_from_device_and_announce_updates(self):
+        js = (ROOT / 'src/assets/app.js').read_text(encoding='utf-8')
+        sw = (ROOT / 'src/sw.js').read_text(encoding='utf-8')
+        self.assertIn('event.respondWith(keptFirst(event))', sw)
+        # The kept body is cloned before it is handed to the browser.
+        self.assertIn('found.hit.clone()', sw)
+        self.assertIn("cache: 'no-cache'", sw)
+        self.assertIn("type: 'page-updated'", sw)
+        self.assertIn("event.data?.type==='page-updated'", js)
+
     def test_offline_choices_are_validated_and_separate(self):
         js = (ROOT / 'src/assets/app.js').read_text(encoding='utf-8')
         sw = (ROOT / 'src/sw.js').read_text(encoding='utf-8')

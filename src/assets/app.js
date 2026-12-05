@@ -494,6 +494,12 @@
         pill.say('Śāstrālaya has been updated.',{action:'Reload',onAction:()=>location.reload(),stay:true}),{once:true});
     }
   })):null;
+  // A kept page opened from this device turned out to have a newer published
+  // text: the kept copy is already replaced, so a reload shows it.
+  if(canKeep)navigator.serviceWorker.addEventListener('message',event=>{
+    if(event.data?.type==='page-updated')
+      pill.say('This page has been updated.',{action:'Reload',onAction:()=>location.reload(),stay:true});
+  });
   const ask=(message,onProgress)=>worker.then(reg=>new Promise((resolve,reject)=>{
     const channel=new MessageChannel();
     channel.port1.onmessage=event=>{
