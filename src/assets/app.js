@@ -811,6 +811,8 @@
       if(!busy&&!loadQ()){
         allButton.textContent=all?'The whole library is kept':'Keep the whole library';
         allButton.disabled=all;
+        // A finished or cancelled download leaves no count behind.
+        if(/^(Keeping|Paused)/.test(status.textContent))status.textContent=all?'Every page of the library is on this device.':'';
         const allSrc=sources.every(s=>s.kept);
         sourceAll.textContent=allSrc?'All source files are kept':'Keep all source files';
         sourceAll.disabled=allSrc;
@@ -820,11 +822,20 @@
         storageNote.textContent=`This browser is using ${fmt(est.usage)} for Śāstrālaya on this device.`;
       }).catch(()=>{});
     };
-    const refresh=()=>ask({type:'status',books:items.map(({base,total})=>({base,total})),sources:sources.flatMap(s=>s.urls)}).then(r=>{
-      for(const it of items)it.have=r.books[it.base]||[];
-      for(const s of sources)s.kept=s.urls.length>0&&s.urls.every(u=>r.sources[u]);
-      paint();
-    }).catch(()=>{});
+    // Asked 100 books at a time: the worker answers for at most that many
+    // per request, and the library holds over 300.
+    const refresh=async()=>{
+      try{
+        const books={},files={},urls=sources.flatMap(s=>s.urls);
+        for(let i=0;i<Math.max(items.length,urls.length);i+=100){
+          const r=await ask({type:'status',books:items.slice(i,i+100).map(({base,total})=>({base,total})),sources:urls.slice(i,i+100)});
+          Object.assign(books,r.books);Object.assign(files,r.sources);
+        }
+        for(const it of items)it.have=books[it.base]||[];
+        for(const s of sources)s.kept=s.urls.length>0&&s.urls.every(u=>files[u]);
+        paint();
+      }catch{}
+    };
     const lock=on=>{busy=on;for(const b of page.querySelectorAll('.offline-list button,[data-offline-chapter]'))b.disabled=on;};
     // The whole library: queued book by book, so it can be paused and
     // resumed at any time. If none of the Gītā's versions are kept yet, they

@@ -313,12 +313,47 @@ async function unpackPart(part, expected, cache, onPage, alive) {
 }
 
 const PART_LANES = 6;
+// Which pack parts the kept pages came from. Part names carry a hash of
+// their pages, so a part whose name is not listed here holds pages that were
+// published since (a book re-divided into chapters, say): its pages are
+// fetched again even though a page of the same address is already kept.
+const PACKMETA = 'shastralaya-packmeta-v1';
+const META_URL = '/__kept-parts';
+let partsMemo = null;
+let partsWrite = Promise.resolve();
+async function keptParts() {
+  if (!partsMemo) {
+    try {
+      const hit = await (await caches.open(PACKMETA)).match(META_URL);
+      partsMemo = new Set(hit ? await hit.json() : []);
+    } catch (_) { partsMemo = new Set(); }
+  }
+  return partsMemo;
+}
+function markPart(file) {
+  partsMemo.add(file);
+  partsWrite = partsWrite.then(async () => (await caches.open(PACKMETA)).put(META_URL,
+    new Response(JSON.stringify([...partsMemo]), {headers: {'Content-Type': 'application/json'}}))).catch(() => {});
+  return partsWrite;
+}
+// Pages of a pack entry that are kept but out of date.
+function staleUrls(entry, urls, current) {
+  const stale = new Set();
+  for (const part of entry.parts || []) {
+    if (current.has(part.file)) continue;
+    for (const u of urls.slice(part.first, part.first + part.count)) stale.add(u);
+  }
+  return stale;
+}
+
 async function savePacked(entry, urls, progress, alive) {
   // Without (de)compression in this browser, pages come one by one instead.
   if (!CAN_GZ) throw new Error('No gzip support');
   if (!entry || !Array.isArray(entry.parts) || entry.pages !== urls.length) throw new Error('No pack');
   const cache = await caches.open(BOOKS);
+  const current = await keptParts();
   const kept = await keptSet(cache);
+  for (const u of staleUrls(entry, urls, current)) kept.delete(u);
   let done = urls.filter(u => kept.has(u)).length;
   progress?.(done, urls.length);
   const todo = [];
@@ -326,6 +361,7 @@ async function savePacked(entry, urls, progress, alive) {
     const slice = urls.slice(part.first, part.first + part.count);
     if (slice.length !== part.count) throw new Error('Not a pack');
     if (!slice.every(u => kept.has(u))) todo.push([part, slice]);
+    else if (!current.has(part.file)) markPart(part.file);
   }
   // Several parts download side by side, so a big book fills the connection
   // instead of waiting for each part in turn.
@@ -335,6 +371,7 @@ async function savePacked(entry, urls, progress, alive) {
       alive();
       const [part, slice] = todo[next++];
       await unpackPart(part, slice, cache, url => { if (!kept.has(url)) { kept.add(url); progress?.(++done, urls.length); } }, alive);
+      await markPart(part.file);
     }
   };
   await Promise.all(Array.from({length: Math.min(PART_LANES, todo.length)}, lane));
@@ -376,6 +413,16 @@ async function saveBook(base, total, pages, progress, lanes) {
   }
   alive();
   if (!packed) await keepMany(urls, progress, alive, lanes);
+  if (!pages) {
+    // Pages past the book's end belong to an older division of it.
+    const cache = await caches.open(BOOKS);
+    for (const r of await cache.keys()) {
+      const path = new URL(r.url).pathname;
+      if (!path.startsWith(base)) continue;
+      const n = /^(\d+)\/$/.exec(path.slice(base.length));
+      if (n && Number(n[1]) > total) await cache.delete(r);
+    }
+  }
   // A whole book also brings its search index (Sanskrit texts only).
   if (!pages) await keepSearch(base);
 }
@@ -408,7 +455,23 @@ async function status(books, sources) {
   const cache = await caches.open(BOOKS);
   const kept = new Set((await cache.keys()).map(r => new URL(r.url).pathname));
   const result = {books: {}, sources: {}};
+  // Kept pages that a newer release replaced do not count as kept.
+  const index = navigator.onLine === false ? null : await packIndex();
+  const current = index ? await keptParts() : null;
+  // Pages a current part brought, whether it came with the book alone or
+  // with its whole work (the Gītā and its explanations come as one).
+  const fresh = new Set();
+  if (index) {
+    const totals = Object.fromEntries(books.map(b => [b.base, b.total]));
+    const note = (entry, urls) => { for (const part of entry.parts || []) if (current.has(part.file)) for (const u of urls.slice(part.first, part.first + part.count)) fresh.add(u); };
+    for (const {base, total} of books) if (index.books?.[base]) note(index.books[base], bookUrls(base, total));
+    for (const entry of Object.values(index.works || {}))
+      if (Array.isArray(entry.bases) && entry.bases.every(b => Number.isSafeInteger(totals[b]))) note(entry, entry.bases.flatMap(b => bookUrls(b, totals[b])));
+  }
   for (const {base, total} of books) {
+    const entry = index?.books?.[base];
+    if (entry && Array.isArray(entry.parts) && entry.pages === total + 1)
+      for (const u of staleUrls(entry, bookUrls(base, total), current)) if (!fresh.has(u)) kept.delete(u);
     const have = [];
     if (kept.has(base)) have.push(0);
     for (let n = 1; n <= total; n++) if (kept.has(`${base}${n}/`)) have.push(n);
@@ -452,7 +515,8 @@ async function handle(data, port) {
     else await (await caches.open(SOURCES)).delete(data.url);
   } else if (data.type === 'clear-reading') {
     // Everything kept for reading: whole books, chapters, read pages, search.
-    for (const name of [BOOKS, PAGES, SEARCH]) await caches.delete(name);
+    for (const name of [BOOKS, PAGES, SEARCH, PACKMETA]) await caches.delete(name);
+    partsMemo = null;
   } else if (data.type === 'clear-sources') {
     await caches.delete(SOURCES);
   } else if (data.type === 'set-prefs') {
