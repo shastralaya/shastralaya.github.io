@@ -24,6 +24,15 @@
   applyTheme(storedTheme==='dark'||storedTheme==='light'?storedTheme:
     (systemTheme?.matches?'dark':'light'));
   toggle?.addEventListener('click',()=>applyTheme(root.dataset.theme==='dark'?'light':'dark',true));
+  // A page restored by Back/Forward comes from the browser's page cache with
+  // the theme it had when left; reread the saved choice. Other open tabs
+  // follow a change at once through the storage event.
+  const syncTheme=()=>{
+    const choice=storage.get('shastralaya-theme');
+    applyTheme(choice==='dark'||choice==='light'?choice:(systemTheme?.matches?'dark':'light'));
+  };
+  window.addEventListener('pageshow',event=>{if(event.persisted)syncTheme()});
+  window.addEventListener('storage',event=>{if(event.key==='shastralaya-theme'||event.key===null)syncTheme()});
   systemTheme?.addEventListener?.('change',event=>{
     const choice=storage.get('shastralaya-theme');
     if(choice!=='light'&&choice!=='dark')applyTheme(event.matches?'dark':'light');
