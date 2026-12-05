@@ -26,10 +26,46 @@ class PipelineTests(unittest.TestCase):
     def test_data_manifest_sanity(self):
         self.assertEqual(self.manifest['sanskrit'][0]['expected_verses'],701)
         self.assertEqual(sum(self.manifest['sanskrit'][0]['verse_counts']),701)
-        self.assertEqual(len(self.manifest['english']),8)
+        self.assertEqual(len(self.manifest['english']),2)
         self.assertEqual(len(self.manifest['gretil']),21)
-        self.assertEqual(len({b['slug'] for b in self.manifest['english']}),8)
-        self.assertTrue(all(b['expected_title'] for b in self.manifest['english']))
+        self.assertEqual(len({b['slug'] for b in self.manifest['english']}),2)
+        for b in self.manifest['english']:
+            if b.get('source_type')=='git':
+                self.assertRegex(b['upstream_commit'],r'^[0-9a-f]{40}$')
+                self.assertTrue(all(len(f['git_blob_sha1'])==40 and f['bytes']>0 for f in b['files']))
+            else:
+                self.assertTrue(b['expected_title'])
+
+    def test_english_selection_excludes_literal_and_academic_translators(self):
+        """Anubhab's rule: English by teachers of a living tradition, not word-for-word renderings."""
+        translators={b['translator'] for b in self.manifest['english']}
+        for removed in ('Edwin Arnold','Charles Johnston','George Thibaut','E. B. Cowell and A. E. Gough',
+                        'W. A. Montriou and E. Röer','Manmatha Nath Dutt','Manmatha Nath Dutt, based on H. H. Wilson'):
+            self.assertNotIn(removed,translators)
+
+    def test_git_english_source_rejects_changed_bytes(self):
+        raw=b'Arjuna said:\n'
+        spec={'path':'x.md','bytes':len(raw),'git_blob_sha1':fetch.git_blob_sha1(raw)}
+        fetch.validate_git_file(raw,spec,'fixture')
+        with self.assertRaisesRegex(ValueError,'mismatch|size'):
+            fetch.validate_git_file(raw.replace(b'A',b'B'),spec,'fixture')
+        with self.assertRaisesRegex(ValueError,'size'):
+            fetch.validate_git_file(raw+b'x',spec,'fixture')
+
+    def test_chapter_segments_follow_translator_endings_and_hide_markup(self):
+        text=('+++\ntitle = "x"\n+++\n\n<details open><summary>Gita</summary>\n\nDhritarashtra said:\nVerse.\n\n'
+              'The end of chapter first, designated The Grief of Arjuna.\n\nSanjaya said:\nVerse two.\n\n'
+              'Thus in the Srimad-Bhagavad-Gita, ends the Second Chapter designated:\nThe Way of Knowledge.\n</details>\n')
+        pages=build.chapter_segments(text,2)
+        self.assertEqual(len(pages),2)
+        self.assertEqual(''.join(line for p in pages for _,line in p['lines']),text)
+        self.assertEqual(pages[0]['title'],'The Grief of Arjuna')
+        self.assertEqual(pages[1]['title'],'The Way of Knowledge')
+        html=build.reading_paragraphs(pages[0])
+        self.assertNotIn('<p class="reading-paragraph"><span class="source-line" data-source-line id="l1">+++',html)
+        self.assertIn('Dhritarashtra said:',html)
+        with self.assertRaisesRegex(ValueError,'chapter-end'):
+            build.chapter_segments(text,3)
 
     def test_git_hash_uses_real_blob_framing(self):
         raw=b'hello world\n'
@@ -63,7 +99,7 @@ class PipelineTests(unittest.TestCase):
             gretil.validate_text(raw.replace(b'bhakti',b'shakti',1),item)
 
     def test_pg_truncation_and_wrong_identity_blocked(self):
-        b=self.manifest['english'][0]
+        b={'id':2388,'expected_title':'The Song Celestial'}
         for invalid in (b'',b'Project Gutenberg eBook #2388 The Song Celestial',b'Project Gutenberg eBook #2389 The Song Celestial' + b' '*20000):
             with self.assertRaises(ValueError):fetch.validate_pg(invalid,b)
 
@@ -163,7 +199,7 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(set(sections),{'isa','katha','kena'})
         for address in sections.values():
             self.assertRegex(address,r'^/texts/upanishads-paramananda/\d+/#l\d+$')
-        book=next(x for x in self.manifest['english'] if x['id']==3283)
+        book=next(x for x in self.manifest['english'] if x.get('id')==3283)
         page=build.render_english_index(book,parts,sections)
         for title in ('Īśā translation','Kaṭha translation','Kena translation'):
             self.assertIn(title,page)
@@ -201,17 +237,25 @@ class PipelineTests(unittest.TestCase):
                       for n,cnt in enumerate(g['verse_counts'],1)]
             (inputs/'gita-verses.json').write_text(json.dumps(verses,ensure_ascii=False),encoding='utf-8')
             (inputs/'gita-chapters.json').write_text(json.dumps(chapters,ensure_ascii=False),encoding='utf-8')
-            for b in self.manifest['english']:
+            fake_manifest=copy.deepcopy(self.manifest)
+            for b in fake_manifest['english']:
+                if b.get('source_type')=='git':
+                    # Synthetic stand-in: four files, eighteen chapter endings, CRLF in one file.
+                    ends=[f'The end of the chapter {n}, designated Test Way {n}.\n' for n in range(1,18)]+['Thus in the Gita ends the Eighteenth Chapter designated:\nTest Way 18.\n']
+                    chunks=[ends[0:5],ends[5:10],ends[10:17],ends[17:]]
+                    for i,(spec,chunk) in enumerate(zip(b['files'],chunks),1):
+                        body='+++\ntitle = "test"\n+++\n\n<details open><summary>Test</summary>\n\n'+''.join('Arjuna said:\nsynthetic verse\n\nsynthetic note\n\n'+end for end in chunk)+'</details>\n'
+                        raw=body.encode('utf-8') if i!=2 else body.replace('\n','\r\n').encode('utf-8')
+                        spec['bytes']=len(raw);spec['git_blob_sha1']=fetch.git_blob_sha1(raw)
+                        (inputs/f"en-{b['slug']}-{i}.txt").write_bytes(raw)
+                    continue
                 text='Project Gutenberg eBook #'+str(b['id'])+'\n'+b['expected_title']+'\n'+'test line\n'*1500+'\n*** END OF THE PROJECT GUTENBERG EBOOK ***\nFULL PROJECT GUTENBERG LICENSE\n'
                 if b['id']==3283:
                     text += ('\nIsa-Upanishad\n\nPeace Chant\nsource section\n' +
                              'Katha-Upanishad\n\nPeace Chant\nsource section\n' +
                              'Kena-Upanishad\n\nPeace Chant\nsource section\n')
                 raw=text.encode('utf-8')
-                if b['id']==2388:
-                    raw=b'\xef\xbb\xbf'+text.replace('\n','\r\n').encode('utf-8')
                 (inputs/f"pg{b['id']}.txt").write_bytes(raw)
-            fake_manifest=copy.deepcopy(self.manifest)
             for book in fake_manifest['gretil']:
                 synthetic='śrī kṛṣṇa nāmaḥ prītiḥ bhaktiḥ\n\n'*14
                 raw=synthetic.encode('utf-8')
@@ -220,14 +264,19 @@ class PipelineTests(unittest.TestCase):
                 (inputs/f"gretil-{book['slug']}.txt").write_bytes(raw)
             with patch.object(build,'validate_gita',return_value=None):
                 report=build.build(inputs,out,fake_manifest)
-            self.assertEqual(report['books'],30)
+            self.assertEqual(report['books'],24)
             self.assertEqual(report['chapters'],18)
             self.assertEqual(check.check(out)['sanskrit_verses'],701)
             for path in live_smoke.EXPECTED:
                 file=out/path.lstrip('/')/'index.html'
                 live_smoke.validate_response(path,file.read_text(encoding='utf-8'))
-            self.assertEqual((inputs/'pg2388.txt').read_bytes(),(out/'downloads/gita-arnold.txt').read_bytes())
-            self.assertIn('reader-paper',(out/'texts/gita-arnold/1/index.html').read_text(encoding='utf-8'))
+            joined=b''.join((inputs/f'en-gita-swarupananda-{i}.txt').read_bytes() for i in range(1,5))
+            self.assertEqual(joined,(out/'downloads/gita-swarupananda.txt').read_bytes())
+            chapter=(out/'texts/gita-swarupananda/18/index.html').read_text(encoding='utf-8')
+            self.assertIn('Chapter 18 of 18',chapter)
+            self.assertIn('Test Way 18',chapter)
+            self.assertIn('/texts/gita-swarupananda/',(out/'gita/index.html').read_text(encoding='utf-8'))
+            self.assertFalse((out/'texts/gita-arnold').exists())
             self.assertIn('reading-paragraph',(out/'works/mukundamala/1/index.html').read_text(encoding='utf-8'))
             self.assertEqual(len(list((out/'works').glob('*/index.html'))),21)
             self.assertIn('परीक्षण', (out/'gita/18/index.html').read_text(encoding='utf-8'))

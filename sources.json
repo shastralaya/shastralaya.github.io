@@ -43,14 +43,43 @@
   ],
   "english": [
     {
-      "id": 2388,
-      "slug": "gita-arnold",
-      "title": "The Song Celestial",
+      "slug": "gita-swarupananda",
+      "title": "Srimad Bhagavad Gita",
       "work": "Bhagavad Gītā",
-      "translator": "Edwin Arnold",
-      "description": "Historical English poetic adaptation, not a literal śloka-by-śloka translation.",
-      "expected_title": "The Song Celestial",
-      "kind": "Poetic adaptation"
+      "translator": "Swami Swarupananda",
+      "description": "English translation with explanatory notes by Swami Swarupananda, a monastic disciple of Swami Vivekananda and first president of Advaita Ashrama, Mayavati (1909). Each verse is followed by his comment where he gives one.",
+      "kind": "Translation and commentary",
+      "source_type": "git",
+      "edition": "Swami Swarupananda (tr.), Srimad-Bhagavad-Gita, with text, word-for-word translation, English rendering, comments and index. Mayavati: Advaita Ashrama, 1909. This digital text keeps the English rendering and comments only; the Sanskrit and word-for-word columns are not in it.",
+      "repo": "vishvAsa/mahAbhAratam",
+      "upstream_commit": "bd669b55329cedf04d3f15c8a1ffb0f63c4a4034",
+      "files": [
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/TIkA/en-swarupananda/01.md",
+          "git_blob_sha1": "ee22ea64841d09ab2c47988c0a0727c5f01e0440",
+          "bytes": 59175
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/TIkA/en-swarupananda/02.md",
+          "git_blob_sha1": "9df76806c1e5efdc80b5753bdc6cead2ba3c06b9",
+          "bytes": 51862
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/TIkA/en-swarupananda/03.md",
+          "git_blob_sha1": "d03f41623341e6249478668b6a877b94c83f5906",
+          "bytes": 50473
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/TIkA/en-swarupananda/04.md",
+          "git_blob_sha1": "d79edf25a538e3531364e555fff5a4f1fd997034",
+          "bytes": 7536
+        }
+      ],
+      "source": "https://github.com/vishvAsa/mahAbhAratam/tree/bd669b55329cedf04d3f15c8a1ffb0f63c4a4034/vyAsaH/shlokashaH/bhagavad-gItA-parva/TIkA/en-swarupananda",
+      "license": "Public domain",
+      "license_note": "Published in 1909; the translator died in 1906. Digital text from the vishvAsa project, which credits the sacred-texts.com transcription.",
+      "segments": "chapters",
+      "expected_chapters": 18
     },
     {
       "id": 3283,
@@ -60,67 +89,8 @@
       "translator": "Swami Paramananda",
       "description": "Historical selection with explanatory material; not all Upaniṣads.",
       "expected_title": "The Upanishads",
-      "kind": "Translation and commentary"
-    },
-    {
-      "id": 66208,
-      "slug": "vishnu-purana-dutt",
-      "title": "Viṣṇu Purāṇa",
-      "work": "Viṣṇu Purāṇa",
-      "translator": "Manmatha Nath Dutt, based on H. H. Wilson",
-      "description": "Historical English prose. The Sanskrit recension is not aligned here.",
-      "expected_title": "Vishnupuranam",
-      "kind": "English prose"
-    },
-    {
-      "id": 2526,
-      "slug": "yoga-sutras-johnston",
-      "title": "Yoga Sūtras of Patañjali",
-      "work": "Yoga Sūtras",
-      "translator": "Charles Johnston",
-      "description": "Historical interpretation with commentary, not a Sanskrit-English parallel edition.",
-      "expected_title": "The Yoga Sutras of Patanjali",
-      "kind": "English interpretation"
-    },
-    {
-      "id": 21918,
-      "slug": "yajnavalkya-smriti",
-      "title": "Hindu Law and Judicature",
-      "work": "Yājñavalkya-related Dharmaśāstra",
-      "translator": "W. A. Montriou and E. Röer",
-      "description": "Historical legal translation, not the complete Sanskrit Yājñavalkya Smṛti.",
-      "expected_title": "Hindu Law and Judicature",
-      "kind": "Historical selection"
-    },
-    {
-      "id": 61937,
-      "slug": "harivamsha-dutt",
-      "title": "Harivaṃśa",
-      "work": "Harivaṃśa",
-      "translator": "Manmatha Nath Dutt",
-      "description": "Historical English prose; no verified alignment with a Sanskrit recension.",
-      "expected_title": "Harivamsha",
-      "kind": "English prose"
-    },
-    {
-      "id": 34125,
-      "slug": "sarva-darsana-samgraha",
-      "title": "Sarva-darśana-saṃgraha",
-      "work": "Sarva-darśana-saṃgraha",
-      "translator": "E. B. Cowell and A. E. Gough",
-      "description": "Historical English translation from a specific scholarly viewpoint.",
-      "expected_title": "Sarva-Darsana-Samgraha",
-      "kind": "Historical translation"
-    },
-    {
-      "id": 16295,
-      "slug": "vedanta-sutras-sankara",
-      "title": "Vedānta Sūtras: Śaṅkara, Vol. I",
-      "work": "Brahma Sūtra with Śaṅkara bhāṣya",
-      "translator": "George Thibaut",
-      "description": "Part of a larger series, Advaita commentary. Not a complete neutral Vedānta corpus.",
-      "expected_title": "Vedanta-Sutras with the Commentary by Sankaracarya",
-      "kind": "Commentary translation"
+      "kind": "Translation and commentary",
+      "source_type": "gutenberg"
     }
   ],
   "gretil": [
