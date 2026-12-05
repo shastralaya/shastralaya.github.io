@@ -90,6 +90,14 @@ h1,h2{overflow-wrap:break-word}
 .shelves{max-width:62rem;margin:0 auto;padding:0 1.5rem;column-width:24rem;column-gap:5rem}
 .shelf{break-inside:avoid;padding-bottom:3rem}
 .shelf h2{margin:0 0 .6rem;font-family:var(--display);font-style:italic;font-weight:500;font-size:1.65rem;color:var(--red)}
+.shelf>summary,.offline-group>summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:.7rem}
+.shelf>summary::-webkit-details-marker,.offline-group>summary::-webkit-details-marker{display:none}
+.shelf>summary h2{margin-bottom:.6rem}
+.shelf:not([open]){padding-bottom:1.1rem}
+.shelf:not([open])>summary h2{margin-bottom:0}
+.shelf-count{color:var(--quiet);font-style:normal;font-size:1rem;font-variant-numeric:tabular-nums;letter-spacing:0;text-transform:none}
+.shelf>summary:hover .shelf-count,.offline-group>summary:hover .shelf-count{color:var(--red)}
+.offline-group>summary{margin:2rem 0 .3rem}
 .shelf-item{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;padding:.4rem 0;font-size:1.25rem;line-height:1.35}
 .shelf-item small{flex:none;max-width:45%;text-align:right;font-size:1rem;color:var(--quiet)}
 .shelf-item small[lang]{font-size:1.05rem}
@@ -153,10 +161,10 @@ h1,h2{overflow-wrap:break-word}
 .reader-head h1{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(1.8rem,5vw,2.3rem);line-height:1.15}
 .reader-head p{margin:.4rem 0 0}
 .reader-prose{font-size:var(--reading-size);line-height:1.75;hyphens:auto;overflow-wrap:break-word}
-.reading-paragraph{margin:0 0 1.15em}
-.source-gap{display:none}
-.reader-original-lines .reader-prose .source-line{white-space:pre-wrap}
-.reader-original-lines .reading-paragraph{margin-bottom:1.4em}
+.reader-prose>p{margin:0 0 1.15em}
+.reader-prose .g{display:none}
+.reader-original-lines .reader-prose span[id]{white-space:pre-wrap}
+.reader-original-lines .reader-prose>p{margin-bottom:1.4em}
 .sanskrit-lines{line-height:1.8}
 .poetic-lines{line-height:1.8}
 .pager{display:flex;justify-content:space-between;gap:1rem;max-width:40rem;margin:4.5rem auto 0;padding:0 1.5rem;font-family:var(--display);font-style:italic;font-size:1.35rem}

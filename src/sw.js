@@ -240,7 +240,7 @@ async function keep(cacheName, url) {
 // Packs: one file per book (and one per work with several versions). It is
 // read as a stream, and each page is stored as it arrives, as its own page,
 // so chapter-by-chapter keeping and removing work exactly as before.
-const PACK_FILE = /^\/packs\/[a-z0-9-]+\.[0-9a-f]{12}\.json$/;
+const PACK_FILE = /^\/packs\/[a-z0-9-]+\.[0-9a-f]{12}\.json\.gz$/;
 const PACK_PAGE = /^(?:[0-9]+\/)?$/;
 async function packIndex() {
   try {
@@ -251,10 +251,21 @@ async function packIndex() {
 
 async function unpack(entry, bases, progress) {
   if (!entry || !PACK_FILE.test(entry.file)) throw new Error('No pack');
+  // Packs are gzip files. Browsers without DecompressionStream fall back to
+  // fetching the pages one by one (the caller catches this error).
+  if (typeof DecompressionStream !== 'function') throw new Error('No gzip support');
   const response = await fetch(entry.file);
   if (!response.ok || !response.body) throw new Error(`${entry.file}: ${response.status}`);
   const cache = await caches.open(BOOKS);
-  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  // Peek at the first bytes: if a server already decoded the gzip for us,
+  // read the text as it is; otherwise decompress it as it streams in.
+  const [peek, body] = response.body.tee();
+  const peeker = peek.getReader();
+  const first = await peeker.read();
+  peeker.cancel().catch(() => {});  // stop the peek branch from buffering the rest
+  const gz = first.value && first.value[0] === 0x1f && first.value[1] === 0x8b;
+  const stream = gz ? body.pipeThrough(new DecompressionStream('gzip')) : body;
+  const reader = stream.pipeThrough(new TextDecoderStream()).getReader();
   const allowed = url => bases.some(base => url.startsWith(base) && PACK_PAGE.test(url.slice(base.length)));
   let buffer = '', header = null, done = 0;
   const take = async line => {

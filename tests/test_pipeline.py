@@ -27,7 +27,12 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(self.manifest['sanskrit'][0]['expected_verses'],701)
         self.assertEqual(sum(self.manifest['sanskrit'][0]['verse_counts']),701)
         self.assertEqual(len(self.manifest['english']),2)
-        self.assertEqual(len(self.manifest['gretil']),21)
+        self.assertGreaterEqual(len(self.manifest['gretil']),300)
+        works={b.get('work',b['slug']) for b in self.manifest['gretil']}
+        for b in self.manifest['gretil']:
+            self.assertIn(b['shelf'],{k for k,_,_ in build.HOME_GROUPS})
+            self.assertTrue(b.get('work','gita')=='gita' or b['work'] in {x['slug'] for x in self.manifest['gretil']})
+        self.assertIn('manusmrti',works)
         self.assertEqual(len({b['slug'] for b in self.manifest['english']}),2)
         for b in self.manifest['english']:
             if b.get('source_type')=='git':
@@ -62,7 +67,7 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(pages[0]['title'],'The Grief of Arjuna')
         self.assertEqual(pages[1]['title'],'The Way of Knowledge')
         html=build.reading_paragraphs(pages[0])
-        self.assertNotIn('<p class="reading-paragraph"><span class="source-line" data-source-line id="l1">+++',html)
+        self.assertNotIn('<p><span id="l1">+++',html)
         self.assertIn('Dhritarashtra said:',html)
         with self.assertRaisesRegex(ValueError,'chapter-end'):
             build.chapter_segments(text,3)
@@ -211,7 +216,7 @@ class PipelineTests(unittest.TestCase):
 
     def test_research_edition_metadata_and_license_separation(self):
         originals={x['slug'] for x in self.manifest['gretil']}
-        self.assertEqual(len(originals),21)
+        self.assertEqual(len(originals),len(self.manifest['gretil']))
         for slug in ('ramanuja-gita-bhashya','gita-four-commentaries','isha-upanishad-sankara','haribhakti-vilasa-1-11','ujjvala-nilamani'):
             item=next(x for x in self.manifest['gretil'] if x['slug']==slug)
             self.assertEqual(item['license'],'CC BY-NC-SA 4.0')
@@ -269,7 +274,7 @@ class PipelineTests(unittest.TestCase):
                 (inputs/f"gretil-{book['slug']}.txt").write_bytes(raw)
             with patch.object(build,'validate_gita',return_value=None):
                 report=build.build(inputs,out,fake_manifest)
-            self.assertEqual(report['books'],24)
+            self.assertEqual(report['books'],3+len(fake_manifest['gretil']))
             self.assertEqual(report['chapters'],18)
             self.assertEqual(check.check(out)['sanskrit_verses'],701)
             packs=json.loads((out/'packs/index.json').read_text(encoding='utf-8'))
@@ -277,7 +282,10 @@ class PipelineTests(unittest.TestCase):
             self.assertEqual(packs['books']['/gita/']['pages'],19)
             # A tampered pack must fail the site check.
             pack=out/packs['books']['/gita/']['file'].lstrip('/')
-            good=pack.read_bytes();pack.write_bytes(good.replace(b'</main>',b'</main> ',1))
+            good=pack.read_bytes()
+            import gzip
+            self.assertEqual(good[:2],b'\x1f\x8b')  # packs are gzip files
+            pack.write_bytes(gzip.compress(gzip.decompress(good).replace(b'</main>',b'</main> ',1),mtime=0))
             with self.assertRaises(ValueError):check.check(out)
             pack.write_bytes(good)
             for path in live_smoke.EXPECTED:
@@ -308,8 +316,8 @@ class PipelineTests(unittest.TestCase):
             manifest=json.loads((out/'manifest.webmanifest').read_text(encoding='utf-8'))
             self.assertEqual(manifest['display'],'standalone')
             self.assertTrue(all((out/s['src'].lstrip('/')).is_file() for s in manifest['screenshots']))
-            self.assertIn('reading-paragraph',(out/'works/mukundamala/1/index.html').read_text(encoding='utf-8'))
-            self.assertEqual(len(list((out/'works').glob('*/index.html'))),21)
+            self.assertIn('<p><span id="l1">',(out/'works/mukundamala/1/index.html').read_text(encoding='utf-8'))
+            self.assertEqual(len(list((out/'works').glob('*/index.html'))),len(fake_manifest['gretil']))
             self.assertIn('परीक्षण', (out/'gita/18/index.html').read_text(encoding='utf-8'))
             self.assertNotIn('resume', (out/'index.html').read_text(encoding='utf-8').lower())
             self.assertFalse(list(out.rglob('*.pdf')))

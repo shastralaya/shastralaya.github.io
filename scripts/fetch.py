@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 USER_AGENT = 'Shastralaya/1.0 (public-domain historical text preservation; no bulk scraping)'
 MAX_GITA = 2_000_000
 MAX_PG = 18_000_000
-MAX_GRETIL = 3_000_000
+MAX_GRETIL = 6_000_000
 MAX_GIT_TEXT = 3_000_000
 MAX_COMMENTARY = 40_000_000
 from gretil import validate_text as validate_gretil
@@ -132,8 +132,12 @@ def fetch_all(dest: Path, manifest: dict) -> dict:
             raise ValueError(f"GRETIL {book['slug']}: size over cap")
         url = f"https://raw.githubusercontent.com/tokushige-koyasan/gretil-corpus/{book['upstream_commit']}/{book['source_path']}"
         items.append((f"gretil-{book['slug']}.txt",url, lambda d,b=book: validate_gretil(d,b),MAX_GRETIL))
-    for filename, url, validator, cap in items:
-        data, reused = obtain(dest / filename, url, validator, cap)
+    # Several downloads at a time (the library has hundreds of pinned files);
+    # receipts stay in manifest order whatever finishes first.
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        results = list(pool.map(lambda item: obtain(dest / item[0], item[1], item[2], item[3]), items))
+    for (filename, url, _validator, _cap), (data, reused) in zip(items, results):
         receipts.append({'file': filename, 'url': url, 'sha256': hashlib.sha256(data).hexdigest(), 'bytes': len(data), 'reused': reused})
         print(f"SOURCE_OK {filename}: {len(data):,} bytes; {'cache validated' if reused else 'downloaded'}")
     out = {'schema': 1, 'receipts': receipts}

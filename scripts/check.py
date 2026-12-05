@@ -2,6 +2,7 @@
 """Fail-closed checks of a fully generated GitHub Pages site."""
 from __future__ import annotations
 import argparse
+import gzip
 import hashlib
 from html.parser import HTMLParser
 import json
@@ -17,13 +18,13 @@ class LineReplay(HTMLParser):
         self.parts=[]
         self.count=0
     def handle_starttag(self,tag,attrs):
-        if tag=='span' and 'data-source-line' in dict(attrs):
+        if tag=='span' and re.fullmatch(r'l\d+',dict(attrs).get('id') or ''):
             if self.active:raise ValueError('Nested original source lines')
             self.active=True;self.count+=1
     def handle_data(self,data):
         if self.active:self.parts.append(data)
     def handle_endtag(self,tag):
-        if tag=='span' and self.active:self.active=False
+        if tag=='span' and self.active:self.active=False  # source lines hold text only, never nested spans
 
 
 class PageLinks(HTMLParser):
@@ -79,7 +80,7 @@ def check(out: Path) -> dict:
     # Every searchable text has exactly one per-book index, and it covers the
     # Gītā's 701 verses and every non-blank IAST source line.
     shards=json.loads((out/'search/index.json').read_text(encoding='utf-8'))
-    if [s['id'] for s in shards]!=['gita']+[b['slug'] for b in gretil]:
+    if shards[0]['id']!='gita' or sorted(s['id'] for s in shards[1:])!=sorted(b['slug'] for b in gretil):
         raise ValueError('Search index list differs from the published Sanskrit texts')
     for shard in shards:
         if not re.fullmatch(r'/search/index/[a-z0-9-]+\.[0-9a-f]{12}\.json',shard['file']):
@@ -113,10 +114,10 @@ def check(out: Path) -> dict:
     packs=json.loads((out/'packs/index.json').read_text(encoding='utf-8'))
     if not packs['books'] or 'gita' not in packs['works']:raise ValueError('Offline packs missing')
     def pack_pages(entry):
-        if not re.fullmatch(r'/packs/[a-z0-9-]+\.[0-9a-f]{12}\.json',entry['file']):raise ValueError(f'Unsafe pack path {entry["file"]}')
+        if not re.fullmatch(r'/packs/[a-z0-9-]+\.[0-9a-f]{12}\.json\.gz',entry['file']):raise ValueError(f'Unsafe pack path {entry["file"]}')
         data=(out/entry['file'].lstrip('/')).read_bytes()
-        if hashlib.sha256(data).hexdigest()[:12]!=entry['file'].rsplit('.',2)[1]:raise ValueError(f'{entry["file"]}: hash differs')
-        lines=data.decode('utf-8').splitlines()
+        if hashlib.sha256(data).hexdigest()[:12]!=entry['file'].rsplit('.',3)[1]:raise ValueError(f'{entry["file"]}: hash differs')
+        lines=gzip.decompress(data).decode('utf-8').splitlines()
         head=json.loads(lines[0]);rows=[json.loads(x) for x in lines[1:]]
         if head!={'pack':1,'bases':entry['bases'],'pages':entry['pages']} or len(rows)!=entry['pages']:raise ValueError(f'{entry["file"]}: header differs')
         for url,body in rows:

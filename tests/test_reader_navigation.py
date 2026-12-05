@@ -108,7 +108,7 @@ class ReadingNavigationTests(unittest.TestCase):
         books = [{'title': 'Bhagavad Gītā', 'base': '/gita/', 'total': 18, 'group': 'gita', 'lang': 'sa',
                   'chapter_bytes': [1000] * 18, 'bytes': 20000,
                   'sources': [{'url': '/downloads/gita-verses.json', 'label': 'Verses', 'bytes': 5}]},
-                 {'title': 'Mukundamālā', 'base': '/works/mukundamala/', 'total': 3, 'group': 'bhakti', 'lang': 'sa',
+                 {'title': 'Mukundamālā', 'base': '/works/mukundamala/', 'total': 3, 'group': 'vaishnava', 'lang': 'sa',
                   'chapter_bytes': [], 'bytes': 3000,
                   'sources': [{'url': '/downloads/mukundamala.txt', 'label': 'text file', 'bytes': 7}]}]
         page = build.render_offline(books, 1000)

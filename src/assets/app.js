@@ -242,7 +242,8 @@
       const folded=fold(/[ऀ-ॿ]/.test(raw)?toIast(raw):raw);
       const devanagari=/[ऀ-ॿ]/.test(raw)?raw.replace(/\s+/g,' '):'';
       if(!isRef&&folded.length<2&&!devanagari){status.textContent='Enter at least two letters.';return;}
-      const chosen=scope?.value?books.filter(b=>b.id===scope.value):books;
+      const pick=scope?.value||'';
+      const chosen=pick.startsWith('shelf:')?books.filter(b=>`shelf:${b.shelf}`===pick):pick?books.filter(b=>b.id===pick):books;
       let found=0,done=0,missed=0;
       if(hint)hint.hidden=true;
       const show=(book,rows)=>{
@@ -258,7 +259,11 @@
           link.append(excerpt,ref);target.append(link);
         }
       };
+      let stopped=false;
       const report=()=>{
+        // With hundreds of texts, stop opening more indexes once the page is
+        // full; the reader can narrow the search to one shelf or text.
+        if(stopped){status.textContent=`More than ${LIMIT} passages, showing the first ${LIMIT}. ${chosen.length-done} more ${chosen.length-done===1?'text was':'texts were'} not searched: choose a shelf or a text to search it.`;return;}
         const more=done<chosen.length?' · still searching…':'';
         const away=missed&&done>=chosen.length?(navigator.onLine===false?' · Offline, so only the books you have opened were searched.':` · ${missed} ${missed===1?'text':'texts'} could not be reached.`):'';
         status.textContent=`${found} ${found===1?'passage':'passages'}${found>LIMIT?`, showing the first ${LIMIT}`:''}${more}${away}`;
@@ -275,7 +280,9 @@
           if(run!==generation)return;
           missed++;
         }
-        done++;report();
+        done++;
+        if(found>LIMIT&&done<chosen.length){stopped=true;report();return;}
+        report();
       }
     };
     let timer;
@@ -284,10 +291,18 @@
     fetch('/search/index.json').then(r=>{if(!r.ok)throw Error('Search list unavailable');return r.json();}).then(list=>{
       books=list.filter(b=>b&&typeof b.id==='string'&&/^[a-z0-9-]+$/.test(b.id)&&/^\/search\/index\/[a-z0-9-]+\.[0-9a-f]{12}\.json$/.test(b.file)&&/^\/(?:gita|works\/[a-z0-9-]+)\/$/.test(b.base));
       if(!books.some(b=>b.kind==='gita'))throw Error('Search list incomplete');
-      for(const book of books){const option=document.createElement('option');option.value=book.id;option.textContent=book.book;scope?.append(option);}
+      // One group per shelf: the whole shelf first, then each text on it.
+      const shelves=new Map();
+      for(const book of books){const key=typeof book.shelf==='string'?book.shelf:'';if(!shelves.has(key))shelves.set(key,[]);shelves.get(key).push(book);}
+      for(const [key,list] of shelves){
+        const group=document.createElement('optgroup');group.label=list[0].shelf_name||'Texts';
+        if(list.length>1){const all=document.createElement('option');all.value=`shelf:${key}`;all.textContent=`All of ${list[0].shelf_name||'this shelf'} (${list.length})`;group.append(all);}
+        for(const book of list){const option=document.createElement('option');option.value=book.id;option.textContent=book.book;group.append(option);}
+        scope?.append(group);
+      }
       const params=new URLSearchParams(location.search);
       if(params.get('q'))verseSearch.value=params.get('q');
-      if(scope&&params.get('book')&&books.some(b=>b.id===params.get('book')))scope.value=params.get('book');
+      if(scope&&params.get('book')&&[...scope.options].some(o=>o.value===params.get('book')))scope.value=params.get('book');
       verseSearch.addEventListener('input',schedule);
       scope?.addEventListener('change',()=>{syncUrl();render();});
       form?.addEventListener('submit',event=>{event.preventDefault();syncUrl();render();});
