@@ -23,13 +23,55 @@ class VerseLayoutTests(unittest.TestCase):
         self.assertEqual(''.join(l for p in pages for _, l in p['lines']), text)
         self.assertEqual(pages[0]['title'], 'Book 1 · Chapter 1')
         self.assertEqual(pages[1]['title'], 'Book 1 · Chapter 2')
-        # The colophon closes chapter 1; the speaker line opens verse 1.
+        # The colophon closes chapter 1; the heading stands above verse 1,
+        # which opens with the speaker line.
         self.assertTrue(pages[0]['lines'][-1][1].startswith('iti'))
-        self.assertEqual(pages[0]['verses'][1], '1')
+        self.assertEqual(pages[0]['verses'][2], '1')
         html = build.verse_lines_page(pages[0])
         replay = check.LineReplay(); replay.feed(html)
         self.assertEqual(''.join(replay.parts), ''.join(l for _, l in pages[0]['lines']))
         self.assertIn('class="vu-num"', html)
+
+    def test_word_split_copy_stays_with_its_verse(self):
+        # Every verse is given twice, only the first copy numbered. Verse 2
+        # has no copy: the copies after it must still stay with their own
+        # verse, not slide under the next number.
+        verses = [('prathamaḥ pādaḥ idaṃ', 'dvitīyaḥ pādaḥ etat'), ('tṛtīyaḥ pādo bhinnaḥ', 'caturthaḥ pādo ’nyaḥ'),
+                  ('pañcamaḥ pādaḥ sūryaḥ', 'ṣaṣṭhaḥ pādaś candraḥ'), ('saptamaḥ pādo vāyuḥ', 'aṣṭamaḥ pādo ’gniḥ'),
+                  ('navamaḥ pādo jalam', 'daśamaḥ pādo bhūmiḥ'), ('ekādaśaḥ pādo manaḥ', 'dvādaśaḥ pādo buddhiḥ')]
+        text = ''
+        for n, (a, b) in enumerate(verses, 1):
+            text += f'{a} /\n{b} // [Manu_1.{n}]\n\n'
+            if n != 2:
+                text += f'{a} /\n{b} //\n\n'
+        pages = gretil.chapters(text)
+        page = pages[0]
+        lines = dict(page['lines'])
+        for start, number in page['verses'].items():
+            self.assertTrue(lines[start].startswith(verses[int(number) - 1][0]), (number, lines[start]))
+        html = build.verse_lines_page(page)
+        self.assertEqual(html.count('<details class="alt">'), 4)  # the last copy follows no number
+
+    def test_colophon_inside_a_verse_closes_the_chapter(self):
+        text = ''.join(f'ekaḥ ślokaḥ /\nidam // Vis_{c}.1 //\n\ndvitīyaḥ ślokaḥ /\nidam // Vis_{c}.2 //\n\nanyaḥ ślokaḥ //\n\n'
+                       f"iti śrīpāñcarātre viṣvaksenasaṃhitāyāṃ {c}-tamo 'dhyāyaḥ ||\n\n{c + 1}-tamo 'dhyāyaḥ\n\n"
+                       for c in range(1, 5))
+        pages = gretil.chapters(text)
+        for page in pages[1:]:
+            lines = dict(page['lines'])
+            self.assertTrue(lines[min(page['verses'])].startswith('ekaḥ'))
+            opening = ''.join(lines[n] for n in range(min(lines), min(page['verses'])))
+            self.assertNotIn('iti śrī', opening)
+            self.assertNotIn('anyaḥ', opening)
+
+    def test_layout_names_levels_and_hides_its_refs(self):
+        text = ''.join(f'śloko {n} /\npādaḥ // [NarS_{p}{c}.{n}]\n' for p, c in (('m', 1), ('v', 1)) for n in range(1, 4))
+        layout = {'ref': r'\[NarS_(?P<c>[mv])(?P<n>\d+\.\d+)\]', 'levels': ['Part', 'Topic'],
+                  'names': {'m': 'Mātṛkā', 'v': 'Vyavahārapadas'}}
+        pages = gretil.chapters(text, layout=layout)
+        self.assertEqual([p['title'] for p in pages], ['Mātṛkā · Topic 1', 'Vyavahārapadas · Topic 1'])
+        html = build.verse_lines_page(pages[0], layout)
+        self.assertNotIn('NarS', html.replace('<i class="ref">[NarS_m1.1]</i>', '').replace('<i class="ref">[NarS_m1.2]</i>', '').replace('<i class="ref">[NarS_m1.3]</i>', ''))
 
     def test_plain_text_keeps_reading_pages(self):
         self.assertIsNone(gretil.chapters('kevalaṃ gadyam asti\n' * 40))

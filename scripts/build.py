@@ -12,6 +12,7 @@ import html
 import json
 from collections import defaultdict
 from pathlib import Path
+import bisect
 import re
 import shutil
 import unicodedata
@@ -1080,7 +1081,7 @@ def render_reading_page(book: dict, page: dict, index: int, total: int, *, prefi
     tl = f' lang="{lang}"' if lang != 'en' else ''
     body=f'''<div class="reader" data-reading-page data-book-id="{e(book['slug'])}" data-part="{index}" data-part-total="{total}" data-reading-base="{e(prefix)}" data-default-lines="{'true' if default_lines else 'false'}">
 <header class="reader-head"><p class="smallcaps">{heading}</p><h1{tl}>{e(book['title'])}</h1>{label}</header>
-<div class="reader-paper" data-reader-text><div class="reader-prose {prose_class}" lang="{lang}" data-source-lines>{block_prose(page) if blocks else verse_lines_page(page) if page.get('verses') else reading_paragraphs(page, lang=lang)}</div></div>
+<div class="reader-paper" data-reader-text><div class="reader-prose {prose_class}" lang="{lang}" data-source-lines>{block_prose(page) if blocks else verse_lines_page(page, book.get('layout')) if page.get('verses') else reading_paragraphs(page, lang=lang)}</div></div>
 {pager(prefix, index, total, unit)}
 <p class="end-note">{end_note} <a href="/sources/#{e(slug_for_sources)}">Edition and licence</a></p></div>'''
     return body, options
@@ -1201,48 +1202,114 @@ def render_gretil_index(book: dict, pages: list[dict], companions: dict[str,str]
                     structured=book_ld(book['title'], prefix, 'sa-Latn', desc, license_url=book.get('license_url','')))
 
 
-# The e-text's own reference, with the danda after it, or a number that opens
+# The e-text's own reference, with the brackets around it, any half-verse
+# mark after it ('/1', 'ab') and the danda after it, or a number that opens
 # the line ('1.3.1/.'): kept in the line, not shown, since the verse number
 # above says the same.
-SHOWN_REF = re.compile(GRETIL_REF.pattern + r'(?:/0)?(?:\s*(?://|\|\||\||॥))?' + r'|^\s*\d+(?:\.\d+){1,3}[a-z]?\s*/\.?')
+SHOWN_REF = re.compile(r'[\[(]?\*{0,2}' + GRETIL_REF.pattern + r'[a-z]{0,2}(?:\*\d+)?(?:/\w{1,3})?/?\|?\s?[\])]?:?(?:\s*(?://|\|\||\||॥|/(?=\s*$)))?'
+                       + r'|^\s*\d+(?:\.\d+){1,3}[a-z]?\s*/\.?')
+WRAPPED = re.compile(r'(<i class="[a-z]+">.*?</i>)')
+REF_CLOSER = re.compile(r'((?://|\|\||\||/)\s*)(<i class="ref">[^<]*)</i>(\s*(?://|\|\||\||/))(\s*)$')
+TOPIC_TAG = re.compile(r'^\s*(?:<[^<>]{1,120}>|\{[^{}]{1,120}\}|\[\{[^{}]{1,80}\})\s*$')
+CAESURA = re.compile(r'(?:^|(?<=\s))[$&%*](?=\s|$)|(?<=\S)&(?=\S)')
+START_LINE = re.compile(r'^START\s.*$')
 PAGE_MARK = re.compile(r'\(p\.\s*\d+\)')
+# The verse's own closing number ('… || 12 ||'): kept and shown, but quiet,
+# since the verse number above says the same.
+OWN_NUMBER = re.compile(r'((?:\|\||//|॥|\|)\s*)(\d+)(\s*(?:\|\||//|॥|\|)?\s*(?:<i class="ref">.*)?)$')
 
 
-def verse_lines_page(page: dict) -> str:
+def _wrap(line: str, rules: list[tuple[re.Pattern, str]]) -> str:
+    """The line, escaped, with each text's own markers wrapped: 'ref' (the
+    e-text's references, hidden) or 'ap' (editorial apparatus, quiet)."""
+    spans: list[tuple[int, int, str]] = []
+    for rx, cls in rules:
+        for m in rx.finditer(line.rstrip('\n')):
+            if m.end() > m.start() and not any(a < m.end() and m.start() < b for a, b, _ in spans):
+                spans.append((m.start(), m.end(), cls))
+    out, at = [], 0
+    for a, b, cls in sorted(spans):
+        out.append(e(line[at:a]) + f'<i class="{cls}">{e(line[a:b])}</i>')
+        at = b
+    out.append(e(line[at:]))
+    return ''.join(out)
+
+
+def verse_lines_page(page: dict, layout: dict | None = None) -> str:
     """A GRETIL page by verse: each verse's number, then its lines. Lines
     that belong to no verse (headings, colophons) stand on their own. The
-    e-text's reference ('BhP_01.01.001') stays in its line, shown quietly."""
+    e-text's reference ('BhP_01.01.001') stays in its line, hidden; a second
+    copy of a verse (split into words) is folded under it. Where nearly every
+    verse is a single line (sūtras, prose sentences), numbers stand in the
+    margin instead of above each line."""
+    layout = layout or {}
     starts = page.get('verses', {})
     ends = page.get('verse_ends', set())
+    alts = page.get('alts', set())
+    splits = page.get('splits', set())
+    hide = [re.compile(x) for x in layout.get('hide', []) + ([layout['ref']] if layout.get('ref') and not layout.get('show_ref') else [])] + [START_LINE]
+    quiet = [re.compile(x) for x in layout.get('quiet', [])] + [CAESURA, TOPIC_TAG]
     out: list[str] = []
     para: list[str] = []
     inside = False
+    folded = False
 
     def flush() -> None:
         if para:
             out.append(f'<p>{"".join(para)}</p>'); para.clear()
 
+    def fold(state: bool) -> None:
+        nonlocal folded
+        if state != folded:
+            flush()
+            out.append('<details class="alt"><summary>Word-split reading</summary>' if state else '</details>')
+            folded = state
+
     for number, line in page['lines']:
         if number in starts:
-            flush()
+            fold(False); flush()
             if inside:
                 out.append('</div>')
-            out.append(f'<div class="gv" id="v{number}"><p class="vu-num" aria-label="Verse {e(starts[number])}">{e(starts[number])}</p>')
+            label = starts[number]
+            out.append(f'<div class="gv" id="v{number}">' + (f'<p class="vu-num" aria-label="Verse {e(label)}">{e(label)}</p>' if label.strip('0') else ''))
             inside = True
+        fold(number in alts)
         if not line.strip():
             flush()
             out.append(f'<span class="g" aria-hidden="true"><span id="l{number}">{e(line)}</span></span>')
         else:
-            shown = SHOWN_REF.sub(lambda m: f'<i class="ref">{m.group(0)}</i>', e(line))
+            shown = ''.join(part if part.startswith('<i ') else SHOWN_REF.sub(lambda m: f'<i class="ref">{m.group(0)}</i>', part)
+                            for part in WRAPPED.split(_wrap(line, [(rx, 'ref') for rx in hide] + [(rx, 'ap') for rx in quiet])))
+            shown = REF_CLOSER.sub(r'\1\2\3</i>\4', shown)
+            if inside:
+                shown = OWN_NUMBER.sub(lambda m: f'{m.group(1)}<i class="own">{m.group(2)}</i>{m.group(3)}', shown, count=1)
             shown = PAGE_MARK.sub(lambda m: f'<i class="pg">{m.group(0)}</i>', shown)
             shown = shown.replace('^', '<i class="jn">^</i>')
-            para.append(f'<span id="l{number}">{shown}</span>')
+            para.append(f'<span id="l{number}" class="sp">{shown}</span>' if number in splits else f'<span id="l{number}">{shown}</span>')
         if number in ends and inside:
-            flush(); out.append('</div>'); inside = False
+            fold(False); flush(); out.append('</div>'); inside = False
+    fold(False)
     flush()
     if inside:
         out.append('</div>')
-    return ''.join(out)
+    sutra = layout.get('unit') == 'sutra' or (layout.get('unit') != 'verse' and _mostly_single(page))
+    return (f'<div class="gvs sutras">' if sutra else '<div class="gvs">') + ''.join(out) + '</div>'
+
+
+def _mostly_single(page: dict) -> bool:
+    """Nearly every verse on the page is one line: a sūtra text or numbered
+    prose."""
+    starts = sorted(page.get('verses', {}))
+    ends = sorted(page.get('verse_ends', set()))
+    if len(starts) < 8:
+        return False
+    text = dict(page['lines'])
+    single = 0
+    for a in starts:
+        b = ends[min(bisect.bisect_left(ends, a), len(ends) - 1)] if ends else a
+        if sum(1 for n in range(a, max(a, b) + 1) if n in text and text[n].strip()) == 1:
+            single += 1
+    return single >= len(starts) * 0.8
 
 
 def render_gretil_part(book: dict, page: dict, index: int, total: int) -> str:
@@ -1544,11 +1611,17 @@ def build(source_dir: Path, out: Path, manifest: dict | None = None) -> dict:
         raw = b''.join(parts)
         english[book['slug']] = {'text': raw.decode('utf-8-sig'), 'raw': raw}
     gretil = {}
+    layouts_file = ROOT / 'gretil-layouts.json'
+    layouts = json.loads(layouts_file.read_text(encoding='utf-8')) if layouts_file.exists() else {}
     for item in manifest['gretil']:
+        # How each e-text marks its verses and chapters, where the shared
+        # rules in gretil.py are not enough (display only; text untouched).
+        if item['slug'] in layouts and 'layout' not in item:
+            item['layout'] = layouts[item['slug']]
         raw = (source_dir / f"gretil-{item['slug']}.txt").read_bytes()
         gretil[item['slug']] = {'raw':raw, 'text':validate_gretil(raw, item), 'pages':None}
         text = gretil[item['slug']]['text']
-        gretil[item['slug']]['pages'] = gretil_chapters(text) or segment_gretil(text)
+        gretil[item['slug']]['pages'] = gretil_chapters(text, layout=item.get('layout')) or segment_gretil(text)
     receipts = {'schema': 2, 'receipts': [
         {'file': name, 'sha256': hashlib.sha256((source_dir / name).read_bytes()).hexdigest(), 'bytes': (source_dir / name).stat().st_size}
         for name in ['gita-verses.json', 'gita-chapters.json', 'gita-commentary.json'] + english_source_names + [f"gretil-{b['slug']}.txt" for b in manifest['gretil']]

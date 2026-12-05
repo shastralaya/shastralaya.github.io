@@ -1,0 +1,729 @@
+{
+  "agnipurana": {
+    "loose": [
+      "^\\d+(?:-\\d+)* \\S.* \\d+\\s*$",
+      "^(?:%|:[eśa]\\s)",
+      "^adhyāye viṣayaḥ",
+      "^agnipurāṇaṃ \\|",
+      "^athāgnipurāṇānukramaṇikā"
+    ],
+    "levels": [
+      "Adhyāya"
+    ]
+  },
+  "aitareyopanisad": {
+    "levels": [
+      "Adhyāya",
+      "Khaṇḍa"
+    ]
+  },
+  "ajadapramatrsiddhi": {
+    "lines": 2
+  },
+  "amaraughasasana": {
+    "ref": "// (?P<n>\\d+)\\s*$",
+    "show_ref": true
+  },
+  "angirasasmrti": {
+    "loose": [
+      "^āṅgirasasmṛtiḥ\\s*$",
+      "^pūrvāṅgirasam\\s*$",
+      "^uttarāṅgirasam\\s*$"
+    ]
+  },
+  "apastambadharmasutra": {
+    "ref": "^Ap(?P<n>\\d+\\.\\d+\\.\\d+\\.[\\d\\-]+)/",
+    "at": "start",
+    "levels": [
+      "Praśna",
+      "Paṭala"
+    ],
+    "chapter_depth": 2
+  },
+  "apastambasulbasutra": {
+    "ref": "\\|\\| ĀpŚus_(?P<n>\\d+\\.\\d+) \\|\\|"
+  },
+  "arthasastra": {
+    "ref": "^KAZ(?P<n>\\d+\\.\\d+\\.\\d+)[a-z]*/\\.?",
+    "at": "start",
+    "levels": [
+      "Adhikaraṇa",
+      "Adhyāya"
+    ]
+  },
+  "aryabhatiya": {
+    "hide": [
+      "(?<![^\\s.(\\-])[@%#$](?=[^\\s\\d])"
+    ],
+    "quiet": [
+      "\\[[^\\[\\]]*(?:upajāti|vajrā|śālinī|āryā|vasanta|vṛtta|anuṣṭubh|indra|giti|gīti|mālinī|śārdūla|sragdharā|vaṃśa|rathoddhatā|svāgatā|drutavilambita|cd=|prose|ab;)[^\\[\\]]*\\]"
+    ]
+  },
+  "astangahrdayasutra": {
+    "quiet": [
+      "^\\d+\\.\\d+[a-z]+v\\b.*$"
+    ]
+  },
+  "astavakragita": {
+    "loose": [
+      "^aṣṭāvakragītā\\s*$"
+    ]
+  },
+  "atharvaprayascittani": {
+    "hide": [
+      "^\\(AVPr_[^)]*\\)"
+    ],
+    "levels": [
+      "Adhyāya",
+      "Kaṇḍikā"
+    ]
+  },
+  "badarayana-brahmasutra": {
+    "ref": "^START BsRp_(?P<c>\\d+,\\d+)\\.\\d+\\.(?P<n>\\d+)",
+    "at": "start",
+    "levels": [
+      "Adhyāya",
+      "Pāda"
+    ]
+  },
+  "baudhayanadharmasutra": {
+    "ref": "^Baudh(?P<n>\\d+\\.\\d+\\.\\d+\\.\\d+)[a-z]*/",
+    "at": "start",
+    "levels": [
+      "Praśna",
+      "Adhyāya"
+    ],
+    "chapter_depth": 2
+  },
+  "bhavaprakasa": {
+    "ref": "//\\s*(?P<n>\\d+)\\s*$",
+    "show_ref": true,
+    "quiet": [
+      "(?<=//)\\s*\\d+\\s*$"
+    ]
+  },
+  "bhavopaharastotra": {
+    "ref": "^(?P<n>\\d+)\\. ",
+    "at": "start",
+    "quiet": [
+      "&",
+      "\\\\var\\{[^}]*\\}"
+    ]
+  },
+  "bijaganita": {
+    "hide": [
+      "(?<![^\\s.(\\-])[@%#$](?=[^\\s\\d])"
+    ],
+    "quiet": [
+      "\\[[^\\[\\]]*(?:upajāti|vajrā|śālinī|āryā|vasanta|vṛtta|anuṣṭubh|indra|giti|gīti|mālinī|śārdūla|sragdharā|vaṃśa|rathoddhatā|svāgatā|drutavilambita|cd=|prose|ab;)[^\\[\\]]*\\]"
+    ]
+  },
+  "bijanighantu": {
+    "ref": "// (?P<n>\\d+)\\s*$",
+    "show_ref": true
+  },
+  "bodhasara": {
+    "loose": [
+      "^bodhasāraḥ\\s*$",
+      "^atha [^\\s/|]+\\s*$"
+    ]
+  },
+  "brahma-samhita-jiva": {
+    "ref": "// BrS_(?P<n>\\d+\\.\\d+) //",
+    "lines": 2,
+    "levels": [
+      "Chapter"
+    ]
+  },
+  "brahmasphutasiddhanta": {
+    "hide": [
+      "(?<![^\\s.(\\-])[@%#$](?=[^\\s\\d])"
+    ],
+    "quiet": [
+      "\\[[^\\[\\]]*(?:upajāti|vajrā|śālinī|āryā|vasanta|vṛtta|anuṣṭubh|indra|giti|gīti|mālinī|śārdūla|sragdharā|vaṃśa|rathoddhatā|svāgatā|drutavilambita|cd=|prose|ab;)[^\\[\\]]*\\]"
+    ]
+  },
+  "brahmasutra": {
+    "ref": "\\|\\s*BBs_(?P<n>\\d+,\\d+\\.\\d+)\\s*\\|",
+    "at": "start",
+    "levels": [
+      "Adhyāya",
+      "Pāda"
+    ],
+    "unit": "verse"
+  },
+  "brhadaranyakopanisad-kanva": {
+    "levels": [
+      "Adhyāya",
+      "Brāhmaṇa"
+    ]
+  },
+  "brhadyamasmrti": {
+    "ref": "\\[YamS-182v_(?P<n>\\d+\\.\\d+) ?\\]",
+    "levels": [
+      "Adhyāya"
+    ],
+    "loose": [
+      "^adhyāya \\d+\\s*$"
+    ]
+  },
+  "brhajjataka": {
+    "loose": [
+      "^\\.?[^\\s/|]+\\s*$"
+    ],
+    "quiet": [
+      "\\((?:[a-zāīūṛṝśṣṇṭḍñṅṃḥ]+)\\)\\s*$"
+    ]
+  },
+  "brhatsamhita": {
+    "ref": "^(?P<n>\\d+\\.\\d+)[a-z]*/",
+    "at": "start",
+    "levels": [
+      "Adhyāya"
+    ],
+    "quiet": [
+      "\\[K\\.[^\\]]*\\]"
+    ]
+  },
+  "caitanyacandramrta": {
+    "ref": "\\|\\|(?P<n>\\d+)\\|\\|",
+    "show_ref": true,
+    "quiet": [
+      "\\|\\|\\d+\\|\\|\\s*\\(\\d+\\)"
+    ],
+    "loose": [
+      "^the editions"
+    ]
+  },
+  "catuhsloki": {
+    "ref": "\\[YCs_(?P<n>\\d+)\\]"
+  },
+  "chandogyopanisad": {
+    "levels": [
+      "Adhyāya",
+      "Khaṇḍa"
+    ]
+  },
+  "dantyosthavidhi": {
+    "ref": "\\|\\| (?P<n>\\d+\\.\\d+) \\|\\|",
+    "levels": [
+      "Adhyāya"
+    ]
+  },
+  "dasarupaka-1-4": {
+    "loose": [
+      "^daśarūpakam",
+      "^\\[pariccheda"
+    ]
+  },
+  "devigita": {
+    "quiet": [
+      "=\\s*$"
+    ]
+  },
+  "garudapurana": {
+    "loose": [
+      "^śrīgaruḍamahāpurāṇam-\\s*\\d+"
+    ]
+  },
+  "gita-four-commentaries": {
+    "ref": "^BhG (?P<n>\\d+\\.\\d+)\\s*$",
+    "at": "start",
+    "levels": [
+      "Chapter"
+    ]
+  },
+  "gopathabrahmana": {
+    "levels": [
+      "Bhāga",
+      "Prapāṭhaka"
+    ],
+    "quiet": [
+      "_\\s*$"
+    ]
+  },
+  "goraksasataka-alt": {
+    "loose": [
+      "^gorakṣa-śatakam",
+      "prārambhaḥ\\s*$"
+    ]
+  },
+  "hamsaduta-rupa": {
+    "ref": "\\|\\|(?P<n>\\d+)\\s*$",
+    "show_ref": true,
+    "loose": [
+      "^haṃsadūtaṃ\\s*$"
+    ]
+  },
+  "isvarapratyabhijnakarika": {
+    "lines": 2
+  },
+  "jaiminiyagrhyasutra": {
+    "ref": "^JaimGS (?P<n>\\d+\\.\\d+):",
+    "at": "start",
+    "levels": [
+      "Part"
+    ]
+  },
+  "jaiminiyanyayamalavistara": {
+    "levels": [
+      "Adhyāya",
+      "Pāda"
+    ]
+  },
+  "kathopanisadbhasya": {
+    "ref": "(?<=// )KaU_[\\d.]+/(?P<n>\\d+,\\d+\\.\\d+) //",
+    "levels": [
+      "Adhyāya",
+      "Vallī"
+    ]
+  },
+  "kausikapaddhati": {
+    "ref": "KauśS_(?P<n>\\d+,\\d+\\.\\d+)",
+    "lines": 1,
+    "levels": [
+      "Adhyāya",
+      "Kaṇḍikā"
+    ]
+  },
+  "kausikasutra": {
+    "ref": "^\\((?:KauśS_\\d+,|\\[)(?P<n>\\d+\\]?\\.\\d+)\\)",
+    "at": "start",
+    "levels": [
+      "Kaṇḍikā"
+    ]
+  },
+  "kauthumagrhyasutra": {
+    "ref": "^KauthGS (?P<n>\\d+):",
+    "at": "start"
+  },
+  "laghusiddhantakaumudi": {
+    "ref": "VLk_(?P<n>\\d+)",
+    "at": "start",
+    "hide": [
+      "//\\s*VLk_\\d+\\s*=\\s*P_[\\d,.]+\\s*//"
+    ]
+  },
+  "laghuyamasmrti": {
+    "ref": "\\[YamS-99v_(?P<n>\\d+) ?\\]"
+  },
+  "lilavati": {
+    "hide": [
+      "(?<![^\\s.(\\-])[@%#$](?=[^\\s\\d])"
+    ],
+    "quiet": [
+      "\\[[^\\[\\]]*(?:upajāti|vajrā|śālinī|āryā|vasanta|vṛtta|anuṣṭubh|indra|giti|gīti|mālinī|śārdūla|sragdharā|vaṃśa|rathoddhatā|svāgatā|drutavilambita|cd=|prose|ab;)[^\\[\\]]*\\]"
+    ]
+  },
+  "mahabharatatatparyanirnaya": {
+    "ref": "\\|\\s*(?P<n>\\d+\\.\\d+)\\s*\\|\\s*$",
+    "show_ref": true,
+    "quiet": [
+      "\\d+\\.\\d+(?=\\s*\\|\\s*$)"
+    ],
+    "levels": [
+      "Adhyāya"
+    ]
+  },
+  "malinivijayottaratantra": {
+    "ref": "^(?P<n>\\d+\\.\\d+)(?:ab|cd|ef)?:",
+    "at": "start",
+    "levels": [
+      "Adhikāra"
+    ]
+  },
+  "mandukyopanisad": {
+    "ref": "^Verse (?P<n>\\d+)\\s*$",
+    "at": "start"
+  },
+  "mimamsaslokavarttika": {
+    "levels": [
+      "Sūtra",
+      "Section"
+    ],
+    "quiet": [
+      "^(?:REFERENCE SYSTEM:|Msv_\\S*\\s*=.*)$"
+    ],
+    "loose": [
+      "^\\(\\?\\) = unclear",
+      "^mīmāṃsāślokavārttikaṃ",
+      "^sucaritamiśra",
+      "^kāśikākhyayā"
+    ]
+  },
+  "mimamsasutra-1-7": {
+    "quiet": [
+      "\\{\\*[\\d/]+\\*\\}",
+      "^NOTES:\\s*$",
+      "^\\s*\\*\\{[^}]*\\}\\*\\s*$",
+      "^\\[\\d+\\](?:\\{\\*[\\d/]+\\*\\})?\\s*$"
+    ],
+    "loose": [
+      "^NOTES:\\s*$",
+      "^\\s*\\*\\{[^}]*\\}\\*\\s*$"
+    ],
+    "ref": "MS_(?P<n>\\d+,\\d+\\.\\d+)",
+    "at": "start",
+    "levels": [
+      "Adhyāya",
+      "Pāda"
+    ],
+    "unit": "verse"
+  },
+  "namalinganusasana-amarakosa": {
+    "ref": "^\\((?P<n>\\d+\\.\\d+\\.\\d+)\\)",
+    "at": "start",
+    "levels": [
+      "Kāṇḍa",
+      "Varga"
+    ],
+    "unit": "sutra",
+    "loose": [
+      "^##"
+    ],
+    "quiet": [
+      "^##.*$"
+    ]
+  },
+  "naradasmrti": {
+    "ref": "\\[NarS_(?P<c>[mv])(?P<n>\\d+\\.\\d+)\\]",
+    "levels": [
+      "Part",
+      "Topic"
+    ],
+    "names": {
+      "m": "Mātṛkā",
+      "v": "Vyavahārapadas"
+    },
+    "loose": [
+      "^\\d+\\.\\s+\\S+\\s*$"
+    ]
+  },
+  "nirukta": {
+    "ref": "^(?P<n>\\d+,\\d+):",
+    "at": "start",
+    "levels": [
+      "Adhyāya"
+    ]
+  },
+  "nyayakusumanjali": {
+    "ref": "^\\[ku\\.(?P<n>\\d+\\.\\d+)[^\\]\\s]*\\]?",
+    "at": "start",
+    "levels": [
+      "Stabaka"
+    ],
+    "unit": "verse"
+  },
+  "nyayasutra": {
+    "ref": "^(?P<n>\\d+\\.\\d+\\.\\d+):",
+    "at": "start",
+    "levels": [
+      "Adhyāya",
+      "Āhnika"
+    ],
+    "quiet": [
+      "^\\{[^}]*\\}\\s*$"
+    ]
+  },
+  "pancasayaka": {
+    "loose": [
+      "^\\S{1,32}\\s*/\\s*$",
+      "sāyakaḥ\\s*/\\s*$",
+      "^kaviśekhara"
+    ]
+  },
+  "pancavimsabrahmana": {
+    "ref": "^\\(PB (?P<n>\\d+\\.\\d+\\.\\d+)\\)",
+    "at": "start",
+    "levels": [
+      "Adhyāya",
+      "Khaṇḍa"
+    ]
+  },
+  "parasaradharmasamhita": {
+    "loose": [
+      "^[^\\s/|]+ḥ\\s*$"
+    ]
+  },
+  "parasuramakalpasutra": {
+    "loose": [
+      "^\\d+\\. Khaṇḍa:"
+    ],
+    "levels": [
+      "Khaṇḍa"
+    ]
+  },
+  "prasnopanisad": {
+    "levels": [
+      "Praśna"
+    ]
+  },
+  "rajanighantu": {
+    "names": {
+      "Gpr": "Granthaprastāvanā",
+      "M": "Maṅgalācaraṇa"
+    },
+    "ref": "Rajni_(?P<n>(?:[A-Z][a-z]*|\\d+)\\.\\d+)",
+    "levels": [
+      "Varga"
+    ]
+  },
+  "ramanuja-gita-bhashya": {
+    "ref": "\\[BhG_(?P<n>\\d+\\.\\d+)\\]",
+    "lines": 2,
+    "levels": [
+      "Chapter"
+    ],
+    "hide": [
+      "\\[BhGR_p\\d+\\]"
+    ]
+  },
+  "rasadhyaya-1-302-com": {
+    "ref": "\\[Rsdhy_(?P<n>\\d+)(?:[a-f\\-]+|x[^\\]]*)?\\]"
+  },
+  "rasahrdayatantra": {
+    "levels": [
+      "Avabodha"
+    ]
+  },
+  "rasaratnasamuccaya": {
+    "loose": [
+      "^śrīḥ\\s*$",
+      "^oṃ tatsadbrahmaṇe namaḥ",
+      "^atha rasaratnasamuccayaḥ",
+      "nāma \\S+ 'dhyāyaḥ \\|\\s*$"
+    ]
+  },
+  "rgveda-samhita": {
+    "ref": "\\[(?P<n>\\d+\\.\\d+\\.\\d+)[a-z]*\\]",
+    "levels": [
+      "Maṇḍala",
+      "Sūkta"
+    ]
+  },
+  "rgvedasamhita-padapatha": {
+    "ref": "// RV_(?P<n>\\d+,\\d+\\.\\d+) //",
+    "levels": [
+      "Maṇḍala",
+      "Sūkta"
+    ],
+    "loose": [
+      "^//\\d+//\\.?\\s*$",
+      "^-RV_\\S+-\\s*$",
+      "^\\(RV_[\\d,]+\\)\\s*$"
+    ],
+    "quiet": [
+      "^//\\d+//\\.?\\s*$",
+      "^-RV_\\S+-\\s*$",
+      "^\\(RV_[\\d,]+\\)\\s*$"
+    ]
+  },
+  "rgvedavedangajyotisa": {
+    "ref": "//\\s*(?P<n>\\d+)\\s*$",
+    "show_ref": true,
+    "quiet": [
+      "(?<=//)\\s*\\d+\\s*$"
+    ]
+  },
+  "samavedasamhita": {
+    "ref": "^\\s*(?P<c>\\d+ \\d+) \\d+ (?:\\d{4}|\\d+ \\d+)\\s?[a-z]\\b.*\\.\\. (?P<n>\\d+)\\s*$",
+    "show_ref": true,
+    "levels": [
+      "Ārcika",
+      "Prapāṭhaka"
+    ],
+    "hide": [
+      "^\\s*\\d+ \\d+ \\d+ (?:\\d{4}|\\d+ \\d+)\\s?[a-z]\\b"
+    ],
+    "quiet": [
+      "\\.\\. \\d+\\s*$"
+    ],
+    "loose": [
+      "^(?!\\s*\\d+ \\d+ \\d+ )"
+    ]
+  },
+  "samkhyasara": {
+    "loose": [
+      "^sāṅkhyasāraḥ /",
+      "^pūrvabhāgaḥ /",
+      "^uttarabhāgaḥ /"
+    ]
+  },
+  "samkhyasutra-including-the": {
+    "quiet": [
+      "^\\([^)]*\\)\\s*$"
+    ]
+  },
+  "sankhayana-aranyaka": {
+    "ref": "^ŚĀ (?P<n>\\d+,\\d+)(?: = KU [\\d,]+)?\\s*$",
+    "at": "start",
+    "levels": [
+      "Adhyāya"
+    ]
+  },
+  "sankhayanagrhyasutra": {
+    "levels": [
+      "Adhyāya",
+      "Khaṇḍa"
+    ]
+  },
+  "sankhayanasrautasutra": {
+    "levels": [
+      "Adhyāya",
+      "Khaṇḍa"
+    ]
+  },
+  "shvetashvatara-upanishad": {
+    "loose": [
+      "^auṃ",
+      "^hariḥ oṃ"
+    ]
+  },
+  "siddhantabindu": {
+    "loose": [
+      "^atha siddhāntabindu",
+      "^upodghātaḥ",
+      "nirṇayaḥ\\s*/\\s*$"
+    ]
+  },
+  "sivapurana-books-1-and-7": {
+    "ref": "ŚivP_(?P<c>\\d+,(?:\\d+\\.)?\\d+)\\.(?P<n>\\d+)",
+    "hide": [
+      "_(?:ab|cd)/"
+    ]
+  },
+  "suryasiddhanta": {
+    "ref": "^(?P<n>\\d+\\.\\d+)[a-z]*:",
+    "at": "start",
+    "levels": [
+      "Adhyāya"
+    ]
+  },
+  "tikanikayatra": {
+    "loose": [
+      "^chap\\."
+    ]
+  },
+  "upadesasahasri": {
+    "ref": "(?<=//) SamUpad_(?P<c>[IVX]+),(?P<n>\\d+\\.\\d+) //",
+    "levels": [
+      "Part",
+      "Prakaraṇa"
+    ],
+    "names": {
+      "I": "Metrical part",
+      "II": "Prose part"
+    }
+  },
+  "vaikhanasadharmasutra": {
+    "ref": "^Vaikh (?P<n>\\d+\\.\\d+)\\.",
+    "at": "start",
+    "levels": [
+      "Praśna"
+    ],
+    "hide": [
+      "^Vaikh \\d+\\.\\d+\\.\\([\\d.\\-]+\\)/?"
+    ],
+    "unit": "verse"
+  },
+  "vaikhanasamantraprasna-5-8": {
+    "ref": "^(?P<n>\\d+\\.\\d+(?:\\.\\d+)+)\\b",
+    "at": "start",
+    "levels": [
+      "Praśna",
+      "Anuvāka"
+    ],
+    "chapter_depth": 2
+  },
+  "vaisesikasutra": {
+    "loose": [
+      "^vaiśeṣikasūtram\\s*$"
+    ]
+  },
+  "vaitanasrautasutra": {
+    "ref": "^<(?P<n>\\d+\\.\\d+\\.\\d+)> \\(\\d+\\.\\d+\\)",
+    "at": "start",
+    "levels": [
+      "Adhyāya",
+      "Kaṇḍikā"
+    ]
+  },
+  "vakyapadiya": {
+    "ref": "\\[BVaky_(?P<n>\\d+[.,]\\d+(?:\\.\\d+)?)\\]",
+    "levels": [
+      "Kāṇḍa",
+      "Samuddeśa"
+    ],
+    "loose": [
+      "^\\d+,\\d+:"
+    ]
+  },
+  "varahamihira-yogayatra": {
+    "loose": [
+      "^chap\\."
+    ],
+    "quiet": [
+      "\\[cited in [^\\]]*\\]"
+    ]
+  },
+  "vasisthadharmasutra": {
+    "ref": "^Va\\.(?P<n>\\d+\\.\\d+)",
+    "at": "start",
+    "levels": [
+      "Adhyāya"
+    ],
+    "quiet": [
+      "\\([^()\\s]*-\\)"
+    ]
+  },
+  "visnudharma": {
+    "ref": "__Vdha_(?P<c>\\d+)(?:\\.\\*\\(\\d+\\),|\\.)(?P<n>\\d+)",
+    "hide": [
+      "__Vdha_\\S+"
+    ],
+    "levels": [
+      "Adhyāya"
+    ]
+  },
+  "visnupurana": {
+    "levels": [
+      "Aṃśa",
+      "Adhyāya"
+    ]
+  },
+  "visnusmrti": {
+    "ref": "\\[ViS_(?P<n>\\d+\\.\\d+)\\]",
+    "levels": [
+      "Adhyāya"
+    ]
+  },
+  "vivekacudamani": {
+    "loose": [
+      "^vivekacuḍāmaṇi\\s*$"
+    ]
+  },
+  "vyakaranamahabhasya": {
+    "hide": [
+      "KA_[IVX]+,[\\d.\\-]+\\s+Ro_[IVX]+,[\\d\\-]+\\s+\\{\\d+/\\d+\\}"
+    ]
+  },
+  "yamasmrti": {
+    "ref": "\\[YamS-78v_(?P<n>\\d+)\\]",
+    "loose": [
+      "^atha \\S+\\s*\\|\\|",
+      "^śrīgaṇeśāya",
+      "^atha prāyaścitta"
+    ]
+  },
+  "yamasmrti-s": {
+    "ref": "\\[YamS-s_(?P<n>\\d+\\.\\d+) ?\\]",
+    "levels": [
+      "Adhyāya"
+    ]
+  },
+  "yogayatra": {
+    "quiet": [
+      "\\[K\\.[^\\]]*\\]"
+    ]
+  }
+}
