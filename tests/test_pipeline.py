@@ -272,6 +272,14 @@ class PipelineTests(unittest.TestCase):
             self.assertEqual(report['books'],24)
             self.assertEqual(report['chapters'],18)
             self.assertEqual(check.check(out)['sanskrit_verses'],701)
+            packs=json.loads((out/'packs/index.json').read_text(encoding='utf-8'))
+            self.assertIn('/gita/shankara/',packs['works']['gita']['bases'])
+            self.assertEqual(packs['books']['/gita/']['pages'],19)
+            # A tampered pack must fail the site check.
+            pack=out/packs['books']['/gita/']['file'].lstrip('/')
+            good=pack.read_bytes();pack.write_bytes(good.replace(b'</main>',b'</main> ',1))
+            with self.assertRaises(ValueError):check.check(out)
+            pack.write_bytes(good)
             for path in live_smoke.EXPECTED:
                 file=out/path.lstrip('/')/'index.html'
                 live_smoke.validate_response(path,file.read_text(encoding='utf-8'))

@@ -34,8 +34,8 @@ THEME_BOOTSTRAP = """<script>
   var systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
   var theme = (preference === 'dark' || preference === 'light') ? preference : (systemDark ? 'dark' : 'light');
   document.documentElement.dataset.theme = theme;
-  var meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = (theme === 'dark' ? '#14120f' : '#f6f1e7');
+  var metas = document.querySelectorAll('meta[name="theme-color"]');
+  for (var i = 0; i < metas.length; i++) metas[i].content = (theme === 'dark' ? '#14120f' : '#f6f1e7');
 })();
 </script>"""
 
@@ -99,7 +99,7 @@ def document(title: str, desc: str, content: str, canonical_path: str = '/', *,
     return f'''<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f6f1e7"><meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f1e7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#14120f" media="(prefers-color-scheme: dark)"><meta name="color-scheme" content="light dark">
 {THEME_BOOTSTRAP}
 <meta name="description" content="{e(desc)}">{robots}
 {social}
@@ -773,6 +773,42 @@ OFFLINE_CORE = ('index.html', 'gita/index.html', 'search/index.html', 'sources/i
                 'search/index.json')
 
 
+PACK_WORKS = {'gita': lambda b: b['group'] == 'gita' and b['base'].startswith('/gita/')}
+
+
+def write_packs(out: Path, books: list[dict]) -> None:
+    """Bundle each kept book's pages into one file, so keeping a book is one
+    download instead of one per page. A work with several versions (the Gītā
+    and its explanations) also gets one pack for all of them. Each pack is
+    newline-delimited JSON: a header, then one [url, html] row per page, so
+    the reader's device can store pages as they stream in and never needs the
+    whole file in memory. The pages are byte-identical to the published ones,
+    and the device still keeps them as separate pages, chapter by chapter."""
+    def rows(book):
+        urls = [book['base']] + [f"{book['base']}{n}/" for n in range(1, book['total'] + 1)]
+        return [(u, (out / u.lstrip('/') / 'index.html').read_text(encoding='utf-8')) for u in urls]
+
+    def emit(name, bases, pages):
+        body = json.dumps({'pack': 1, 'bases': bases, 'pages': len(pages)}, ensure_ascii=False) + '\n'
+        body += ''.join(json.dumps([u, html], ensure_ascii=False) + '\n' for u, html in pages)
+        data = body.encode('utf-8')
+        rel = f"packs/{name}.{hashlib.sha256(data).hexdigest()[:12]}.json"
+        write(out, rel, data)
+        return {'file': '/' + rel, 'bases': bases, 'pages': len(pages), 'bytes': len(data)}
+
+    index = {'books': {}, 'works': {}}
+    cache = {}
+    for b in books:
+        cache[b['base']] = rows(b)
+        name = b['base'].strip('/').replace('/', '-')
+        index['books'][b['base']] = emit(name, [b['base']], cache[b['base']])
+    for work, member in PACK_WORKS.items():
+        members = [b['base'] for b in books if member(b)]
+        if len(members) > 1:
+            index['works'][work] = emit(f'{work}-all', members, [r for base in members for r in cache[base]])
+    write(out, 'packs/index.json', json.dumps(index, ensure_ascii=False, separators=(',', ':')))
+
+
 def render_offline(books: list[dict], core_bytes: int) -> str:
     """The one place for keeping things offline. Reading copies (pages and
     search) and original source files are separate choices with separate
@@ -1052,6 +1088,7 @@ def build(source_dir: Path, out: Path, manifest: dict | None = None) -> dict:
     write(out, 'offline/index.html', '')  # placeholder so the core size counts this page
     core = sum(size_of(rel) for rel in OFFLINE_CORE)
     write(out, 'offline/index.html', render_offline(offline_books, core))
+    write_packs(out, offline_books)
     lastmod = site_lastmod()
     paths = ['/','/gita/','/search/','/sources/','/offline/'] + [f'/gita/{n}/' for n in range(1,19)] + [f"/gita/{k}/" for k, *_ in GITA_COMMENTARIES] + [f"/gita/{k}/{n}/" for k, *_ in GITA_COMMENTARIES for n in range(1,19)] + [english_base(b) for b in manifest['english']] + [f"{english_base(b)}{n}/" for b in manifest['english'] for n in range(1,len(english_pages[b['slug']])+1)] + [f"/works/{b['slug']}/" for b in manifest['gretil']] + [f"/works/{b['slug']}/{n}/" for b in manifest['gretil'] for n in range(1,len(gretil[b['slug']]['pages'])+1)]
     write(out, 'sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{SITE_ORIGIN}{p}</loc><lastmod>{lastmod}</lastmod></url>\n' for p in paths) + '</urlset>\n')

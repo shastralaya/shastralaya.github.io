@@ -10,8 +10,9 @@
     const dark=theme==='dark';
     root.dataset.theme=dark?'dark':'light';
     if(persist)storage.set('shastralaya-theme',root.dataset.theme);
-    const color=document.querySelector('meta[name="theme-color"]');
-    if(color)color.setAttribute('content',dark?'#14120f':'#f6f1e7');
+    // Both colour metas follow the chosen theme, so the phone's status and
+    // navigation bars match the page, not only the system setting.
+    for(const color of document.querySelectorAll('meta[name="theme-color"]'))color.setAttribute('content',dark?'#14120f':'#f6f1e7');
     if(toggle){
       const label=dark?'Switch to light mode':'Switch to dark mode';
       toggle.setAttribute('aria-label',label);
@@ -649,22 +650,43 @@
       await ask({type:'save-book',base:it.base,total:it.total},onPage);
       storage.set(keptKey(it.base),String(it.total));
     };
+    // The whole library: a few books at a time, each one pack. If none of the
+    // Gītā's versions are kept yet, they all come together in one pack.
     allButton.addEventListener('click',async()=>{
-      if(busy){stop=true;allButton.textContent='Stopping after this book…';return;}
+      if(busy){stop=true;allButton.textContent='Stopping after these books…';return;}
       navigator.storage?.persist?.().catch(()=>{});
       const todo=items.filter(it=>!isWhole(it.have,it.total));
       const pages=todo.reduce((n,it)=>n+it.total+1-it.have.length,0);
-      let done=0;stop=false;lock(true);allButton.disabled=false;allButton.textContent='Stop';
+      const gita=todo.filter(it=>it.base.startsWith('/gita/'));
+      const jobs=[];
+      if(gita.length>1&&gita.every(it=>!it.have.length)&&gita.length===items.filter(it=>it.base.startsWith('/gita/')).length)jobs.push({work:'gita',items:gita});
+      for(const it of todo)if(!jobs[0]?.items.includes(it))jobs.push({items:[it]});
+      const counts=new Map();let finished=0;
+      const show=title=>{
+        const done=Math.min(pages,finished+[...counts.values()].reduce((n,x)=>n+x,0));
+        status.textContent=`Keeping ${title} · ${done.toLocaleString()} of ${pages.toLocaleString()} pages`;
+        pill.progress(`Keeping the library · ${title}`,done,pages);
+      };
+      const runJob=async job=>{
+        const title=job.work?'Bhagavad Gītā, every version':job.items[0].title;
+        const already=job.items.reduce((n,it)=>n+it.have.length,0);
+        const size=job.items.reduce((n,it)=>n+it.total+1,0)-already;
+        const onPage=d=>{counts.set(job,Math.min(size,Math.max(0,d-already)));show(title);};
+        try{
+          if(job.work){
+            try{await ask({type:'save-work',work:job.work},onPage);}
+            catch(err){if(/quota/i.test(String(err&&err.message)))throw err;let base=0;for(const it of job.items){if(stop)return;await keepBook(it,d=>onPage(base+d));base+=it.total+1;}}
+          }else await keepBook(job.items[0],onPage);
+          for(const it of job.items)storage.set(keptKey(it.base),String(it.total));
+        }finally{counts.delete(job);finished+=size;}
+      };
+      let next=0;stop=false;lock(true);allButton.disabled=false;allButton.textContent='Stop';
       try{
-        for(const it of todo){
-          if(stop)break;
-          const before=done,already=it.have.length;
-          await keepBook(it,d=>{done=Math.min(pages,before+Math.max(0,d-already));status.textContent=`Keeping ${it.title} · ${done.toLocaleString()} of ${pages.toLocaleString()} pages`;pill.progress(`Keeping the library · ${it.title}`,done,pages);});
-          done=before+it.total+1-already;
-        }
+        const lane=async()=>{while(!stop&&next<jobs.length)await runJob(jobs[next++]);};
+        await Promise.all([lane(),lane(),lane()]);
         status.textContent=stop?'Stopped. What was kept so far stays.':'The whole library is on this device. It can be read with no connection.';
         pill.say(status.textContent);
-      }catch(err){status.textContent=why(err);pill.say(status.textContent);}
+      }catch(err){stop=true;status.textContent=why(err);pill.say(status.textContent);}
       lock(false);await refresh();
     });
     page.addEventListener('click',async event=>{

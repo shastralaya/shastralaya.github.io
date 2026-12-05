@@ -4,7 +4,8 @@
  *   online; every page you open is kept so it can be reread offline.
  * - Books: a reader can keep the whole library, one book, or (where the
  *   text has real chapters) single chapters. Opening a book also keeps it,
- *   unless the reader turns that off. Fetched one page at a time.
+ *   unless the reader turns that off. A whole book comes as one pack file,
+ *   stored page by page; single chapters are fetched several at a time.
  * - Source files: the exact original files can be kept separately from the
  *   reading copies, one source at a time or all together.
  * - Search indexes: content-addressed file names, so a cached copy is exact.
@@ -177,18 +178,97 @@ async function keep(cacheName, url) {
   await cache.put(url, response);
 }
 
+// Packs: one file per book (and one per work with several versions). It is
+// read as a stream, and each page is stored as it arrives, as its own page,
+// so chapter-by-chapter keeping and removing work exactly as before.
+const PACK_FILE = /^\/packs\/[a-z0-9-]+\.[0-9a-f]{12}\.json$/;
+const PACK_PAGE = /^(?:[0-9]+\/)?$/;
+async function packIndex() {
+  try {
+    const response = await fetch('/packs/index.json', {cache: 'no-cache'});
+    return response.ok ? await response.json() : null;
+  } catch (_) { return null; }
+}
+
+async function unpack(entry, bases, progress) {
+  if (!entry || !PACK_FILE.test(entry.file)) throw new Error('No pack');
+  const response = await fetch(entry.file);
+  if (!response.ok || !response.body) throw new Error(`${entry.file}: ${response.status}`);
+  const cache = await caches.open(BOOKS);
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  const allowed = url => bases.some(base => url.startsWith(base) && PACK_PAGE.test(url.slice(base.length)));
+  let buffer = '', header = null, done = 0;
+  const take = async line => {
+    const row = JSON.parse(line);
+    if (!header) {
+      if (row.pack !== 1 || !Number.isSafeInteger(row.pages)) throw new Error('Not a pack');
+      header = row; return;
+    }
+    const [url, html] = row;
+    if (typeof url !== 'string' || typeof html !== 'string' || !allowed(url)) throw new Error('Unexpected page in pack');
+    await cache.put(url, new Response(html, {headers: {'Content-Type': 'text/html; charset=utf-8'}}));
+    progress?.(++done, header.pages);
+  };
+  for (;;) {
+    const {value, done: end} = await reader.read();
+    if (value) {
+      buffer += value;
+      let cut;
+      while ((cut = buffer.indexOf('\n')) >= 0) {
+        const line = buffer.slice(0, cut);
+        buffer = buffer.slice(cut + 1);
+        if (line) await take(line);
+      }
+    }
+    if (end) break;
+  }
+  if (buffer.trim()) await take(buffer);
+  if (!header || done !== header.pages) throw new Error('The download was cut short');
+}
+
+// Pages not in a pack (single chapters, or an old pack list) are fetched
+// several at a time.
+async function keepMany(urls, progress) {
+  let next = 0, done = 0;
+  const lane = async () => {
+    while (next < urls.length) {
+      const url = urls[next++];
+      await keep(BOOKS, url);
+      progress?.(++done, urls.length);
+    }
+  };
+  await Promise.all(Array.from({length: Math.min(6, urls.length)}, lane));
+}
+
+async function keepSearch(base) {
+  const file = await searchFileFor(base);
+  if (file) await keep(SEARCH, file);
+}
+
 async function saveBook(base, total, pages, progress) {
   const urls = bookUrls(base, total, pages);
-  let done = 0;
-  for (const url of urls) {
-    await keep(BOOKS, url);
-    progress?.(++done, urls.length);
-  }
-  // A whole book also brings its search index (Sanskrit texts only).
+  let packed = false;
   if (!pages) {
-    const file = await searchFileFor(base);
-    if (file) await keep(SEARCH, file);
+    const index = await packIndex();
+    const entry = index?.books?.[base];
+    if (entry && entry.pages === urls.length) {
+      try { await unpack(entry, [base], progress); packed = true; }
+      catch (err) { if (/quota/i.test(String(err && (err.name || '') + err.message))) throw err; }
+    }
   }
+  if (!packed) await keepMany(urls, progress);
+  // A whole book also brings its search index (Sanskrit texts only).
+  if (!pages) await keepSearch(base);
+}
+
+// Every version of one work in one download (the Gītā and its explanations).
+async function saveWork(work, progress) {
+  const index = await packIndex();
+  const entry = index?.works?.[work];
+  if (!entry || !Array.isArray(entry.bases) || !entry.bases.every(b => typeof b === 'string' && BOOK_BASE.test(b))) throw new Error('No pack for this work');
+  await unpack(entry, entry.bases, progress);
+  for (const base of entry.bases) await keepSearch(base);
+  return {bases: entry.bases};
 }
 
 async function removeBook(base, total, pages) {
@@ -239,6 +319,9 @@ async function handle(data, port) {
     if (!book) throw new Error('Not a book in this library');
     if (data.type === 'save-book') await saveBook(book.base, book.total, book.pages, progress);
     else await removeBook(book.base, book.total, book.pages);
+  } else if (data.type === 'save-work') {
+    if (typeof data.work !== 'string' || !/^[a-z-]+$/.test(data.work)) throw new Error('Not a work in this library');
+    return saveWork(data.work, progress);
   } else if (data.type === 'save-source' || data.type === 'remove-source') {
     if (typeof data.url !== 'string' || !SOURCE_URL.test(data.url)) throw new Error('Not a source file');
     if (data.type === 'save-source') await keep(SOURCES, data.url);

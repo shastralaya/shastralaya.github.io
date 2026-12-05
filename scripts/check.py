@@ -109,6 +109,25 @@ def check(out: Path) -> dict:
                 raise ValueError(f'{slug}: HTML reading pages differ from the complete source text')
             if hashlib.sha256(original_bytes).hexdigest()!=book['sha256']:
                 raise ValueError(f'{slug}: source hash differs from verified build')
+    # Offline packs hold exactly the published pages, byte for byte, in order.
+    packs=json.loads((out/'packs/index.json').read_text(encoding='utf-8'))
+    if not packs['books'] or 'gita' not in packs['works']:raise ValueError('Offline packs missing')
+    def pack_pages(entry):
+        if not re.fullmatch(r'/packs/[a-z0-9-]+\.[0-9a-f]{12}\.json',entry['file']):raise ValueError(f'Unsafe pack path {entry["file"]}')
+        data=(out/entry['file'].lstrip('/')).read_bytes()
+        if hashlib.sha256(data).hexdigest()[:12]!=entry['file'].rsplit('.',2)[1]:raise ValueError(f'{entry["file"]}: hash differs')
+        lines=data.decode('utf-8').splitlines()
+        head=json.loads(lines[0]);rows=[json.loads(x) for x in lines[1:]]
+        if head!={'pack':1,'bases':entry['bases'],'pages':entry['pages']} or len(rows)!=entry['pages']:raise ValueError(f'{entry["file"]}: header differs')
+        for url,body in rows:
+            if not any(url.startswith(b) and re.fullmatch(r'(?:\d+/)?',url[len(b):]) for b in entry['bases']):raise ValueError(f'{entry["file"]}: stray page {url}')
+            if (out/url.lstrip('/')/'index.html').read_text(encoding='utf-8')!=body:raise ValueError(f'{entry["file"]}: {url} differs from the published page')
+        return [u for u,_ in rows]
+    book_rows={base:pack_pages(entry) for base,entry in packs['books'].items()}
+    for base,urls in book_rows.items():
+        if urls[0]!=base or len(urls)!=len(set(urls)):raise ValueError(f'{base}: pack pages out of order')
+    for work,entry in packs['works'].items():
+        if pack_pages(entry)!=[u for b in entry['bases'] for u in book_rows[b]]:raise ValueError(f'{work}: work pack differs from its books')
     for page in html_files:
         parsed=PageLinks();parsed.feed(page.read_text(encoding='utf-8'))
         if not parsed.language:raise ValueError(f'Missing document language: {page.relative_to(out)}')
