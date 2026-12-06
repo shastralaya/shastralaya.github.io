@@ -46,6 +46,12 @@ jobs:
         run: python scripts/build.py --source-dir _sources --out _site
       - name: Verify complete output, links, preserved text and absence of portfolio
         run: python scripts/check.py --site _site
+      - name: Keep page hashes for the IndexNow ping (not published)
+        uses: actions/upload-artifact@v4
+        with:
+          name: indexnow-hashes
+          path: _site-indexnow.json
+          retention-days: 1
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload verified site
@@ -70,3 +76,25 @@ jobs:
         uses: actions/deploy-pages@v4
       - name: Verify real Pages URLs (not a rendered README)
         run: python scripts/live_smoke.py
+      # Tell Bing and other IndexNow engines which pages changed. The site is
+      # already live and verified above, so a failure here only skips the hint.
+      - name: Remember which pages IndexNow was last told about
+        uses: actions/cache/restore@v4
+        with:
+          path: .indexnow/previous.json
+          key: indexnow-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: indexnow-
+      - uses: actions/download-artifact@v4
+        with:
+          name: indexnow-hashes
+          path: .indexnow/new
+      - name: Ping IndexNow with changed pages
+        id: indexnow
+        continue-on-error: true
+        run: python scripts/indexnow.py --new .indexnow/new/_site-indexnow.json --previous .indexnow/previous.json
+      - name: Save what IndexNow was told
+        if: steps.indexnow.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: .indexnow/previous.json
+          key: indexnow-${{ github.run_id }}-${{ github.run_attempt }}

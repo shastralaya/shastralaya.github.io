@@ -8,6 +8,7 @@ from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
+import sys
 
 
 class LineReplay(HTMLParser):
@@ -59,7 +60,10 @@ class PageLinks(HTMLParser):
 
 def check(out: Path) -> dict:
     files=[p for p in out.rglob('*') if p.is_file()]
-    html_files=[p for p in files if p.suffix=='.html']
+    sys.path.insert(0,str(Path(__file__).resolve().parent))
+    from build import VERIFY_FILE,INDEXNOW_KEY,SITE_ORIGIN
+    # Search Console ownership files are not pages.
+    html_files=[p for p in files if p.suffix=='.html' and not (p.parent==out and VERIFY_FILE.fullmatch(p.name))]
     english=json.loads((out/'english-build.json').read_text(encoding='utf-8'))
     gretil=json.loads((out/'gretil-build.json').read_text(encoding='utf-8'))
     manifest=json.loads((Path(__file__).resolve().parent.parent/'sources.json').read_text(encoding='utf-8'))
@@ -74,10 +78,18 @@ def check(out: Path) -> dict:
     allowed_images={'assets/og-image.png','assets/icon-192.png','assets/icon-512.png','assets/screen-phone.png','assets/screen-wide.png'}
     if any(p.suffix.lower() in ('.pdf','.png','.jpg','.jpeg','.mp3') and p.relative_to(out).as_posix() not in allowed_images for p in files):
         raise ValueError('No scans/photographs/audio belong in the initial text-first build')
-    for rel in ['index.html','assets/style.css','assets/app.js','assets/favicon.svg','gita/index.html','search/index.html','search/verses.json','search/index.json','sources/index.html','about/index.html','sitemap.xml','robots.txt','.nojekyll',
+    for rel in ['index.html','assets/style.css','assets/app.js','assets/favicon.svg','gita/index.html','search/index.html','search/verses.json','search/index.json','sources/index.html','about/index.html','sitemap.xml','robots.txt','llms.txt',f'{INDEXNOW_KEY}.txt','.nojekyll',
                 '404.html','offline/index.html','downloads/gita-verses.json','downloads/gita-chapters.json','sw.js','manifest.webmanifest','assets/og-image.png','assets/icon-192.png','assets/icon-512.png',
                 'assets/fonts/tiro-devanagari-sanskrit-devanagari-400-normal.woff2','assets/fonts/OFL-TiroDevanagariSanskrit.txt']:
         if not (out/rel).is_file():raise ValueError(f'Missing required file {rel}')
+    # The sitemap lists exactly the indexable pages: every page but 404.html.
+    sitemap_files=[out/'sitemap.xml'] if '<urlset' in (out/'sitemap.xml').read_text(encoding='utf-8') else sorted(out.glob('sitemap-*.xml'))
+    listed=[u for f in sitemap_files for u in re.findall(r'<loc>([^<]+)</loc>',f.read_text(encoding='utf-8'))]
+    folder=lambda p:p.relative_to(out).parent.as_posix()
+    pages={SITE_ORIGIN+('/' if folder(p)=='.' else f'/{folder(p)}/') for p in html_files if p.name=='index.html'}
+    if len(listed)!=len(set(listed)) or set(listed)!=pages:
+        raise ValueError(f'Sitemap differs from the pages: {sorted(set(listed)^pages)[:5]}')
+    if (out/f'{INDEXNOW_KEY}.txt').read_text(encoding='utf-8')!=INDEXNOW_KEY:raise ValueError('IndexNow key file differs')
     data=json.loads((out/'search/verses.json').read_text(encoding='utf-8'))
     if len(data)!=701 or sorted(set(row['chapter'] for row in data))!=list(range(1,19)):
         raise ValueError('Search index incomplete')
@@ -103,8 +115,7 @@ def check(out: Path) -> dict:
         if shard['id']=='gita' and len(rows)!=701:raise ValueError('Gītā search index incomplete')
     # The search overview may only skip a text that cannot match: every run
     # of two or three folded letters in a sample of each text's lines is set.
-    import base64,sys
-    sys.path.insert(0,str(Path(__file__).resolve().parent))
+    import base64
     from build import search_fold
     view=json.loads((out/'search/overview.json').read_text(encoding='utf-8'))
     if view.get('v')!=1 or view['ids']!=[x['id'] for x in shards]:raise ValueError('Search overview differs from the search list')
