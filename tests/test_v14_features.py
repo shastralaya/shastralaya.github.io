@@ -99,8 +99,45 @@ class PageFeatureTests(unittest.TestCase):
         self.assertIn('url.origin !== self.location.origin', sw)
         self.assertIn("request.method !== 'GET'", sw)
 
-    def test_lastmod_is_a_date(self):
-        self.assertRegex(build.site_lastmod(), r'^\d{4}-\d{2}-\d{2}$')
+    def test_robots_lets_search_and_ai_answers_in_but_not_training(self):
+        text = build.robots_txt('/sitemap.xml')
+        groups = [g.splitlines() for g in text.split('\n\n') if 'User-agent' in g]
+        training = next(g for g in groups if 'User-agent: GPTBot' in g)
+        for bot in ('__usage_ai-training', 'GPTBot', 'ClaudeBot', 'CCBot', 'Google-Extended', 'Applebot-Extended'):
+            self.assertIn(f'User-agent: {bot}', training)
+        self.assertEqual(training[-1], 'Disallow: /')
+        everyone = next(g for g in groups if 'User-agent: *' in g)
+        self.assertEqual(everyone, ['User-agent: *', 'Allow: /'])
+        # Search and answer crawlers fall under '*'; none may be named in the training group.
+        for bot in ('Googlebot', 'Bingbot', 'OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Claude-User',
+                    'PerplexityBot'):
+            self.assertNotIn(bot, text)
+        self.assertIn('Sitemap: https://shastralaya.github.io/sitemap.xml', text)
+
+    def test_sitemap_has_no_fake_dates_and_splits_past_the_limit(self):
+        one = build.sitemaps(['/', '/gita/'])
+        self.assertEqual(list(one), ['sitemap.xml'])
+        self.assertIn('<loc>https://shastralaya.github.io/gita/</loc>', one['sitemap.xml'])
+        self.assertNotIn('lastmod', one['sitemap.xml'])
+        many = build.sitemaps([f'/p/{i}/' for i in range(build.SITEMAP_LIMIT + 1)])
+        self.assertEqual(sorted(many), ['sitemap-1.xml', 'sitemap-2.xml', 'sitemap.xml'])
+        self.assertIn('<sitemapindex', many['sitemap.xml'])
+        self.assertEqual(many['sitemap-2.xml'].count('<url>'), 1)
+        with self.assertRaises(ValueError):
+            build.sitemaps(['/', '/'])
+
+    def test_llms_txt_maps_the_library(self):
+        text = build.llms_txt([{'title': 'Mukundamālā', 'base': '/works/mukundamala/', 'lang': 'sa'}])
+        self.assertTrue(text.startswith('# Śāstrālaya\n\n> '))
+        self.assertIn('- [Mukundamālā](https://shastralaya.github.io/works/mukundamala/): Sanskrit', text)
+        self.assertIn('/sources/', text)
+
+    def test_verification_files_are_named_ownership_files_only(self):
+        self.assertRegex('google0123456789abcdef.html', build.VERIFY_FILE)
+        self.assertRegex('BingSiteAuth.xml', build.VERIFY_FILE)
+        self.assertIsNone(build.VERIFY_FILE.fullmatch('index.html'))
+        self.assertIsNone(build.VERIFY_FILE.fullmatch('robots.txt'))
+        build.verification_files()  # whatever is committed must pass
 
 
 if __name__ == '__main__':

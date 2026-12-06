@@ -1612,22 +1612,96 @@ ASSET_FILES = (
 )
 
 
-def site_lastmod() -> str:
-    """Date of the commit being published (reproducible), else today's date."""
-    import datetime
-    import os
-    import subprocess
-    stamp = os.environ.get('SITE_LASTMOD', '')
-    if re.fullmatch(r'\d{4}-\d{2}-\d{2}', stamp):
-        return stamp
-    try:
-        result = subprocess.run(['git', 'log', '-1', '--format=%cs'], cwd=ROOT, capture_output=True,
-                                text=True, encoding='utf-8', timeout=10, check=True)
-        if re.fullmatch(r'\d{4}-\d{2}-\d{2}', result.stdout.strip()):
-            return result.stdout.strip()
-    except (OSError, subprocess.SubprocessError):
-        pass
-    return datetime.date.today().isoformat()
+# IndexNow (Bing, Yandex, Seznam, Naver, Yep): the key is public by design;
+# serving it at /<key>.txt proves the pings come from this site's owner.
+INDEXNOW_KEY = '95343e06f771eaa6fa7a20f52ba7ee8f'
+SITEMAP_LIMIT = 50_000  # URLs per sitemap file (sitemaps.org)
+
+# Search engines and AI answer tools may read and cite every page. Crawlers
+# that only gather AI training data are asked to stay out (Anubhab,
+# 2026-12-06). __usage_ai-training is the shared training-only signal
+# (draft-kelley-aipref-training-preference-signal) that Google, Microsoft,
+# OpenAI and Anthropic said they will honour; the named bots cover the
+# meantime. Google-Extended is blocked too (Anubhab chose this knowing it
+# also stops Gemini apps from using the site in answers; Google Search and
+# AI Overviews are unaffected).
+AI_TRAINING_ONLY = ('__usage_ai-training', 'GPTBot', 'ClaudeBot', 'CCBot', 'Google-Extended', 'Applebot-Extended',
+                    'Meta-ExternalAgent', 'Bytespider', 'cohere-training-data-crawler')
+
+
+VERIFY_FILE = re.compile(r'google[0-9a-f]{16}\.html|BingSiteAuth\.xml')
+
+
+def verification_files() -> list[Path]:
+    folder = ROOT / 'src' / 'verify'
+    found = sorted(f for f in folder.iterdir() if f.is_file() and f.name != 'README.md') if folder.is_dir() else []
+    for f in found:
+        if not VERIFY_FILE.fullmatch(f.name):
+            raise ValueError(f'src/verify/{f.name}: only Google (google<16 hex>.html) or Bing (BingSiteAuth.xml) ownership files belong here')
+    return found
+
+
+def robots_txt(sitemap: str) -> str:
+    training = ''.join(f'User-agent: {bot}\n' for bot in AI_TRAINING_ONLY)
+    return ('# Śāstrālaya: search engines and AI assistants may read, index and cite\n'
+            '# every page. Please do not use it to train AI models.\n\n'
+            f'{training}Disallow: /\n\nUser-agent: *\nAllow: /\n\nSitemap: {SITE_ORIGIN}{sitemap}\n')
+
+
+def sitemaps(paths: list[str]) -> dict[str, str]:
+    """sitemap.xml, or an index of numbered sitemaps past 50,000 URLs. No
+    <lastmod>: one build date on every page would be wrong, and search
+    engines learn to ignore a site's dates once they are wrong."""
+    if len(set(paths)) != len(paths):
+        raise ValueError('Duplicate sitemap URL')
+    urlset = lambda chunk: ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                            + ''.join(f'  <url><loc>{e(SITE_ORIGIN + p)}</loc></url>\n' for p in chunk) + '</urlset>\n')
+    if len(paths) <= SITEMAP_LIMIT:
+        return {'sitemap.xml': urlset(paths)}
+    files = {f'sitemap-{n}.xml': urlset(paths[i:i + SITEMAP_LIMIT])
+             for n, i in enumerate(range(0, len(paths), SITEMAP_LIMIT), 1)}
+    files['sitemap.xml'] = ('<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                            + ''.join(f'  <sitemap><loc>{SITE_ORIGIN}/{name}</loc></sitemap>\n' for name in files) + '</sitemapindex>\n')
+    return files
+
+
+def llms_txt(books: list[dict]) -> str:
+    """A plain map of the library for AI tools (llmstxt.org). Facts only:
+    every rights statement stays on /sources/."""
+    lines = ['# Śāstrālaya', '',
+             '> A free, text-first library of Sanskrit scriptures (Devanāgarī and IAST) and attributed, '
+             'historical English translations, readable offline. No ads, no tracking.', '',
+             'Every text is reproduced from a named, pinned source edition; the source, edition and licence of each '
+             f'are listed at {SITE_ORIGIN}/sources/. When quoting, cite the page URL and name the edition or translator '
+             'shown on that page. Editions are never silently merged: a reading belongs to the edition it is shown in.', '',
+             'The site may be read, indexed and cited by search engines and AI assistants. Please do not use it to train AI models.', '',
+             '## Start here', '',
+             f'- [Library]({SITE_ORIGIN}/): every work, grouped by shelf',
+             f'- [Bhagavad Gītā]({SITE_ORIGIN}/gita/): 18 chapters, 701 verses, with Sanskrit commentaries and English',
+             f'- [Sources & editions]({SITE_ORIGIN}/sources/): provenance and licence of every text',
+             f'- [Search]({SITE_ORIGIN}/search/): Sanskrit search in IAST, Devanāgarī or plain Latin letters',
+             f'- [About]({SITE_ORIGIN}/about/)', '',
+             '## Works', '']
+    for b in books:
+        lang = 'English' if b['lang'] == 'en' else 'Sanskrit'
+        lines.append(f"- [{b['title']}]({SITE_ORIGIN}{b['base']}): {lang}")
+    lines += ['', '## Optional', '',
+              f'- [Sitemap]({SITE_ORIGIN}/sitemap.xml): every page',
+              f'- [Gītā verses as JSON]({SITE_ORIGIN}/downloads/gita-verses.json)',
+              f'- Original source files: {SITE_ORIGIN}/downloads/<slug>.txt, linked from each work', '']
+    return '\n'.join(lines)
+
+
+def indexnow_hashes(out: Path, paths: list[str]) -> dict[str, str]:
+    """What a search engine would index on each page: its title, description
+    and main text. A new stylesheet or script version is not a change."""
+    found = {}
+    for p in paths:
+        page = (out / p.lstrip('/') / 'index.html').read_text(encoding='utf-8')
+        parts = [re.search(r'<title>.*?</title>', page, re.S), re.search(r'<meta name="description"[^>]*>', page),
+                 re.search(r'<main id="main">.*</main>', page, re.S)]
+        found[p] = hashlib.sha256('\n'.join(m.group(0) if m else '' for m in parts).encode('utf-8')).hexdigest()[:16]
+    return found
 
 
 def web_manifest() -> str:
@@ -1833,10 +1907,19 @@ def build(source_dir: Path, out: Path, manifest: dict | None = None) -> dict:
     write(out, 'offline/index.html', '')  # placeholder so the core size counts this page
     core = sum(size_of(rel) for rel in OFFLINE_CORE)
     write(out, 'offline/index.html', render_offline(offline_books, core))
-    lastmod = site_lastmod()
     paths = ['/','/gita/','/search/','/sources/','/offline/','/about/'] + [f'/gita/{n}/' for n in range(1,19)] + [f"/gita/{k}/" for k, *_ in GITA_COMMENTARIES] + [f"/gita/{k}/{n}/" for k, *_ in GITA_COMMENTARIES for n in range(1,19)] + [english_base(b) for b in manifest['english']] + [f"{english_base(b)}{n}/" for b in manifest['english'] for n in range(1,len(english_pages[b['slug']])+1)] + [f"/works/{b['slug']}/" for b in manifest['gretil']] + [f"/works/{b['slug']}/{n}/" for b in manifest['gretil'] for n in range(1,len(gretil[b['slug']]['pages'])+1)]
-    write(out, 'sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{SITE_ORIGIN}{p}</loc><lastmod>{lastmod}</lastmod></url>\n' for p in paths) + '</urlset>\n')
-    write(out, 'robots.txt', f'User-agent: *\nAllow: /\nSitemap: {SITE_ORIGIN}/sitemap.xml\n')
+    for name, body in sitemaps(paths).items():
+        write(out, name, body)
+    write(out, 'robots.txt', robots_txt('/sitemap.xml'))
+    sa_titles = {f"/works/{item['slug']}/": item['title'] for item in manifest['gretil']}
+    write(out, 'llms.txt', llms_txt([b | {'title': sa_titles.get(b['base'], b['title'])} for b in offline_books]))
+    write(out, f'{INDEXNOW_KEY}.txt', INDEXNOW_KEY)
+    # Not published: the deploy job compares these with the last deploy's and
+    # tells IndexNow only about pages whose text changed.
+    (out.parent / f'{out.name}-indexnow.json').write_text(json.dumps(indexnow_hashes(out, paths), separators=(',', ':')), encoding='utf-8')
+    # Search Console / Bing Webmaster ownership files, copied to the root as is.
+    for file in verification_files():
+        write(out, file.name, file.read_bytes())
     write(out, '.nojekyll', '')
     return {'books': 1 + len(manifest['english']) + len(manifest['gretil']), 'gita_explanations': len(GITA_COMMENTARIES), 'sanskrit_verses': len(verse_records), 'gretil_books':len(manifest['gretil']), 'gretil_lines':sum(x['lines'] for x in gretil_records),'english_reading_pages':sum(len(v) for v in english_pages.values()), 'chapters': 18, 'html_pages': len(paths), 'size_bytes': sum(p.stat().st_size for p in out.rglob('*') if p.is_file())}
 
