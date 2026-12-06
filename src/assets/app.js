@@ -790,7 +790,19 @@
     const setAuto=()=>{auto.setAttribute('aria-pressed',String(autoKeep()));auto.textContent=autoKeep()?'On':'Off';};
     setAuto();
     auto.addEventListener('click',()=>{storage.set('shastralaya-autokeep',autoKeep()?'false':'true');setAuto();});
+    // Until this device has been checked, nothing claims to be kept or not:
+    // the buttons say so and wait, so no wrong count is ever shown.
+    let checked=false;
+    const showChecking=()=>{
+      for(const t of page.querySelectorAll('[data-offline-toggle],[data-source-toggle],[data-offline-chapter]'))t.disabled=true;
+      for(const t of page.querySelectorAll('[data-offline-toggle],[data-source-toggle]'))t.textContent='…';
+      allButton.disabled=true;allButton.textContent='Checking what is on this device…';
+      sourceAll.disabled=true;sourceAll.textContent='Checking…';
+      if(!loadQ())status.textContent='Checking what is kept on this device. This takes a moment when a lot is kept.';
+    };
+    showChecking();
     const paint=()=>{
+      if(!checked)return;
       for(const it of items){
         const whole=isWhole(it.have,it.total);
         const t=it.node.querySelector('[data-offline-toggle]');
@@ -824,17 +836,26 @@
     };
     // Asked 100 books at a time: the worker answers for at most that many
     // per request, and the library holds over 300.
+    // The batches go together: the worker lists what is kept once and
+    // answers each from that list.
     const refresh=async()=>{
       try{
-        const books={},files={},urls=sources.flatMap(s=>s.urls);
-        for(let i=0;i<Math.max(items.length,urls.length);i+=100){
-          const r=await ask({type:'status',books:items.slice(i,i+100).map(({base,total})=>({base,total})),sources:urls.slice(i,i+100)});
-          Object.assign(books,r.books);Object.assign(files,r.sources);
-        }
+        const books={},files={},urls=sources.flatMap(s=>s.urls),asks=[];
+        for(let i=0;i<Math.max(items.length,urls.length);i+=100)
+          asks.push(ask({type:'status',books:items.slice(i,i+100).map(({base,total})=>({base,total})),sources:urls.slice(i,i+100)}));
+        for(const r of await Promise.all(asks)){Object.assign(books,r.books);Object.assign(files,r.sources);}
         for(const it of items)it.have=books[it.base]||[];
         for(const s of sources)s.kept=s.urls.length>0&&s.urls.every(u=>files[u]);
+        if(!checked){
+          checked=true;
+          if(/^Checking/.test(status.textContent))status.textContent='';
+          if(!busy)lock(false);
+          sourceAll.disabled=false;
+        }
         paint();
-      }catch{}
+      }catch{
+        if(!checked&&/^Checking/.test(status.textContent))status.textContent='Could not check what is kept on this device. Reload the page to try again.';
+      }
     };
     const lock=on=>{busy=on;for(const b of page.querySelectorAll('.offline-list button,[data-offline-chapter]'))b.disabled=on;};
     // The whole library: queued book by book, so it can be paused and
@@ -859,6 +880,7 @@
       enqueue(jobs,'the library',kept);
     });
     dl.watchers.add(()=>{
+      if(!checked){if(!dl.running)refresh();return;}
       const q=loadQ();
       if(pauseRow)pauseRow.hidden=!q;
       if(q?.state==='running'){allButton.disabled=false;allButton.textContent='Pause';status.textContent=`Keeping ${q.label} · ${Math.min(q.pages,Math.max(dl.done,q.done)).toLocaleString()} of ${q.pages.toLocaleString()} pages`;lock(true);}
