@@ -1622,9 +1622,10 @@ SITEMAP_LIMIT = 50_000  # URLs per sitemap file (sitemaps.org)
 # 2026-12-06). __usage_ai-training is the shared training-only signal
 # (draft-kelley-aipref-training-preference-signal) that Google, Microsoft,
 # OpenAI and Anthropic said they will honour; the named bots cover the
-# meantime. Google-Extended is left alone on purpose: today it also stops
-# Gemini from using the site in answers, not only training.
-AI_TRAINING_ONLY = ('__usage_ai-training', 'GPTBot', 'ClaudeBot', 'CCBot', 'Applebot-Extended',
+# meantime. Google-Extended is blocked too (Anubhab chose this knowing it
+# also stops Gemini apps from using the site in answers; Google Search and
+# AI Overviews are unaffected).
+AI_TRAINING_ONLY = ('__usage_ai-training', 'GPTBot', 'ClaudeBot', 'CCBot', 'Google-Extended', 'Applebot-Extended',
                     'Meta-ExternalAgent', 'Bytespider', 'cohere-training-data-crawler')
 
 

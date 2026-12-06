@@ -103,14 +103,14 @@ class PageFeatureTests(unittest.TestCase):
         text = build.robots_txt('/sitemap.xml')
         groups = [g.splitlines() for g in text.split('\n\n') if 'User-agent' in g]
         training = next(g for g in groups if 'User-agent: GPTBot' in g)
-        for bot in ('__usage_ai-training', 'GPTBot', 'ClaudeBot', 'CCBot', 'Applebot-Extended'):
+        for bot in ('__usage_ai-training', 'GPTBot', 'ClaudeBot', 'CCBot', 'Google-Extended', 'Applebot-Extended'):
             self.assertIn(f'User-agent: {bot}', training)
         self.assertEqual(training[-1], 'Disallow: /')
         everyone = next(g for g in groups if 'User-agent: *' in g)
         self.assertEqual(everyone, ['User-agent: *', 'Allow: /'])
         # Search and answer crawlers fall under '*'; none may be named in the training group.
         for bot in ('Googlebot', 'Bingbot', 'OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Claude-User',
-                    'PerplexityBot', 'Google-Extended'):
+                    'PerplexityBot'):
             self.assertNotIn(bot, text)
         self.assertIn('Sitemap: https://shastralaya.github.io/sitemap.xml', text)
 
