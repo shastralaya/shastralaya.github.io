@@ -78,6 +78,14 @@ def json_ld(data: dict) -> str:
     return '<script type="application/ld+json">'+raw.replace('<','\\u003c').replace('>','\\u003e').replace('&','\\u0026')+'</script>'
 
 
+# The link-preview card. Its URL carries a hash of the image, so WhatsApp,
+# Telegram, X and the rest fetch a fresh card whenever the picture changes
+# instead of showing the one they cached.
+OG_IMAGE_PATH = Path(__file__).resolve().parent.parent / 'src' / 'assets' / 'og-image.png'
+OG_IMAGE = f"{SITE_ORIGIN}/assets/og-image.png?v={hashlib.sha256(OG_IMAGE_PATH.read_bytes()).hexdigest()[:10]}"
+OG_IMAGE_ALT = 'Śāstrālaya (शास्त्रालय): Sanskrit originals and attributed English translations, free to read and readable offline'
+
+
 def document(title: str, desc: str, content: str, canonical_path: str = '/', *,
              og_type: str = 'website', structured: dict | None = None,
              noindex: bool = False, crumb: tuple[str, str] | None = ('Śāstrālaya', '/'),
@@ -92,10 +100,12 @@ def document(title: str, desc: str, content: str, canonical_path: str = '/', *,
     social=(f'<meta property="og:site_name" content="Śāstrālaya"><meta property="og:type" content="{e(og_type)}">'
             f'<meta property="og:title" content="{e(full_title)}"><meta property="og:description" content="{e(desc)}">'
             f'<meta property="og:url" content="{e(url)}"><meta property="og:locale" content="en">'
-            f'<meta property="og:image" content="{SITE_ORIGIN}/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
-            f'<meta property="og:image:alt" content="Śāstrālaya: a free, text-first Sanskrit reading library">'
+            f'<meta property="og:image" content="{OG_IMAGE}"><meta property="og:image:secure_url" content="{OG_IMAGE}">'
+            f'<meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+            f'<meta property="og:image:alt" content="{e(OG_IMAGE_ALT)}">'
             f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(full_title)}">'
-            f'<meta name="twitter:description" content="{e(desc)}"><meta name="twitter:image" content="{SITE_ORIGIN}/assets/og-image.png">')
+            f'<meta name="twitter:description" content="{e(desc)}"><meta name="twitter:image" content="{OG_IMAGE}">'
+            f'<meta name="twitter:image:alt" content="{e(OG_IMAGE_ALT)}">')
     left=f'<a class="crumb" href="{e(crumb[1])}">{e(crumb[0])}</a>' if crumb else '<span></span>'
     offline=(f' data-offline-base="{e(offline_book[0])}" data-offline-total="{offline_book[1]}"') if offline_book else ''
     if offline_book and offline_chapter:

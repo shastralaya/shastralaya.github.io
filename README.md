@@ -126,7 +126,7 @@ chapters, nor change the edition, translation, source lines, or downloads.
   original line breaks and the book's links sit behind one options button in
   the header; toggles keep fixed labels and use `aria-pressed`. The page list
   and numeric page jump live on each book's contents page.
-- **Sharing/SEO:** Open Graph + Twitter cards (`assets/og-image.png`),
+- **Sharing/SEO:** Open Graph + Twitter cards (`assets/og-image.png`, linked with a content-hash `?v=` so chat apps refetch it when it changes),
   schema.org `WebSite`/`Book` JSON-LD, `lang="sa-Latn"` on IAST titles, and
   sitemap `<lastmod>` from the published commit date.
 - **404 page** with search and library links (`noindex`).
