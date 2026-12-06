@@ -1450,7 +1450,7 @@ def render_sources(manifest: dict, receipts: dict) -> str:
 
 def render_about() -> str:
     body='''<div class="prose"><h1>About</h1><p class="note">Śāstrālaya is a free, quiet library of Sanskrit originals and attributed English translations, each with its source named, readable offline.</p>
-<section><h2>Who makes it</h2><p>Śāstrālaya is made by Anubhab.</p></section>
+<section><h2>Who makes it</h2><p>Śāstrālaya is made by Anubhab Dey, who is on GitHub at <a href="https://github.com/Anubhab-Dey">github.com/Anubhab-Dey</a>.</p></section>
 <section><h2>The site</h2><p>The code that builds this site is open: <a href="https://github.com/shastralaya/shastralaya.github.io">github.com/shastralaya/shastralaya.github.io</a>. Where every text comes from, and under what licence, is on <a href="/sources/">Sources &amp; editions</a>. There are no accounts, ads or analytics.</p></section></div>'''
     return document('About', 'Who makes Śāstrālaya, and where its code lives.', body, '/about/')
 
