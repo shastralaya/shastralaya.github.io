@@ -73,6 +73,19 @@ class VerseLayoutTests(unittest.TestCase):
         html = build.verse_lines_page(pages[0], layout)
         self.assertNotIn('NarS', html.replace('<i class="ref">[NarS_m1.1]</i>', '').replace('<i class="ref">[NarS_m1.2]</i>', '').replace('<i class="ref">[NarS_m1.3]</i>', ''))
 
+    def test_verse_lines_break_and_commentary_flows(self):
+        page = {'lines': [(1, 'prathamaḥ pādaḥ dvitīyaḥ /\n'), (2, 'tṛtīyaḥ pādaś caturthaḥ //\n'),
+                          (3, 'atra bhāṣyam ' + 'ka ' * 40 + '\n'), (4, 'punar api bhāṣyam ' + 'kha ' * 40 + '\n'),
+                          (5, 'tu.kapālena.khaṭva.aṅgī //\n')],
+                'verses': {1: '1', 5: '2'}, 'verse_ends': {4, 5}}
+        html = build.verse_lines_page(page)
+        self.assertIn('<span id="l1" class="vl">', html)
+        self.assertIn('<span id="l2" class="vl">', html)
+        self.assertIn('<span id="l3">', html)
+        self.assertIn('tu.<wbr>kapālena.<wbr>khaṭva.<wbr>aṅgī', html)
+        parser = check.LineReplay(); parser.feed(html)
+        self.assertEqual(''.join(parser.parts), ''.join(t for _, t in page['lines']))
+
     def test_plain_text_keeps_reading_pages(self):
         self.assertIsNone(gretil.chapters('kevalaṃ gadyam asti\n' * 40))
 

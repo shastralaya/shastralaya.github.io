@@ -607,7 +607,7 @@ def reading_paragraphs(page: dict, lang: str = 'en', poetic: bool = False) -> st
     for kind,lines in groups:
         # Lean markup: hundreds of books, so every byte per line counts. Each
         # source line is one <span id="lN">; check.py replays exactly these.
-        nodes=''.join(f'<span id="l{n}">{e(line)}</span>' for n,line in lines)
+        nodes=''.join(f'<span id="l{n}">{_break_points(e(line))}</span>' for n,line in lines)
         if kind=='blank':
             result.append(f'<span class="g" aria-hidden="true">{nodes}</span>')
         else:
@@ -1235,6 +1235,81 @@ def _wrap(line: str, rules: list[tuple[re.Pattern, str]]) -> str:
     return ''.join(out)
 
 
+LINE_MARK = re.compile(r'(?:/|\||।|॥|\s\.\.?)\s*(?:\d+\s*(?:/|\||।|॥|\.)*)?\s*$')
+LINE_TAIL = re.compile(r'(?:\s*(?:\([^()]*\)|\[[^\[\]]*\]|=\s*\S+|[A-Z]\w{0,3}))+\s*$')
+DOUBLE_MARK = re.compile(r'(?://|\|\||॥)\s*(?:\d+\s*(?:/|\||।|॥)*)?\s*$')
+INNER_DOT = re.compile(r'(?<=[^\W\d_])(?<![A-Z])\.\.?(?=[^\W\d_])')
+TAG_SPLIT = re.compile(r'(<[^>]*>)')
+
+
+def _break_points(shown: str) -> str:
+    """Let a phone wrap a line where the e-text joins words with '.' or the
+    sandhi mark '^' instead of a space ('tu.kapālena'): a <wbr> after each,
+    outside tags. Without it the whole line is one word and breaks
+    mid-syllable. The text itself is unchanged."""
+    parts = TAG_SPLIT.split(shown)
+    for i in range(0, len(parts), 2):
+        parts[i] = INNER_DOT.sub(lambda m: m.group(0) + '<wbr>', parts[i])
+    return ''.join(parts).replace('<i class="jn">^</i>', '<i class="jn">^</i><wbr>')
+
+
+def _verse_lines(page: dict, hide: list[re.Pattern]) -> set[int]:
+    """Lines that are lines of verse: each starts on a new line, and when a
+    phone has to wrap one, the rest hangs indented under it. A verse's
+    lines end in a daṇḍa or '/'; prose commentary after a verse flows as a
+    paragraph. Within each verse unit: if most lines end in a mark, all of
+    them are verse; otherwise the opening lines up to the first '//' or
+    '||' are (the verse before its commentary)."""
+    starts = sorted(page.get('verses', {}))
+    if not starts:
+        return set()
+    alts = page.get('alts', set())
+    ends = sorted(page.get('verse_ends', set()))
+    lines = page['lines']
+    out: set[int] = set()
+    unit: list[tuple[int, str]] = []
+
+    def visible(text: str) -> str:
+        for rx in hide:
+            text = rx.sub('', text)
+        return LINE_TAIL.sub('', SHOWN_REF.sub('', text)).strip()
+
+    def close() -> None:
+        body = [(n, visible(t)) for n, t in unit if t.strip() and n not in alts]
+        body = [(n, t) for n, t in body if t]
+        unit.clear()
+        if len(body) == 1 and len(body[0][1]) <= 90 and DOUBLE_MARK.search(body[0][1]):
+            out.add(body[0][0])
+        if len(body) < 2:
+            return
+        marked = sum(1 for _, t in body if LINE_MARK.search(t))
+        sizes = sorted(len(t) for _, t in body)
+        short = (len(body) <= 8 and sizes[-1] <= 75 and sizes[len(sizes) // 2] <= 60) or (
+            len(body) in (2, 4) and sizes[-1] <= 85 and sizes[0] * 10 >= sizes[-1] * 6)
+        if (marked * 2 >= len(body) and sizes[-1] <= 110) or short:
+            out.update(n for n, _ in body)
+            return
+        for i, (n, t) in enumerate(body[:8]):
+            if len(t) > 90:
+                return
+            if DOUBLE_MARK.search(t):
+                if i:
+                    out.update(m for m, _ in body[:i + 1])
+                return
+
+    start_set, end_set = set(starts), set(ends)
+    inside = False
+    for n, t in lines:
+        if n in start_set:
+            close(); inside = True
+        if inside:
+            unit.append((n, t))
+        if n in end_set and inside:
+            close(); inside = False
+    close()
+    return out
+
+
 def verse_lines_page(page: dict, layout: dict | None = None) -> str:
     """A GRETIL page by verse: each verse's number, then its lines. Lines
     that belong to no verse (headings, colophons) stand on their own. The
@@ -1253,6 +1328,7 @@ def verse_lines_page(page: dict, layout: dict | None = None) -> str:
     para: list[str] = []
     inside = False
     folded = False
+    verse_lines = _verse_lines(page, hide + quiet + [PAGE_MARK])
 
     def flush() -> None:
         if para:
@@ -1285,7 +1361,9 @@ def verse_lines_page(page: dict, layout: dict | None = None) -> str:
                 shown = OWN_NUMBER.sub(lambda m: f'{m.group(1)}<i class="own">{m.group(2)}</i>{m.group(3)}', shown, count=1)
             shown = PAGE_MARK.sub(lambda m: f'<i class="pg">{m.group(0)}</i>', shown)
             shown = shown.replace('^', '<i class="jn">^</i>')
-            para.append(f'<span id="l{number}" class="sp">{shown}</span>' if number in splits else f'<span id="l{number}">{shown}</span>')
+            shown = _break_points(shown)
+            classes = ' '.join(c for c, on in (('sp', number in splits), ('vl', number in verse_lines)) if on)
+            para.append(f'<span id="l{number}" class="{classes}">{shown}</span>' if classes else f'<span id="l{number}">{shown}</span>')
         if number in ends and inside:
             fold(False); flush(); out.append('</div>'); inside = False
     fold(False)

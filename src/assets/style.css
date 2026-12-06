@@ -160,7 +160,7 @@ h1,h2{overflow-wrap:break-word}
 .reader-head{text-align:center;margin-bottom:2.5rem}
 .reader-head h1{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(1.8rem,5vw,2.3rem);line-height:1.15}
 .reader-head p{margin:.4rem 0 0}
-.reader-prose{font-size:var(--reading-size);line-height:1.75;hyphens:auto;overflow-wrap:break-word}
+.reader-prose{font-size:var(--reading-size);line-height:1.75;hyphens:auto;overflow-wrap:break-word;text-wrap:pretty}
 .reader-prose>p{margin:0 0 1.15em}
 .reader-prose .g{display:none}
 .reader-original-lines .reader-prose span[id]{white-space:pre-wrap}
@@ -189,6 +189,8 @@ h1,h2{overflow-wrap:break-word}
 .vn{font-weight:400;color:var(--red)}
 .gv{margin:1.25em 0 0}
 .gv>p{margin:0}
+/* A line of verse starts on its own line; if a phone wraps it, the rest hangs under it. */
+.gv .vl{display:block;padding-left:1.4em;text-indent:-1.4em}
 .gv .vu-num{margin-bottom:.15em!important}
 .gvs .ref{display:none}
 .gvs>p{text-align:center;color:var(--quiet);font-size:.9em;margin:1.4em 0 .3em}

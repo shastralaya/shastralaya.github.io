@@ -93,7 +93,10 @@
       "Praśna",
       "Adhyāya"
     ],
-    "chapter_depth": 2
+    "chapter_depth": 2,
+    "hide": [
+      "^Baudh[\\d.]+(?:-\\d+[a-f]*)?/"
+    ]
   },
   "bhavaprakasa": {
     "ref": "//\\s*(?P<n>\\d+)\\s*$",
@@ -183,6 +186,9 @@
     ],
     "quiet": [
       "\\[K\\.[^\\]]*\\]"
+    ],
+    "hide": [
+      "^\\d+\\.\\d+[a-f] "
     ]
   },
   "caitanyacandramrta": {
@@ -589,7 +595,8 @@
   "sivapurana-books-1-and-7": {
     "ref": "ŚivP_(?P<c>\\d+,(?:\\d+\\.)?\\d+)\\.(?P<n>\\d+)",
     "hide": [
-      "_(?:ab|cd)/"
+      "_(?:ab|cd)/",
+      "ŚivP_[\\d,.]+[a-f]*/?"
     ]
   },
   "suryasiddhanta": {
