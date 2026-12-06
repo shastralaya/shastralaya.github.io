@@ -128,7 +128,7 @@ def document(title: str, desc: str, content: str, canonical_path: str = '/', *,
 <button type="button" class="icon-button theme-toggle" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">{THEME_ICON}</button>{options}
 </div></header>
 <main id="main">{content}</main>
-<footer class="site-footer"><a href="/">Śāstrālaya</a> · <a href="/sources/">Sources &amp; editions</a> · <a href="/offline/">Offline</a> · No ads, no tracking</footer>
+<footer class="site-footer"><a href="/">Śāstrālaya</a> · <a href="/sources/">Sources &amp; editions</a> · <a href="/offline/">Offline</a> · <a href="/about/">About</a> · No ads, no tracking</footer>
 </body></html>'''
 
 
@@ -1448,6 +1448,13 @@ def render_sources(manifest: dict, receipts: dict) -> str:
     return document('Sources and editorial policy', 'Source records, licenses, and editorial status for every hosted text.', body, '/sources/')
 
 
+def render_about() -> str:
+    body='''<div class="prose"><h1>About</h1><p class="note">Śāstrālaya is a free, quiet library of Sanskrit originals and attributed English translations, each with its source named, readable offline.</p>
+<section><h2>Who makes it</h2><p>Śāstrālaya is made by Anubhab, who is on GitHub at <a href="https://github.com/AnubhabDey-TransEV">github.com/AnubhabDey-TransEV</a>.</p></section>
+<section><h2>The site</h2><p>The code that builds this site is open: <a href="https://github.com/shastralaya/shastralaya.github.io">github.com/shastralaya/shastralaya.github.io</a>. Where every text comes from, and under what licence, is on <a href="/sources/">Sources &amp; editions</a>. There are no accounts, ads or analytics.</p></section></div>'''
+    return document('About', 'Who makes Śāstrālaya, and where its code lives.', body, '/about/')
+
+
 def human_size(n: int) -> str:
     """Decimal units, as phones and browsers report storage."""
     if n >= 10_000_000:
@@ -1458,7 +1465,7 @@ def human_size(n: int) -> str:
 
 
 # Files the offline worker keeps on install; every saved library needs them.
-OFFLINE_CORE = ('index.html', 'gita/index.html', 'search/index.html', 'sources/index.html', 'offline/index.html',
+OFFLINE_CORE = ('index.html', 'gita/index.html', 'search/index.html', 'sources/index.html', 'offline/index.html', 'about/index.html',
                 '404.html', 'manifest.webmanifest', 'assets/style.css', 'assets/app.js', 'assets/favicon.svg',
                 'assets/icon-192.png', 'assets/fonts/tiro-devanagari-sanskrit-devanagari-400-normal.woff2',
                 'assets/fonts/eb-garamond-latin-400-normal.woff2', 'assets/fonts/eb-garamond-latin-ext-400-normal.woff2',
@@ -1791,6 +1798,7 @@ def build(source_dir: Path, out: Path, manifest: dict | None = None) -> dict:
     write(out, '404.html', render_not_found())
     write(out, 'search/index.html', render_search())
     write(out, 'sources/index.html', render_sources(manifest, receipts))
+    write(out, 'about/index.html', render_about())
     write(out, 'search/verses.json', json.dumps(verse_records, ensure_ascii=False, separators=(',', ':')) + '\n')
     write(out, 'source-receipts.json', json.dumps(receipts, ensure_ascii=False, indent=2) + '\n')
     # Offline page last, so every size it states is of the files just written.
@@ -1826,7 +1834,7 @@ def build(source_dir: Path, out: Path, manifest: dict | None = None) -> dict:
     core = sum(size_of(rel) for rel in OFFLINE_CORE)
     write(out, 'offline/index.html', render_offline(offline_books, core))
     lastmod = site_lastmod()
-    paths = ['/','/gita/','/search/','/sources/','/offline/'] + [f'/gita/{n}/' for n in range(1,19)] + [f"/gita/{k}/" for k, *_ in GITA_COMMENTARIES] + [f"/gita/{k}/{n}/" for k, *_ in GITA_COMMENTARIES for n in range(1,19)] + [english_base(b) for b in manifest['english']] + [f"{english_base(b)}{n}/" for b in manifest['english'] for n in range(1,len(english_pages[b['slug']])+1)] + [f"/works/{b['slug']}/" for b in manifest['gretil']] + [f"/works/{b['slug']}/{n}/" for b in manifest['gretil'] for n in range(1,len(gretil[b['slug']]['pages'])+1)]
+    paths = ['/','/gita/','/search/','/sources/','/offline/','/about/'] + [f'/gita/{n}/' for n in range(1,19)] + [f"/gita/{k}/" for k, *_ in GITA_COMMENTARIES] + [f"/gita/{k}/{n}/" for k, *_ in GITA_COMMENTARIES for n in range(1,19)] + [english_base(b) for b in manifest['english']] + [f"{english_base(b)}{n}/" for b in manifest['english'] for n in range(1,len(english_pages[b['slug']])+1)] + [f"/works/{b['slug']}/" for b in manifest['gretil']] + [f"/works/{b['slug']}/{n}/" for b in manifest['gretil'] for n in range(1,len(gretil[b['slug']]['pages'])+1)]
     write(out, 'sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{SITE_ORIGIN}{p}</loc><lastmod>{lastmod}</lastmod></url>\n' for p in paths) + '</urlset>\n')
     write(out, 'robots.txt', f'User-agent: *\nAllow: /\nSitemap: {SITE_ORIGIN}/sitemap.xml\n')
     write(out, '.nojekyll', '')
