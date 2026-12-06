@@ -344,3 +344,13 @@ body.comparing .keep-progress{bottom:calc(78vh + 1rem)}
 .link-button{border:0;background:none;padding:0;font:inherit;color:var(--red);text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
 .link-button:disabled{color:var(--quiet);cursor:default}
 .offline-hint{margin-top:.4rem;text-align:left;max-width:none;font-size:.95rem}
+
+/* Links read as links: a quiet dotted underline in the text's own colour,
+   never a button shape. Links that hold a whole block (a shelf row, a chapter,
+   a search hit) underline only their name, so the row stays calm. */
+a,.link-button,.keep-action,button.begin{text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:.22em;text-decoration-color:color-mix(in srgb,currentColor 60%,transparent);text-decoration-skip-ink:auto}
+a:hover,.link-button:hover,.keep-action:hover,button.begin:hover{text-decoration-color:currentColor}
+.note a,.provenance a,.end-note a,.prose a,.offline-files a,.offline-note a{border-bottom:0}
+.skip-link,.icon-button,.verse-number,.shelf-item,.chapter-list a,.frontispiece,.search-result,.versions-list a{text-decoration:none}
+.shelf-item>span:first-child,.chapter-list .name,.frontispiece-caption,.search-result small,.versions-list .version-name{text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:.22em;text-decoration-color:color-mix(in srgb,currentColor 60%,transparent)}
+.versions-change{text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:.22em}
