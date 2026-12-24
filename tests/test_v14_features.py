@@ -1,6 +1,7 @@
 """V1.4: transliteration, search shards, 404, sharing metadata, offline worker."""
 from __future__ import annotations
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -98,6 +99,27 @@ class PageFeatureTests(unittest.TestCase):
         self.assertEqual(len(ids), len(set(ids)))
         every = {'gita'} | {b['slug'] for b in manifest['gretil']} | {b['slug'] for b in manifest['english'] if b.get('work_id')}
         self.assertEqual(set(ids), every)
+
+    def test_home_says_which_works_have_english(self):
+        manifest = json.loads((ROOT / 'sources.json').read_text(encoding='utf-8'))
+        build.configure_works(manifest)
+        home = build.render_home(manifest, {}, 251)
+        shelves = {key: body for key, body in re.findall(r'<details class="shelf" data-shelf id="shelf-([a-z-]+)"(.*?)</details>', home, re.S)}
+        self.assertEqual(next(iter(shelves)), 'read-in-english')
+        english = shelves.pop('read-in-english')
+        self.assertNotIn('Sanskrit only', english)
+        self.assertEqual(english.count('some chapters'), len(build.PARTIAL_ENGLISH))
+        self.assertLessEqual(build.PARTIAL_ENGLISH, {b['slug'] for b in manifest['english']})
+        rows = [row for body in shelves.values() for row in re.findall(r'<li>.*?</li>', body)]
+        marked = [row for row in rows if '<span>Sanskrit only</span>' in row]
+        # Every work is either marked or on the English shelf, never both or neither.
+        self.assertEqual(len(marked) + english.count('<li>'), len(rows))
+        for row in rows:
+            self.assertNotEqual('Sanskrit only' in row, 'English' in row, row)
+        # The mark joins an author or version count; it does not replace it.
+        self.assertIn('<small><span lang="sa-Latn">Yāska</span><span>Sanskrit only</span></small>', home)
+        self.assertIn('8 · Sanskrit only', shelves['veda'])
+        self.assertRegex(shelves['upanishad'], r'>\d+ · \d+ in English<')
 
     def test_search_shards_are_compact_and_complete(self):
         manifest = {'gretil': [{'slug': 'demo', 'title': 'Demo'}]}
