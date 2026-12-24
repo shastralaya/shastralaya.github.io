@@ -384,4 +384,5 @@ body.comparing .keep-progress{bottom:calc(78vh + 1rem)}
 .collection-chips button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .collection-form{display:flex;gap:.4rem;margin-top:.7rem}
 .collection-form input{flex:1;min-width:0;min-height:2.5rem;padding:.2rem .7rem;border:1px solid var(--rule);border-radius:8px;background:none;font-size:1rem}
+.bookmark-backup{margin-top:3rem}
 .bookmark-sorter{padding:.2rem 0 1rem}

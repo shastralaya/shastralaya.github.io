@@ -133,7 +133,8 @@ chapters, nor change the edition, translation, source lines, or downloads.
   spot, so if the text has moved the page looks for them, and says so if they
   are gone. Collections the reader names are kept apart
   (`shastralaya-collections`), so deleting one leaves its bookmarks, and a
-  bookmark can be in several. `app.js` adds the icon and the button, so reading pages, and the
+  bookmark can be in several. "Save a backup" writes both to one JSON file;
+  restoring it only adds, never deletes. `app.js` adds the icon and the button, so reading pages, and the
   copies readers keep, are unchanged.
 - **Reader controls:** no toolbars or sidebars. Text size, IAST, One leaf,
   original line breaks and the book's links sit behind one options button in

@@ -89,11 +89,13 @@
   // only. Each holds what Continue holds (page, verse or line, words) and
   // `check`, the letters found there, so a place that moved is noticed.
   const MARKS='shastralaya-bookmarks';
+  const goodMark=m=>m&&typeof m.key==='string'&&/^[a-z0-9]+$/.test(m.key)&&
+      Number.isSafeInteger(m.page)&&m.page>0&&/^\/(?:gita(?:\/[a-z-]+)?|texts\/[a-z0-9-]+|works\/[a-z0-9-]+)\/$/.test(m.base);
+  const sameSpot=(a,b)=>a.base===b.base&&a.page===b.page&&a.id===b.id&&a.offset===b.offset;
   const loadMarks=()=>{
     let saved=null;
     try{saved=JSON.parse(storage.get(MARKS))}catch{}
-    return (Array.isArray(saved?.marks)?saved.marks:[]).filter(m=>m&&typeof m.key==='string'&&/^[a-z0-9]+$/.test(m.key)&&
-      Number.isSafeInteger(m.page)&&m.page>0&&/^\/(?:gita(?:\/[a-z-]+)?|texts\/[a-z0-9-]+|works\/[a-z0-9-]+)\/$/.test(m.base));
+    return (Array.isArray(saved?.marks)?saved.marks:[]).filter(goodMark);
   };
   // True only when the browser really holds the new list.
   const saveMarks=marks=>storage.set(MARKS,JSON.stringify({v:1,marks}));
@@ -101,10 +103,11 @@
   // stored apart from the bookmarks, so deleting one never touches a bookmark,
   // and a bookmark whose removal is undone is back where it was.
   const SETS='shastralaya-collections';
+  const goodSet=c=>c&&typeof c.key==='string'&&/^[a-z0-9]+$/.test(c.key)&&typeof c.name==='string'&&c.name&&Array.isArray(c.marks);
   const loadSets=()=>{
     let saved=null;
     try{saved=JSON.parse(storage.get(SETS))}catch{}
-    return (Array.isArray(saved)?saved:[]).filter(c=>c&&typeof c.key==='string'&&/^[a-z0-9]+$/.test(c.key)&&typeof c.name==='string'&&c.name&&Array.isArray(c.marks));
+    return (Array.isArray(saved)?saved:[]).filter(goodSet);
   };
   const saveSets=sets=>storage.set(SETS,JSON.stringify(sets));
   const newKey=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -390,15 +393,14 @@
             where:book==='gita'?`${part}.${id.slice(1)}`:unit||!heading?`${unit||'page'} ${part}`:heading,
             by:head.querySelector('p.quiet')?.textContent.trim()||''};
         };
-        const same=(a,b)=>a.base===b.base&&a.page===b.page&&a.id===b.id&&a.offset===b.offset;
         const refresh=()=>{
           const now=spot();
           row.querySelector('span').textContent=book==='gita'?`This verse, ${now.where}`:'This spot';
-          button.setAttribute('aria-pressed',String(loadMarks().some(m=>same(m,now))));
+          button.setAttribute('aria-pressed',String(loadMarks().some(m=>sameSpot(m,now))));
         };
         panel.parentElement.addEventListener('toggle',()=>{if(panel.parentElement.open)refresh();});
         button.addEventListener('click',()=>{
-          const now=spot(),marks=loadMarks(),old=marks.find(m=>same(m,now));
+          const now=spot(),marks=loadMarks(),old=marks.find(m=>sameSpot(m,now));
           if(old){removeMark(old.key,refresh);refresh();return;}
           now.check=lettersOf(now);now.at=Date.now();now.key=newKey();
           const saved=saveMarks([now,...marks]);
@@ -922,6 +924,59 @@
         if(old?put(m.key,key,true):change(all=>all.push({key,name,marks:[m.key]})))showMarks('put-new');
       }));
     };
+    // Backup: everything in one file the reader keeps. Restoring only adds to
+    // what is here; it never deletes or replaces a bookmark.
+    const plural=(n,what)=>`${n} ${what}${n===1?'':'s'}`;
+    const saveBackup=()=>{
+      const day=new Date(),two=n=>String(n).padStart(2,'0');
+      const data={app:'shastralaya-bookmarks',v:1,saved:day.toISOString(),marks:loadMarks(),collections:loadSets()};
+      const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
+      make('a',{href:url,download:`shastralaya-bookmarks-${day.getFullYear()}-${two(day.getMonth()+1)}-${two(day.getDate())}.json`}).click();
+      setTimeout(()=>URL.revokeObjectURL(url),60000);
+      pill.say(`Backup of ${plural(data.marks.length,'bookmark')} sent to downloads.`);
+    };
+    const restoreBackup=text=>{
+      let data=null;
+      try{data=JSON.parse(text)}catch{}
+      if(data?.app!=='shastralaya-bookmarks'||!Array.isArray(data.marks)||!Array.isArray(data.collections)){pill.say('That is not a bookmarks backup.');return;}
+      if(data.v!==1){pill.say('This backup needs a newer version. Reload.');return;}
+      const str=(v,max)=>typeof v==='string'?v.slice(0,max):'';
+      const oldMarks=storage.get(MARKS);
+      const marks=loadMarks(),sets=loadSets(),keyOf=new Map();
+      let added=0;
+      for(const m of data.marks.filter(goodMark)){
+        const mark={base:m.base,page:m.page,id:str(m.id,80),offset:Number.isSafeInteger(m.offset)&&m.offset>0?m.offset:0,
+          words:Array.isArray(m.words)&&m.words.length===2?[str(m.words[0],20),str(m.words[1],500)]:null,
+          title:str(m.title,300),where:str(m.where,300),by:str(m.by,300),check:str(m.check,200),at:Number.isFinite(m.at)?m.at:0,key:m.key};
+        // The same spot, bookmarked again since, is still one bookmark.
+        const here=marks.find(x=>x.key===mark.key)||marks.find(x=>sameSpot(x,mark));
+        keyOf.set(m.key,here?.key||mark.key);
+        if(!here){marks.push(mark);added++;}
+      }
+      let grouped=0;
+      for(const c of data.collections.filter(goodSet)){
+        const name=c.name.replace(/\s+/g,' ').trim().slice(0,NAME_LIMIT);if(!name)continue;
+        let set=sets.find(x=>x.name.toLowerCase()===name.toLowerCase())||sets.find(x=>x.key===c.key);
+        if(!set){set={key:c.key,name,marks:[]};sets.push(set);grouped++;}
+        for(const key of c.marks)if(keyOf.has(key)&&!set.marks.includes(keyOf.get(key))){set.marks.push(keyOf.get(key));grouped++;}
+      }
+      if(!added&&!grouped){pill.say('Everything in that file is already here.');return;}
+      marks.sort((a,b)=>(b.at||0)-(a.at||0));
+      // Both lists or neither: put the first back if the second does not fit.
+      if(!saveMarks(marks)||!saveSets(sets)){storage.set(MARKS,oldMarks||'');showMarks();pill.say('Not restored: storage is full or turned off.');return;}
+      pick('');
+      pill.say(added?`Restored ${plural(added,'bookmark')}.`:'Collections restored.');
+    };
+    const file=make('input',{type:'file',accept:'.json,application/json',hidden:true});
+    file.addEventListener('change',()=>{
+      const chosen=file.files[0];file.value='';if(!chosen)return;
+      if(chosen.size>2e7){pill.say('That is not a bookmarks backup.');return;}
+      chosen.text().then(restoreBackup,()=>pill.say('That file could not be read.'));
+    });
+    const saveButton=button('Save a backup','backup',saveBackup,{className:'link-button'});
+    list.after(make('div',{className:'bookmark-backup'},
+      make('p',{className:'note',textContent:'Clearing this browser’s data erases bookmarks. A backup file brings them back, here or on another device.'}),
+      make('div',{className:'collection-tools'},saveButton,button('Restore a backup','restore',()=>file.click(),{className:'link-button'})),file));
     const showMarks=focus=>{
       const held=typeof focus==='string'?focus:document.activeElement?.dataset?.control;
       const marks=loadMarks(),sets=loadSets(),current=sets.find(c=>c.key===shown);
@@ -930,6 +985,7 @@
       empty.hidden=marks.length>0;
       none.hidden=!current||inside.length>0||!marks.length;
       bar.hidden=!marks.length&&!sets.length;
+      saveButton.hidden=bar.hidden;
       showBar(marks,sets,current);
       list.replaceChildren(...inside.map(m=>{
         const item=document.createElement('li');item.className='bookmark';
