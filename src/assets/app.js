@@ -50,23 +50,40 @@
     location.assign(`${base}${number}/`);
   });
   for(const input of document.querySelectorAll('[data-page-jump-form] input'))input.addEventListener('input',()=>input.setCustomValidity(''));
-  // The opening words of a reading page (its first verse, or first passage),
-  // as the page shows them: [language, text], cut short with an ellipsis.
+  // The words of one passage, as the page shows them: [language, text], cut
+  // short with an ellipsis. `from` (a Range) starts part-way into the passage.
+  const PASSAGES='p:not(.vu-num,.vnum,.vcap,.verse-hint)';
+  const wordsOf=(p,from=null)=>{
+    const copy=document.createElement('div');
+    copy.append(from?from.cloneContents():p.cloneNode(true));
+    for(const mark of copy.querySelectorAll('.g,.ref,.pg,.mk'))mark.remove();
+    const lang=p.closest('[lang]')?.getAttribute('lang')||'en';
+    let words=copy.textContent.split('\n').map(line=>line.replace(/\s+/g,' ').trim())
+      .filter(line=>/\p{L}/u.test(line)&&!/^\[page [^\]]*\]$/i.test(line)).join(lang==='en'?' ':'\n');
+    if(!words)return null;
+    if(words.length>400)words=words.slice(0,400).replace(/\s+\S*$/,'')+'…';
+    return [lang,from?`… ${words}`:words];
+  };
+  // The opening words of a reading page: its first verse, or first passage.
   const openingOf=doc=>{
     const text=doc.querySelector('[data-reader-text]');
     if(!text)return null;
     const verse=[...text.querySelectorAll('.verse-devanagari,.gv>p:not(.vu-num)')];
-    for(const p of verse.length?verse:text.querySelectorAll('p:not(.vu-num,.vnum,.vcap)')){
-      const copy=p.cloneNode(true);
-      for(const mark of copy.querySelectorAll('.g,.ref,.pg,.mk'))mark.remove();
-      const lang=p.closest('[lang]')?.getAttribute('lang')||'en';
-      let words=copy.textContent.split('\n').map(line=>line.replace(/\s+/g,' ').trim())
-        .filter(line=>/\p{L}/u.test(line)&&!/^\[page [^\]]*\]$/i.test(line)).join(lang==='en'?' ':'\n');
-      if(!words)continue;
-      if(words.length>400)words=words.slice(0,400).replace(/\s+\S*$/,'')+'…';
-      return [lang,words];
-    }
+    for(const p of verse.length?verse:text.querySelectorAll(PASSAGES)){const words=wordsOf(p);if(words)return words;}
     return null;
+  };
+  // The place last read in a book: [page, language, words, id, offset, base].
+  // `id` is the verse or source line at the top of the screen ('' for the top
+  // of the page) and `offset` counts characters from it, so the place survives
+  // another text size or screen. `base` is the Gītā commentary being read.
+  const placeOf=(book,number)=>{
+    let saved=null;
+    try{saved=JSON.parse(storage.get(`shastralaya-opening:${book}`))}catch{}
+    if(!Array.isArray(saved)||saved[0]!==number)return null;
+    const [,lang,words,id,offset,base]=saved;
+    return {words:typeof lang==='string'&&typeof words==='string'?[lang,words]:null,
+      id:typeof id==='string'?id:'',offset:Number.isSafeInteger(offset)&&offset>0?offset:0,
+      base:book==='gita'&&/^\/gita\/[a-z-]+\/$/.test(base)?base:''};
   };
   // Shared reading preferences: explicit settings survive page navigation.
   const readingPage=document.querySelector('[data-reading-page]');
@@ -74,6 +91,11 @@
     const book=readingPage.dataset.bookId;
     const part=Number(readingPage.dataset.part);
     const total=Number(readingPage.dataset.partTotal);
+    // "Continue" links end in #continue: open at the place last read. For a
+    // verse the address names it first, so one-verse mode opens on it too.
+    const resume=location.hash==='#continue'?placeOf(book,part):null;
+    if(location.hash==='#continue')history.replaceState(null,'',location.pathname+(/^v\d+$/.test(resume?.id)?`#${resume.id}`:''));
+    let placeChanged=()=>{};
     const fontHost=readingPage;
     let size=Number(storage.get('shastralaya-font'))||0;
     size=Math.max(-3,Math.min(6,size));
@@ -121,6 +143,7 @@
         const label=leaves[index]?.querySelector('.verse-number')?.textContent||'';
         if(counter)counter.textContent=label;
         if(leafOn&&leaves[index])history.replaceState(null,'','#'+leaves[index].id);
+        placeChanged();
       };
       const setLeaf=(on,persist=false)=>{
         leafOn=on;
@@ -164,26 +187,138 @@
       window.addEventListener('hashchange',()=>{const i=fromHash();if(i>=0&&i!==index){index=i;show();}});
       if(storage.get('shastralaya-leaf')==='true')setLeaf(true);else show();
     }
-    // The bookmark records the last opened page, never a guessed chapter.
-    if(book&&Number.isInteger(part)&&part>=1&&part<=total){
-      storage.set(`shastralaya-last:${book}`,String(part));
-      storage.set(`shastralaya-last-at:${book}`,String(Date.now()));
-      // Kept with the place, so the home page can show the words it leads to.
-      storage.set(`shastralaya-opening:${book}`,JSON.stringify([part,...(openingOf(document)||[])]));
+    // The bookmark records the last opened page, never a guessed chapter, and
+    // the verse or passage at the top of the screen there.
+    const text=readingPage.querySelector('[data-reader-text]');
+    if(text&&book&&Number.isInteger(part)&&part>=1&&part<=total){
+      const leafMode=()=>readingPage.classList.contains('leaf-mode');
+      const topLine=()=>(document.querySelector('.site-header')?.getBoundingClientRect().bottom||0)+16;
+      const passages=[...text.querySelectorAll(PASSAGES)];
+      const shown=p=>p.offsetParent&&!p.closest('details:not([open])');
+      const textNodes=from=>{
+        const walk=document.createTreeWalker(text,NodeFilter.SHOW_TEXT);
+        const nodes=[];
+        for(let n=walk.nextNode();n;n=walk.nextNode())if(from.contains(n)||from.compareDocumentPosition(n)&Node.DOCUMENT_POSITION_FOLLOWING)nodes.push(n);
+        return nodes;
+      };
+      const rowOf=(node,at)=>{
+        const range=document.createRange();range.setStart(node,at);range.setEnd(node,at+1);
+        return range.getBoundingClientRect();
+      };
+      const middle=(node,at)=>{const box=rowOf(node,at);return (box.top+box.bottom)/2;};
+      // Where a passage taller than half the screen meets the line: a word start.
+      const wordAt=(p,line)=>{
+        for(const node of textNodes(p)){
+          if(!p.contains(node))break;
+          const range=document.createRange();range.selectNodeContents(node);
+          const box=range.getBoundingClientRect();
+          if(!box.height||!node.data.trim()||box.bottom<=line)continue;
+          let low=0,high=node.length-1;
+          while(low<high){const mid=(low+high)>>1;if(middle(node,mid)>line)high=mid;else low=mid+1;}
+          if(middle(node,low)<=line)continue;
+          while(low>0&&!/\s/.test(node.data[low-1]))low--;
+          return [node,low];
+        }
+        return null;
+      };
+      const findPlace=()=>{
+        const line=topLine();
+        let index=passages.findIndex(p=>shown(p)&&p.getBoundingClientRect().bottom>line+4);
+        if(index<0)index=passages.findLastIndex?.(shown)??-1;
+        const first=passages.findIndex(shown);
+        let p=passages[index];
+        if(!p)return null;
+        const box=p.getBoundingClientRect();
+        let word=box.top<line-4&&box.height>innerHeight/2?wordAt(p,line):null;
+        if(word){
+          // Only its last few words are left: the place is the next passage.
+          const tail=document.createRange();tail.selectNodeContents(p);tail.setStart(...word);
+          const next=passages.findIndex((q,i)=>i>index&&shown(q));
+          if(next>0&&tail.toString().trim().length<60){index=next;p=passages[next];word=null;}
+        }
+        // A Gītā verse is one place, whichever of its lines is at the top.
+        const verse=p.closest('.verse');
+        if(verse&&!p.closest('.commentary')){
+          if(verse.id==='v1')return null;
+          return {id:verse.id,offset:0,words:wordsOf(verse.querySelector('.verse-devanagari'))};
+        }
+        if(!word&&index===first&&!leafMode())return null;
+        const anchor=verse||p.querySelector('[id]')||p.closest('[id]');
+        if(!anchor||!text.contains(anchor))return null;
+        const before=document.createRange();before.setStart(anchor,0);
+        const rest=document.createRange();rest.selectNodeContents(p);
+        if(word){before.setEnd(...word);rest.setStart(...word);}
+        else if(anchor.contains(p))before.setEndBefore(p);
+        else before.setEnd(anchor,0);
+        const begun=word&&rest.toString().length<p.textContent.length;
+        let words=wordsOf(p,begun?rest:null);
+        // A bare number or mark at the top: show the words that follow it.
+        for(let i=index+1;!words&&i<passages.length&&i<index+6;i++)if(shown(passages[i]))words=wordsOf(passages[i]);
+        return {id:anchor.id,offset:before.toString().length,words};
+      };
+      const savePlace=()=>{
+        const place=findPlace();
+        const words=place?place.words:openingOf(document);
+        storage.set(`shastralaya-last:${book}`,String(part));
+        storage.set(`shastralaya-last-at:${book}`,String(Date.now()));
+        storage.set(`shastralaya-opening:${book}`,JSON.stringify([part,words?.[0]??null,words?.[1]??null,place?.id||'',place?.offset||0,readingPage.dataset.readingBase||'']));
+      };
+      const goTo=place=>{
+        const anchor=document.getElementById(place.id);
+        if(!anchor||!text.contains(anchor))return;
+        let top=null;
+        if(place.offset){
+          let left=place.offset;
+          for(const node of textNodes(anchor)){
+            if(left<node.length){
+              const p=node.parentElement.closest('p');
+              const start=document.createRange();
+              if(p){start.setStart(p,0);start.setEnd(node,left);}
+              top=p&&!start.toString().trim()?p.getBoundingClientRect().top:rowOf(node,left).top;
+              break;
+            }
+            left-=node.length;
+          }
+        }
+        // A verse opens with its number, which stands above its first line.
+        if(top===null){
+          const p=anchor.closest('p'),verse=anchor.closest('.verse,.gv,.vu');
+          const opens=verse&&(!p||verse.querySelector(PASSAGES)===p);
+          top=(opens?verse:p||anchor).getBoundingClientRect().top;
+        }
+        window.scrollTo({top:Math.max(0,scrollY+top-topLine()),behavior:'instant'});
+      };
+      if(resume?.id&&!leafMode()){
+        history.replaceState(null,'',location.pathname);
+        goTo(resume);
+        // Fonts that arrive late move the lines; settle again unless the
+        // reader has already begun to move.
+        let moved=false;
+        for(const type of ['wheel','touchstart','pointerdown','keydown'])window.addEventListener(type,()=>{moved=true;},{once:true,passive:true});
+        document.fonts?.ready.then(()=>{if(!moved)goTo(resume);});
+      }
+      let waiting=0;
+      placeChanged=()=>{clearTimeout(waiting);waiting=setTimeout(()=>{waiting=0;savePlace();},250);};
+      const flush=()=>{if(waiting){clearTimeout(waiting);waiting=0;savePlace();}};
+      window.addEventListener('scroll',placeChanged,{passive:true});
+      window.addEventListener('pagehide',flush);
+      document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush();});
+      savePlace();
     }
   }
   for(const node of document.querySelectorAll('[data-continue-book]')){
     const book=node.dataset.continueBook;
     const number=Number(storage.get(`shastralaya-last:${book}`));
     if(!Number.isInteger(number)||number<1)continue;
-    const prefix=book==='gita'?'/gita/':location.pathname;
-    const link=document.createElement('a');link.href=`${prefix}${number}/`;
+    const place=placeOf(book,number);
+    const prefix=place?.base||(book==='gita'?'/gita/':location.pathname);
+    const link=document.createElement('a');link.href=`${prefix}${number}/${place?.id?'#continue':''}`;
     link.textContent=`or continue from ${book==='gita'?'chapter':'page'} ${number}`;
     node.append(link);node.hidden=false;
   }
   // Home: the frontispiece becomes the way back into the last book opened.
   const front=document.querySelector('[data-frontispiece]');
-  if(front){
+  const showFront=()=>{
     let best=null;
     // Each version of a work keeps its own place ("id=base", separated by
     // spaces), so a page number is never opened in another version.
@@ -196,32 +331,32 @@
         if(!best||at>best.at)best={id,href,number,at,title:item.dataset.bookTitle||id};
       }
     }
-    if(best){
-      front.href=`${best.href}${best.number}/`;
-      const caption=front.querySelector('[data-frontispiece-caption]');
-      const gita=best.href.startsWith('/gita/');
-      if(caption)caption.textContent=`Continue ${best.title}, ${gita?'chapter':'page'} ${best.number}`;
-      // The words above the link are the opening of the page it leads to.
-      const verse=front.querySelector('.frontispiece-verse');
-      const show=opening=>{
-        if(!verse)return;
-        if(!opening){verse.remove();return;}
-        verse.lang=opening[0];verse.textContent=opening[1];verse.style.visibility='';
-      };
-      const key=`shastralaya-opening:${best.id}`;
-      let saved=null;
-      try{saved=JSON.parse(storage.get(key))}catch{}
-      if(Array.isArray(saved)&&saved[0]===best.number)
-        show(typeof saved[1]==='string'&&typeof saved[2]==='string'?saved.slice(1):null);
-      else if(verse){
-        // A place saved before openings were kept: read them from the page once.
-        verse.style.visibility='hidden';
-        fetch(front.href).then(r=>r.ok?r.text():Promise.reject()).then(html=>{
-          const opening=openingOf(new DOMParser().parseFromString(html,'text/html'));
-          storage.set(key,JSON.stringify([best.number,...(opening||[])]));show(opening);
-        }).catch(()=>show(null));
-      }
-    }
+    if(!best)return;
+    const place=placeOf(best.id,best.number);
+    front.href=`${place?.base||best.href}${best.number}/${place?.id?'#continue':''}`;
+    const caption=front.querySelector('[data-frontispiece-caption]');
+    const verseNumber=best.id==='gita'?/^v(\d+)$/.exec(place?.id)?.[1]:'';
+    const where=verseNumber?`${best.number}.${verseNumber}`:`${best.href.startsWith('/gita/')?'chapter':'page'} ${best.number}`;
+    if(caption)caption.textContent=`Continue ${best.title}, ${where}`;
+    // The words above the link are the ones it leads to.
+    const verse=front.querySelector('.frontispiece-verse');
+    if(!verse)return;
+    const show=words=>{
+      verse.style.display=words?'':'none';verse.style.visibility='';
+      if(words){verse.lang=words[0];verse.textContent=words[1];}
+    };
+    if(place){show(place.words);return;}
+    // A place saved before its words were kept: read them from the page once.
+    verse.style.visibility='hidden';
+    fetch(front.href).then(r=>r.ok?r.text():Promise.reject()).then(html=>{
+      const words=openingOf(new DOMParser().parseFromString(html,'text/html'));
+      storage.set(`shastralaya-opening:${best.id}`,JSON.stringify([best.number,...(words||[])]));show(words);
+    }).catch(()=>show(null));
+  };
+  if(front){
+    showFront();
+    // Back to a home page the browser kept as it was: show the new place.
+    window.addEventListener('pageshow',event=>{if(event.persisted)showFront()});
   }
   // Devanagari -> IAST, mirroring scripts/translit.py, so Devanagari queries
   // also find IAST works. Used for matching only; results show the source.
