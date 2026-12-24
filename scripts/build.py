@@ -213,8 +213,11 @@ HOME_GROUPS = [
     ('english', 'English translations with commentary', 'En'),
 ]
 SHELF_NAME = {key: html.unescape(name) for key, name, _ in HOME_GROUPS}
-# Shelves open on the home page; the rest fold to one line until opened.
-OPEN_SHELVES = ('gita', 'upanishad')
+# Shelves open on the home page, after "Read in English"; the rest fold to
+# one line until opened.
+OPEN_SHELVES = ('gita',)
+# English versions whose digital text carries only some of the work's chapters.
+PARTIAL_ENGLISH = {'carakasamhita-kaviratna', 'susruta-bhishagratna'}
 ORNAMENT = '<div class="ornament" aria-hidden="true">॥</div>'
 
 # One work, many ways to read it. The Gītā's classical Sanskrit commentaries
@@ -415,6 +418,24 @@ def shelf_item(title: str, href: str, work: str, side: str = '', *, title_lang: 
             f'<span{tl}>{e(title)}</span>{side_html}</a></li>')
 
 
+def english_shelf() -> list[str]:
+    """Every work that can be read in English, shelf by shelf, each opening
+    in English. These works also stand on their own subject shelves."""
+    works = [('gita', GITA_ENGLISH)] if GITA_ENGLISH else []
+    for key, _, _ in HOME_GROUPS:
+        works += [(w, WORK_EN[w]) for w in WORK_EN
+                  if (gretil_group(WORKS[w][0]) if w in WORKS else WORK_EN[w][0]['shelf']) == key]
+    rows = []
+    for work, versions in works:
+        lead = versions[0]
+        if len(versions) > 1:
+            side = f'{len(versions)} translations'
+        else:
+            side = 'some chapters' if lead['slug'] in PARTIAL_ENGLISH else lead['translator']
+        rows.append(shelf_item(lead['work'], english_base(lead), work, side, title_lang='sa-Latn'))
+    return rows
+
+
 def render_home(manifest: dict, chapters: dict[int, dict], count: int, first_verse: str = '', kena_href: str = '') -> str:
     groups: dict[str, list[str]] = {key: [] for key, _, _ in HOME_GROUPS}
     groups['gita'].append(shelf_item('Bhagavad Gītā', '/gita/', 'gita', 'श्रीमद्भगवद्गीता', title_lang='sa-Latn', side_lang='sa'))
@@ -438,7 +459,11 @@ def render_home(manifest: dict, chapters: dict[int, dict], count: int, first_ver
     groups['gita'][0] = shelf_item('Bhagavad Gītā', '/gita/', 'gita', f'English & {len(GITA_COMMENTARIES)} commentaries', title_lang='sa-Latn')
     if kena_href and 'kena' not in WORK_EN:
         groups['upanishad'].append(shelf_item('Kenopaniṣad', kena_href, 'kena', 'English, Swami Paramananda', title_lang='sa-Latn'))
-    shelves = ''.join(
+    english = english_shelf()
+    shelves = (f'<details class="shelf" data-shelf id="shelf-read-in-english" open><summary><h2>Read in English</h2>'
+               f'<span class="shelf-count">{len(english)}</span></summary>'
+               f'<ul class="shelf-list" role="list">{"".join(english)}</ul></details>') if english else ''
+    shelves += ''.join(
         f'<details class="shelf" data-shelf id="shelf-{key}"{" open" if key in OPEN_SHELVES else ""}><summary><h2>{name}</h2>'
         f'{f"<span class=\"shelf-count\">{len(groups[key])}</span>" if len(groups[key]) > 1 else ""}</summary>'
         f'<ul class="shelf-list" role="list">{"".join(groups[key])}</ul></details>'
