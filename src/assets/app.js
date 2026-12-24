@@ -216,19 +216,36 @@
     const scope=document.querySelector('[data-search-scope]');
     const form=document.querySelector('[data-search-form]');
     const hint=document.querySelector('[data-search-hint]');
-    const LIMIT=60;
+    const LIMIT=60,ENGLISH_FIRST=10,BOOKS_FIRST=6;
     let books=[];const loaded=new Map();const pending=new Map();let generation=0;
+    // English words as readers compare them, exactly as build.py `search_words`:
+    // lower case, no diacritics, singular; a word written with diacritics also
+    // counts under its folded spelling, so "krishna" finds Kṛṣṇa.
+    const DEVA=/[ऀ-ॿ]/;
+    const stem=w=>w.length>4&&w.endsWith('ies')?w.slice(0,-3)+'y':w.length>3&&w.endsWith('s')&&!'sui'.includes(w[w.length-2])?w.slice(0,-1):w;
+    const bare=w=>w.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    const WORD=/\p{L}+|\p{Nd}+/gu;
+    const words=text=>{
+      const out=new Set();
+      for(const w of text.normalize('NFC').match(WORD)||[]){out.add(stem(bare(w)));if(/[^\x00-\x7f]/.test(w))out.add('~'+fold(w));}
+      return out;
+    };
+    // A query word matches as itself or, for Sanskrit names, by its spelling.
+    const queryWords=raw=>(raw.normalize('NFC').match(WORD)||[]).map(w=>[stem(bare(w)),'~'+fold(w)]);
     const loadBook=book=>{
       if(loaded.has(book.id))return Promise.resolve(loaded.get(book.id));
       if(pending.has(book.id))return pending.get(book.id);
-      const job=fetch(book.file).then(r=>{if(!r.ok)throw Error('Index unavailable');return r.json();}).then(rows=>{
+      const job=fetch(book.file).then(r=>{if(!r.ok)throw Error('Index unavailable');return r.json();}).then(data=>{
+        const rows=book.kind==='english'?data?.rows:data;
         if(!Array.isArray(rows))throw Error('Index malformed');
-        // Pre-fold each row once; later keystrokes only compare strings.
+        // Prepare each row once; later keystrokes only compare.
         const prepared=rows.map(row=>book.kind==='gita'
           ?{ref:`${row[0]}.${row[1]}`,text:row[2],url:`/gita/${row[0]}/#v${row[1]}`,hay:fold(row[3])+'\n'+row[2]}
+          :book.kind==='english'
+          ?{ref:data.pages?.[row[1]-1]||`Page ${row[1]}`,text:row[2],url:`${book.base}${row[1]}/#l${row[0]}`}
           :{ref:`Line ${row[0]}`,text:row[2],url:`${book.base}${row[1]}/#l${row[0]}`,hay:fold(row[2])});
         loaded.set(book.id,prepared);pending.delete(book.id);return prepared;
-      });
+      }).catch(err=>{pending.delete(book.id);throw err;});
       pending.set(book.id,job);return job;
     };
     // Which texts can hold a query at all: one bit per text for every run of
@@ -248,6 +265,82 @@
         return true;
       }};
     }).catch(err=>{overviewJob=null;throw err;}));
+    // The same for the translations, by whole word: one bit per translation.
+    let englishJob=null;
+    const english=()=>englishJob||(englishJob=fetch('/search/english.json').then(r=>{if(!r.ok)throw Error('No word list');return r.json();}).then(data=>{
+      if(data?.v!==1||!Array.isArray(data.ids)||!data.w)throw Error('Word list malformed');
+      const pos=new Map(data.ids.map((id,i)=>[id,i]));
+      const mask=w=>Object.hasOwn(data.w,w)?data.w[w]:0;
+      return {may(id,query){
+        const i=pos.get(id);
+        return i===undefined||query.every(([w,f])=>Math.floor(mask(w)/2**i)%2===1||Math.floor(mask(f)/2**i)%2===1);
+      }};
+    }).catch(err=>{englishJob=null;throw err;}));
+    // Books by name: the everyday name, its other names, the title in IAST or
+    // the author. Spaces do not matter, nor a final a, m or s (Shiv Puran,
+    // Yoga Sutra), nor sankhya for samkhya.
+    const nasal=t=>t.replace(/m(?=[kgcjtdsn])/g,'n');
+    const root=w=>w.length>4?w.replace(/s$/,'').replace(/(?:am|a)$/,''):w;
+    const nameParts=t=>(t.match(/[\p{L}\p{M}\p{Nd}]+/gu)||[]).map(w=>nasal(fold(w))).filter(Boolean);
+    const nameOf=b=>b.name||b.title||b.book;
+    const findBooks=(raw,list)=>{
+      const query=nameParts(DEVA.test(raw)?toIast(raw):raw);const joined=query.join('');
+      if(joined.length<3)return [];
+      const best=new Map();
+      for(const b of list){
+        let score=0;
+        for(const [i,t] of [b.name,...(b.also||[]),b.title,b.book,b.by].entries()){
+          if(!t)continue;
+          const parts=nameParts(t),whole=parts.join('');
+          const s=whole===joined?4:whole.startsWith(joined)?3:joined.length>3&&whole.includes(joined)?2
+            :query.every(q=>parts.some(w=>w.startsWith(root(q))))?1:0;
+          if(s)score=Math.max(score,s*10-(b.by===t?5:0)-(i?1:0));
+        }
+        if(!score)continue;
+        // One row per work, opening where the work opens; a version (a
+        // commentary, say) stands alone only when just its own name matches.
+        const lead=books.find(x=>x.work===b.work&&x.home)||b;
+        const own=best.get(b.work);
+        if(!own||score>own.score)best.set(b.work,{score,book:b===lead||score===own?.score?lead:b,lead});
+      }
+      return [...best.values()].sort((x,y)=>y.score-x.score);
+    };
+    const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n;};
+    const showBooks=hits=>{
+      const box=el('section','search-group');box.append(el('h2','search-heading smallcaps',hits.length===1?'Book':'Books'));
+      const row=({book,lead})=>{
+        const link=el('a','search-result search-book');
+        link.href=book===lead&&book.home?book.home:book.base;
+        const name=el('p','',book===lead?nameOf(book):book.book);
+        const title=book===lead&&book.title&&fold(book.title)!==fold(nameOf(book))?book.title:'';
+        const note=book.kind==='english'&&!(book===lead&&book.home)?`In English, ${book.by}`:lead.english?'In English and Sanskrit':'Sanskrit only';
+        const small=el('small');
+        if(title){const t=el('span','',title);t.lang='sa-Latn';small.append(t,' · ');}
+        small.append(note);link.append(name,small);return link;
+      };
+      box.append(...hits.slice(0,BOOKS_FIRST).map(row));
+      if(hits.length>BOOKS_FIRST){
+        const more=el('button','link-button search-more',`Show all ${hits.length} books`);more.type='button';
+        more.onclick=()=>{more.remove();box.append(...hits.slice(BOOKS_FIRST).map(row));};box.append(more);
+      }
+      target.append(box);
+    };
+    // The part of a long paragraph around the first match, match marked.
+    const excerptOf=(text,query)=>{
+      const hits=[];
+      for(const m of text.matchAll(/[\p{L}\p{M}]+|\p{Nd}+/gu)){const own=words(m[0]);if(query.some(([w,f])=>own.has(w)||own.has(f)))hits.push([m.index,m.index+m[0].length]);}
+      const p=el('p');p.lang='en';
+      let from=0,to=text.length;
+      if(text.length>260){
+        from=Math.max(0,(hits[0]?.[0]||0)-90);if(from)from=text.indexOf(' ',from)+1||from;
+        to=Math.min(text.length,from+240);if(to<text.length){const cut=text.lastIndexOf(' ',to);if(cut>(hits[0]?.[1]||0))to=cut;}
+      }
+      if(from)p.append('… ');
+      let at=from;
+      for(const [x,y] of hits){if(x<from||y>to)continue;p.append(text.slice(at,x),el('mark','',text.slice(x,y)));at=y;}
+      p.append(text.slice(at,to));if(to<text.length)p.append('\u00a0…');
+      return p;
+    };
     const syncUrl=()=>{
       const params=new URLSearchParams();
       if(verseSearch.value.trim())params.set('q',verseSearch.value.trim());
@@ -255,85 +348,132 @@
       const query=params.toString();
       history.replaceState(null,'',query?`?${query}`:location.pathname);
     };
-    const render=async()=>{
-      const run=++generation;
-      const raw=verseSearch.value.trim();
-      target.replaceChildren();document.querySelector('.search-more')?.remove();
-      if(raw.length<2){status.textContent='';if(hint)hint.hidden=false;return;}
-      const isRef=/^\d{1,2}\.\d{1,2}$/.test(raw);
-      const folded=fold(/[ऀ-ॿ]/.test(raw)?toIast(raw):raw);
-      const devanagari=/[ऀ-ॿ]/.test(raw)?raw.replace(/\s+/g,' '):'';
-      if(!isRef&&folded.length<2&&!devanagari){status.textContent='Enter at least two letters.';return;}
-      const pick=scope?.value||'';
-      let chosen=pick.startsWith('shelf:')?books.filter(b=>`shelf:${b.shelf}`===pick):pick?books.filter(b=>b.id===pick):books;
-      if(hint)hint.hidden=true;
-      // Open only the texts that can contain the query (see the overview).
-      if(!isRef&&chosen.length>1){
-        const view=await overview().catch(()=>null);
-        if(run!==generation)return;
-        if(view)chosen=chosen.filter(b=>b.kind==='gita'||view.may(b.id,folded,devanagari));
-      }
-      let found=0,shown=0,done=0,missed=0,limit=LIMIT,at=0,busy=false;
-      const more=document.createElement('button');more.type='button';more.className='link-button search-more';more.textContent='Show more';
-      const show=(book,rows)=>{
-        for(const row of rows){
-          const hit=book.kind==='gita'&&isRef?row.ref===raw:
-            (folded.length>=2&&row.hay.includes(folded))||(devanagari&&row.text.includes(devanagari));
-          if(!hit)continue;
-          found++;
-          const link=document.createElement('a');link.className='search-result';link.href=row.url;
-          const excerpt=document.createElement('p');
-          excerpt.lang=book.kind==='gita'?'sa':'sa-Latn';excerpt.textContent=row.text;
-          const ref=document.createElement('small');ref.textContent=`${book.book} · ${row.ref}`;
-          link.append(excerpt,ref);
-          // Past the limit, results wait behind Show more, in order.
-          if(shown<limit){target.append(link);shown++;}else held.push(link);
-        }
-      };
-      const held=[];
+    // One group of passages (the translations, or the Sanskrit), with its own
+    // count and Show more. Books are opened in order, one after another,
+    // until the page holds `limit` results; Show more carries on.
+    const passages=({run,heading,chosen,hit,make,first,step})=>{
+      const box=el('section','search-group');const count=el('p','search-count');count.setAttribute('role','status');
+      if(heading)box.append(el('h2','search-heading smallcaps',heading));
+      const list=el('div');box.append(count,list);target.append(box);
+      let found=0,shown=0,done=0,missed=0,limit=first,at=0,busy=false;const held=[];
+      const more=el('button','link-button search-more','Show more');more.type='button';
       const report=()=>{
         const left=chosen.length-done;
         const waiting=left>0&&!busy;
         const away=missed&&!left?(navigator.onLine===false?' · Offline, so only the texts kept on this device were searched.':` · ${missed} ${missed===1?'text':'texts'} could not be reached.`):'';
-        status.textContent=`${found} ${found===1?'passage':'passages'}${found>shown?`, showing ${shown}`:''}`+
+        count.textContent=`${found} ${found===1?'passage':'passages'}${found>shown?`, showing ${shown}`:''}`+
           (busy&&left?' · still searching…':waiting?` · ${left} more ${left===1?'text':'texts'} may contain it`:'')+away;
-        if(found>shown||waiting){if(!more.isConnected)target.after(more);}else more.remove();
+        if(found>shown||waiting){if(!more.isConnected)list.after(more);}else more.remove();
       };
-      // Gītā first (small, most searched), then the rest as each index
-      // arrives, until the page holds `limit` results; Show more carries on.
       const go=async()=>{
         busy=true;report();
         while(at<chosen.length&&shown<limit){
           const book=chosen[at++];
-          if(isRef&&book.kind!=='gita'){done++;continue;}
-          try{const rows=await loadBook(book);if(run!==generation)return;show(book,rows);}
-          catch{if(run!==generation)return;missed++;}
+          try{
+            const rows=await loadBook(book);if(run!==generation)return null;
+            for(const row of rows){
+              if(!hit(book,row))continue;
+              found++;
+              // Past the limit, results wait behind Show more, in order.
+              if(shown<limit){list.append(make(book,row));shown++;}else held.push([book,row]);
+            }
+          }catch{if(run!==generation)return null;missed++;}
           done++;report();
         }
-        busy=false;report();
+        busy=false;report();return {box,found,missed};
       };
       more.onclick=()=>{
-        if(run!==generation)return;
-        limit+=LIMIT;
-        while(held.length&&shown<limit){target.append(held.shift());shown++;}
+        if(run!==generation||busy)return;
+        limit+=step;
+        while(held.length&&shown<limit){list.append(make(...held.shift()));shown++;}
         go();
       };
-      go();
+      return go();
+    };
+    const result=(book,row,excerpt,ref)=>{
+      const link=el('a','search-result');link.href=row.url;
+      link.append(excerpt,el('small','',ref));return link;
+    };
+    const render=async()=>{
+      const run=++generation;
+      const raw=verseSearch.value.trim();
+      target.replaceChildren();status.textContent='';
+      if(raw.length<2){if(hint)hint.hidden=false;return;}
+      const isRef=/^\d{1,2}\.\d{1,2}$/.test(raw);
+      const isDeva=DEVA.test(raw);
+      const folded=fold(isDeva?toIast(raw):raw);
+      const devanagari=isDeva?raw.replace(/\s+/g,' '):'';
+      if(!isRef&&folded.length<2&&!devanagari){status.textContent='Enter at least two letters.';return;}
+      const pick=scope?.value||'';
+      const chosen=pick==='english'?books.filter(b=>b.kind==='english'):pick.startsWith('shelf:')?books.filter(b=>`shelf:${b.shelf}`===pick):pick?books.filter(b=>b.id===pick):books;
+      if(hint)hint.hidden=true;
+      const named=isRef||(pick&&!pick.startsWith('shelf:'))?[]:findBooks(raw,chosen);
+      if(named.length)showBooks(named);
+      const query=isDeva||isRef?[]:queryWords(raw);
+      let inEnglish=query.length?chosen.filter(b=>b.kind==='english'):[];
+      let inSanskrit=chosen.filter(b=>b.kind==='gita'||(b.kind==='gretil'&&!isRef));
+      // Open only the texts that can contain the query.
+      if(inEnglish.length){
+        const view=await english().catch(()=>null);
+        if(run!==generation)return;
+        if(view)inEnglish=inEnglish.filter(b=>view.may(b.id,query));
+      }
+      if(!isRef&&inSanskrit.length>1){
+        const view=await overview().catch(()=>null);
+        if(run!==generation)return;
+        if(view)inSanskrit=inSanskrit.filter(b=>b.kind==='gita'||view.may(b.id,folded,devanagari));
+      }
+      const groups=[];
+      // An English word can sit inside a Sanskrit one (duty in dūtyam), so
+      // the two never mix. Sanskrit leads when the query is typed as Sanskrit.
+      if(inEnglish.length)groups.push(()=>passages({run,heading:'In the English translations',chosen:inEnglish,first:ENGLISH_FIRST,step:30,
+        hit:(book,row)=>{
+          // Most lines fail a plain look for the letters; only the rest are
+          // split into words, once.
+          if(row.plain===undefined)row.plain=/[^\x00-\x7f’‘“”—–]/.test(row.text)?null:row.text.toLowerCase();
+          if(row.plain!==null&&!query.every(([w])=>row.plain.includes(w.replace(/y$/,''))))return false;
+          row.words=row.words||words(row.text);return query.every(([w,f])=>row.words.has(w)||row.words.has(f));},
+        make:(book,row)=>result(book,row,excerptOf(row.text,query),`${book.book} · ${row.ref} · ${book.by}`)}));
+      const sanskrit=()=>passages({run,heading:isRef?'':isDeva?'In the Sanskrit':'In the Sanskrit, by letters',chosen:inSanskrit,first:LIMIT,step:LIMIT,
+        hit:(book,row)=>book.kind==='gita'&&isRef?row.ref===raw:(folded.length>=2&&row.hay.includes(folded))||(devanagari&&row.text.includes(devanagari)),
+        make:(book,row)=>{const p=el('p','',row.text);p.lang=book.kind==='gita'?'sa':'sa-Latn';return result(book,row,p,`${book.book} · ${row.ref}`);}});
+      // Someone who typed a book's name wants the book. Looking for the same
+      // letters everywhere may open most of the library, so that waits.
+      const exact=!isDeva&&!pick&&named.some(h=>h.score>=39||/\s/.test(raw));
+      if(inSanskrit.length&&!exact)groups.push(sanskrit);
+      if(/(?=\p{L})[^\x00-\x7f]/u.test(raw))groups.reverse();
+      const kept=[];
+      for(const group of groups){
+        const out=await group();
+        if(!out||run!==generation)return;
+        if(!out.found&&!out.missed)out.box.remove();else kept.push(out);
+      }
+      if(exact&&inSanskrit.length){
+        const ask=el('button','link-button search-more','Look for these letters in the Sanskrit too');ask.type='button';
+        ask.onclick=()=>{ask.remove();sanskrit();};target.append(ask);
+      }
+      if(!kept.length&&!named.length)status.textContent='Nothing found. Try another spelling, or fewer words.';
     };
     let timer;
     const schedule=()=>{clearTimeout(timer);timer=setTimeout(()=>{syncUrl();render();},160);};
 
     fetch('/search/index.json').then(r=>{if(!r.ok)throw Error('Search list unavailable');return r.json();}).then(list=>{
-      books=list.filter(b=>b&&typeof b.id==='string'&&/^[a-z0-9-]+$/.test(b.id)&&/^\/search\/index\/[a-z0-9-]+\.[0-9a-f]{12}\.json$/.test(b.file)&&/^\/(?:gita|works\/[a-z0-9-]+)\/$/.test(b.base));
+      books=list.filter(b=>b&&typeof b.id==='string'&&/^[a-z0-9-]+$/.test(b.id)&&/^\/search\/index\/[a-z0-9-]+\.[0-9a-f]{12}\.json$/.test(b.file)&&/^\/(?:gita(?:\/[a-z-]+)?|(?:works|texts)\/[a-z0-9-]+)\/$/.test(b.base));
       if(!books.some(b=>b.kind==='gita'))throw Error('Search list incomplete');
       // One group per shelf: the whole shelf first, then each text on it.
       const shelves=new Map();
-      for(const book of books){const key=typeof book.shelf==='string'?book.shelf:'';if(!shelves.has(key))shelves.set(key,[]);shelves.get(key).push(book);}
+      for(const book of books){if(book.kind==='english')continue;const key=typeof book.shelf==='string'?book.shelf:'';if(!shelves.has(key))shelves.set(key,[]);shelves.get(key).push(book);}
       for(const [key,list] of shelves){
         const group=document.createElement('optgroup');group.label=list[0].shelf_name||'Texts';
         if(list.length>1){const all=document.createElement('option');all.value=`shelf:${key}`;all.textContent=`All of ${list[0].shelf_name||'this shelf'} (${list.length})`;group.append(all);}
         for(const book of list){const option=document.createElement('option');option.value=book.id;option.textContent=book.book;group.append(option);}
         scope?.append(group);
+      }
+      const translated=books.filter(b=>b.kind==='english');
+      if(translated.length){
+        const group=document.createElement('optgroup');group.label='English translations';
+        for(const [value,text] of [['english',`All translations (${translated.length})`],...translated.map(b=>[b.id,`${b.book} · ${b.by}`])]){const option=document.createElement('option');option.value=value;option.textContent=text;group.append(option);}
+        scope?.querySelector('option')?.after(group);
       }
       const params=new URLSearchParams(location.search);
       if(params.get('q'))verseSearch.value=params.get('q');

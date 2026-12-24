@@ -136,6 +136,27 @@ class PageFeatureTests(unittest.TestCase):
         self.assertIn('url.origin !== self.location.origin', sw)
         self.assertIn("request.method !== 'GET'", sw)
 
+    def test_every_work_has_one_everyday_name(self):
+        manifest = json.loads((ROOT / 'sources.json').read_text(encoding='utf-8'))
+        build.configure_works(manifest)  # refuses a work without a name
+        self.assertEqual(set(build.NAMES), {'gita', *build.WORKS, *build.WORK_EN})
+        names = [n['name'] for n in build.NAMES.values()]
+        self.assertEqual(len(names), len(set(names)))
+        for name in (x for n in build.NAMES.values() for x in [n['name'], *n.get('also', [])]):
+            self.assertTrue(name.isascii() and name == name.strip() and name, name)
+
+    def test_english_search_words(self):
+        self.assertEqual(build.search_words('Duties, duty; Souls'), {'duty', 'soul'})
+        self.assertIn('~krsna', build.search_words('Kṛṣṇa'))
+        self.assertNotIn('~krsna', build.search_words('Krishna'))
+        self.assertEqual(build.search_words('this class is'), {'this', 'class', 'is'})
+
+    def test_english_search_rows_leave_out_wrappers_sanskrit_and_notices(self):
+        lines = ['Title', '*** START OF THE PROJECT GUTENBERG EBOOK X ***', 'title = "x"', '<details><summary>T</summary>',
+                 'The *great* sages.', 'धर्मः', '*** END OF THE PROJECT GUTENBERG EBOOK X ***', 'License text']
+        page = {'lines': list(enumerate(lines, 1))}
+        self.assertEqual(build.english_search_rows({'slug': 'x'}, [page]), [[5, 1, 'The great sages.']])
+
     def test_robots_lets_search_and_ai_answers_in_but_not_training(self):
         text = build.robots_txt('/sitemap.xml')
         groups = [g.splitlines() for g in text.split('\n\n') if 'User-agent' in g]

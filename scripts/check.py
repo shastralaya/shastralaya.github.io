@@ -105,22 +105,38 @@ def check(out: Path) -> dict:
     # Every searchable text has exactly one per-book index, and it covers the
     # Gītā's 701 verses and every non-blank IAST source line.
     shards=json.loads((out/'search/index.json').read_text(encoding='utf-8'))
-    if shards[0]['id']!='gita' or sorted(s['id'] for s in shards[1:])!=sorted(b['slug'] for b in gretil):
+    sanskrit=[s for s in shards if s['kind']!='english'];translated=[s for s in shards if s['kind']=='english']
+    if shards[0]['id']!='gita' or sorted(s['id'] for s in sanskrit[1:])!=sorted(b['slug'] for b in gretil):
         raise ValueError('Search index list differs from the published Sanskrit texts')
+    if sorted((s['id'],s['base']) for s in translated)!=sorted((f"en-{b['slug']}",b['base']) for b in english):
+        raise ValueError('Search index list differs from the published translations')
+    # Every work is found by its everyday name, once, and opens a real page.
+    named=[s for s in shards if s.get('home')]
+    if len({s['work'] for s in named})!=len(named) or {s['work'] for s in shards if s['work']!=s['id']}-{s['work'] for s in named}:
+        raise ValueError('Search: a work has no entry, or two')
+    for s in named:
+        if not s.get('name') or not (out/s['home'].lstrip('/')/'index.html').is_file():raise ValueError(f'Search: {s["id"]} has no name or home')
     for shard in shards:
         if not re.fullmatch(r'/search/index/[a-z0-9-]+\.[0-9a-f]{12}\.json',shard['file']):
             raise ValueError(f'Unsafe search index path {shard["file"]}')
         rows=json.loads((out/shard['file'].lstrip('/')).read_text(encoding='utf-8'))
+        if shard['kind']=='english':
+            pages=rows['pages'];rows=rows['rows']
+            if not rows:raise ValueError(f'{shard["id"]}: no English lines to search')
+            # A sample of results must lead to that very line on its page.
+            for line,page,text in rows[::max(1,len(rows)//12)]:
+                if not 1<=page<=len(pages) or f'id="l{line}"' not in (out/shard['base'].lstrip('/')/str(page)/'index.html').read_text(encoding='utf-8'):
+                    raise ValueError(f'{shard["id"]}: search result line {line} is not on page {page}')
         if len(rows)!=shard['rows']:raise ValueError(f'{shard["id"]}: search row count differs')
         if shard['id']=='gita' and len(rows)!=701:raise ValueError('Gītā search index incomplete')
     # The search overview may only skip a text that cannot match: every run
     # of two or three folded letters in a sample of each text's lines is set.
     import base64
-    from build import search_fold
+    from build import search_fold,search_words
     view=json.loads((out/'search/overview.json').read_text(encoding='utf-8'))
-    if view.get('v')!=1 or view['ids']!=[x['id'] for x in shards]:raise ValueError('Search overview differs from the search list')
+    if view.get('v')!=1 or view['ids']!=[x['id'] for x in sanskrit]:raise ValueError('Search overview differs from the search list')
     bits={g:base64.b64decode(b) for g,b in view['g'].items()}
-    for i,shard in enumerate(shards):
+    for i,shard in enumerate(sanskrit):
         rows=json.loads((out/shard['file'].lstrip('/')).read_text(encoding='utf-8'))
         for row in rows[::max(1,len(rows)//25)]:
             f=search_fold(row[3] if shard['id']=='gita' else row[2])
@@ -128,6 +144,13 @@ def check(out: Path) -> dict:
                 for k in range(len(f)-n+1):
                     b=bits.get(f[k:k+n])
                     if not b or not b[i>>3]&(1<<(i&7)):raise ValueError(f'Search overview would skip {shard["id"]} for {f[k:k+n]!r}')
+    view=json.loads((out/'search/english.json').read_text(encoding='utf-8'))
+    if view.get('v')!=1 or view['ids']!=[x['id'] for x in translated]:raise ValueError('English word list differs from the search list')
+    for i,shard in enumerate(translated):
+        rows=json.loads((out/shard['file'].lstrip('/')).read_text(encoding='utf-8'))['rows']
+        for row in rows[::max(1,len(rows)//25)]:
+            for w in search_words(row[2]):
+                if not view['w'].get(w,0)>>i&1:raise ValueError(f'English word list would skip {shard["id"]} for {w!r}')
     originals=[p for p in (out/'downloads').glob('*.txt')]
     if len(originals)!=n_en+n_sa:raise ValueError(f'Expected exactly {n_en} English plus {n_sa} Sanskrit originals')
     for family,records in [('texts',english),('works',gretil)]:

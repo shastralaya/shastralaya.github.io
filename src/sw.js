@@ -96,6 +96,8 @@ async function fetchLive(url, onChunk, init = {}) {
 }
 const SOURCES = 'shastralaya-sources-v1';
 const SOURCE_URL = /^\/downloads\/[a-z0-9-]+\.(?:txt|json)$/;
+// What the search page reads before any one book's index.
+const SEARCH_LISTS = ['/search/index.json', '/search/overview.json', '/search/english.json'];
 const SEARCH_FILE = /^\/search\/index\/[a-z0-9-]+\.[0-9a-f]{12}\.json$/;
 const PAGE_LIMIT = 400;
 const PREFS = 'shastralaya-prefs';
@@ -257,8 +259,9 @@ self.addEventListener('fetch', event => {
         if (response.ok) await store(cache, request, response.clone());
         return response;
       })));
-  } else if (url.pathname === '/search/index.json' || url.pathname === '/search/overview.json') {
+  } else if (SEARCH_LISTS.includes(url.pathname)) {
     // Must match the current shard names, so prefer the network.
+    if (url.pathname === '/search/index.json') event.waitUntil(catchUpSearch());
     event.respondWith(caches.open(SEARCH).then(cache => fetch(request).then(async response => {
       if (response.ok) await store(cache, request, response.clone());
       return response;
@@ -291,11 +294,20 @@ function memoFetch(load, ttl = 30000) {
     return memo;
   };
 }
+let listsFor = null;  // The index list whose companion lists were last kept.
 const searchList = memoFetch(async () => {
   const response = await fetchLive('/search/index.json');
-  // Keep the current list too, so search works with no connection.
-  await store(await caches.open(SEARCH), '/search/index.json', response.clone());
-  const list = await response.json();
+  // Keep the current lists too, so search works with no connection.
+  const cache = await caches.open(SEARCH);
+  await store(cache, '/search/index.json', response.clone());
+  const text = await response.text();
+  if (text !== listsFor) {
+    const kept = await Promise.all(SEARCH_LISTS.slice(1).map(async url => {
+      try { await store(cache, url, await fetchLive(url)); return true; } catch (_) { return false; }
+    }));
+    if (kept.every(Boolean)) listsFor = text;
+  }
+  const list = JSON.parse(text);
   return Array.isArray(list) ? list : null;
 });
 async function searchFileFor(base) {
@@ -471,6 +483,18 @@ async function keepMany(urls, progress, alive = () => {}, lanes = 8) {
   await Promise.all(Array.from({length: Math.max(1, Math.min(Math.max(lanes, 8), 12, urls.length))}, lane));
 }
 
+// Books kept before their search index existed (the English translations), or
+// whose index has changed since: bring it when the search page is opened.
+let catchingUp = null;
+function catchUpSearch() {
+  return catchingUp || (catchingUp = (async () => {
+    const kept = await keptSet();
+    const list = kept.size ? await searchList() : null;
+    if (!list) return;
+    for (const book of list) if (book && kept.has(book.base) && SEARCH_FILE.test(book.file)) await keep(SEARCH, book.file);
+  })().catch(() => {}).finally(() => { catchingUp = null; }));
+}
+
 async function keepSearch(base) {
   const file = await searchFileFor(base);
   if (file) await keep(SEARCH, file);
@@ -501,7 +525,7 @@ async function saveBook(base, total, pages, progress, lanes) {
       if (n && Number(n[1]) > total) { await cache.delete(path); noteKept(path, false); }
     }
   }
-  // A whole book also brings its search index (Sanskrit texts only).
+  // A whole book also brings its search index.
   if (!pages) await keepSearch(base);
 }
 

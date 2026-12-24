@@ -294,7 +294,7 @@ class PipelineTests(unittest.TestCase):
                 book['expected_bytes']=len(raw)
                 book['git_blob_sha1']=gretil.git_blob_sha1(raw)
                 (inputs/f"gretil-{book['slug']}.txt").write_bytes(raw)
-            with patch.object(build,'validate_gita',return_value=None):
+            with patch.object(build,'validate_gita',return_value=None),patch.dict(build.TEXT_STARTS,clear=True):
                 report=build.build(inputs,out,fake_manifest)
             self.assertEqual(report['books'],1+len(fake_manifest['english'])+len(fake_manifest['gretil']))
             leaked=[p for p in out.rglob('*') if p.is_file() and p.suffix in ('.html','.txt') and b'MACHINE TRANSLATION' in p.read_bytes()]
@@ -322,6 +322,14 @@ class PipelineTests(unittest.TestCase):
             with self.assertRaises(ValueError):check.check(out)
             pack.write_bytes(good)
             # The search overview never rules out a text that has the words.
+            # Books are found by everyday name, and translations by whole word.
+            listed={x['id']:x for x in json.loads((out/'search/index.json').read_text(encoding='utf-8'))}
+            self.assertEqual(listed['sivapurana-books-1-and-7']['name'],'Shiva Purana')
+            self.assertEqual(listed['manusmrti']['home'],'/texts/manusmrti-jha/')
+            words=json.loads((out/'search/english.json').read_text(encoding='utf-8'))
+            self.assertTrue(words['w']['translation']>>words['ids'].index('en-manusmrti-jha')&1)
+            self.assertNotIn('machine',words['w'])
+            self.assertIn('<title>Shiva Purana (Śivapurāṇa, Books 1 and 7) · Śāstrālaya</title>',(out/'works/sivapurana-books-1-and-7/index.html').read_text(encoding='utf-8'))
             view=json.loads((out/'search/overview.json').read_text(encoding='utf-8'))
             self.assertEqual(view['ids'][0],'gita')
             self.assertEqual(build.search_fold('Kṛṣṇa śaraṇam'),'krsnasaranam')
