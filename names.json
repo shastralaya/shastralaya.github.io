@@ -1,0 +1,979 @@
+{
+ "gita": {
+  "name": "Bhagavad Gita",
+  "also": [
+   "Bhagwat Geeta",
+   "Shrimad Bhagavad Gita",
+   "Gita"
+  ]
+ },
+ "kena": {
+  "name": "Kena Upanishad",
+  "also": [
+   "Kenopanishad",
+   "Talavakara Upanishad"
+  ]
+ },
+ "mundaka": {
+  "name": "Mundaka Upanishad",
+  "also": [
+   "Mundakopanishad"
+  ]
+ },
+ "devi-bhagavatam": {
+  "name": "Devi Bhagavatam",
+  "also": [
+   "Devi Bhagavata Purana",
+   "Srimad Devi Bhagavatam"
+  ]
+ },
+ "susruta-samhita": {
+  "name": "Sushruta Samhita",
+  "also": [
+   "Susruta Samhita"
+  ]
+ },
+ "brahmabindu-upanishad": {
+  "name": "Brahmabindu Upanishad",
+  "also": [
+   "Amritabindu Upanishad"
+  ]
+ },
+ "kaivalya-upanishad": {
+  "name": "Kaivalya Upanishad",
+  "also": [
+   "Kaivalyopanishad"
+  ]
+ },
+ "katha-upanishad": {
+  "name": "Katha Upanishad",
+  "also": [
+   "Kathopanishad"
+  ]
+ },
+ "patanjali-yoga-sutra": {
+  "name": "Yoga Sutras of Patanjali",
+  "also": [
+   "Patanjali Yoga Sutra",
+   "Yoga Darshana"
+  ]
+ },
+ "mukundamala": {
+  "name": "Mukunda Mala",
+  "also": [
+   "Mukundamala Stotra"
+  ]
+ },
+ "gita-govinda": {
+  "name": "Gita Govinda",
+  "also": [
+   "Geet Govind"
+  ]
+ },
+ "bhagavata-purana": {
+  "name": "Bhagavata Purana",
+  "also": [
+   "Srimad Bhagavatam",
+   "Shrimad Bhagwat",
+   "Bhagavatam"
+  ]
+ },
+ "brahma-samhita-jiva": {
+  "name": "Brahma Samhita"
+ },
+ "bhakti-rasamrita-sindhu": {
+  "name": "Bhakti Rasamrita Sindhu"
+ },
+ "laghu-bhagavatamrita": {
+  "name": "Laghu Bhagavatamrita"
+ },
+ "isha-upanishad-sankara": {
+  "name": "Isha Upanishad",
+  "also": [
+   "Ishopanishad",
+   "Isa Upanishad",
+   "Ishavasya Upanishad"
+  ]
+ },
+ "mandukya-karika": {
+  "name": "Mandukya Karika",
+  "also": [
+   "Gaudapada Karika"
+  ]
+ },
+ "haribhakti-vilasa-1-11": {
+  "name": "Hari Bhakti Vilasa"
+ },
+ "hamsaduta-rupa": {
+  "name": "Hamsaduta",
+  "also": [
+   "Hansaduta"
+  ]
+ },
+ "ujjvala-nilamani": {
+  "name": "Ujjvala Nilamani"
+ },
+ "nada-bindu-upanishad": {
+  "name": "Nadabindu Upanishad"
+ },
+ "garbha-upanishad": {
+  "name": "Garbha Upanishad"
+ },
+ "rgveda-samhita": {
+  "name": "Rig Veda",
+  "also": [
+   "Rigveda Samhita"
+  ]
+ },
+ "rgvedakhilani": {
+  "name": "Rigveda Khilani",
+  "also": [
+   "Rig Veda Khilas"
+  ]
+ },
+ "paippalada-samhita": {
+  "name": "Paippalada Samhita",
+  "also": [
+   "Atharva Veda Paippalada"
+  ]
+ },
+ "samavedasamhita": {
+  "name": "Sama Veda",
+  "also": [
+   "Samaveda Samhita"
+  ]
+ },
+ "gopathabrahmana": {
+  "name": "Gopatha Brahmana"
+ },
+ "kausitakibrahmana": {
+  "name": "Kaushitaki Brahmana"
+ },
+ "pancavimsabrahmana": {
+  "name": "Panchavimsha Brahmana",
+  "also": [
+   "Tandya Mahabrahmana"
+  ]
+ },
+ "sankhayana-aranyaka": {
+  "name": "Shankhayana Aranyaka"
+ },
+ "aitareyopanisad": {
+  "name": "Aitareya Upanishad",
+  "also": [
+   "Aitareyopanishad"
+  ]
+ },
+ "brhadaranyakopanisad-kanva": {
+  "name": "Brihadaranyaka Upanishad",
+  "also": [
+   "Brihadaranyakopanishad"
+  ]
+ },
+ "chandogyopanisad": {
+  "name": "Chandogya Upanishad",
+  "also": [
+   "Chandogyopanishad"
+  ]
+ },
+ "mandukyopanisad": {
+  "name": "Mandukya Upanishad",
+  "also": [
+   "Mandukyopanishad"
+  ]
+ },
+ "prasnopanisad": {
+  "name": "Prashna Upanishad",
+  "also": [
+   "Prasna Upanishad",
+   "Prashnopanishad"
+  ]
+ },
+ "taittiriya-upanisad": {
+  "name": "Taittiriya Upanishad",
+  "also": [
+   "Taittiriyopanishad"
+  ]
+ },
+ "sira-upanisad": {
+  "name": "Shira Upanishad",
+  "also": [
+   "Atharvashira Upanishad"
+  ]
+ },
+ "sivasamkalpopanisad": {
+  "name": "Shiva Sankalpa Upanishad",
+  "also": [
+   "Shiva Sankalpa"
+  ]
+ },
+ "apastambagrhyasutra": {
+  "name": "Apastamba Grihya Sutra"
+ },
+ "apastambasulbasutra": {
+  "name": "Apastamba Shulba Sutra"
+ },
+ "asvalayanagrhyasutra": {
+  "name": "Ashvalayana Grihya Sutra"
+ },
+ "asvalayanasrautasutra": {
+  "name": "Ashvalayana Shrauta Sutra"
+ },
+ "rgvidhana": {
+  "name": "Rig Vidhana"
+ },
+ "atharvaprayascittani": {
+  "name": "Atharva Prayashchittani"
+ },
+ "atharvavedaparisistas": {
+  "name": "Atharvaveda Parishishtas"
+ },
+ "dantyosthavidhi": {
+  "name": "Dantyoshtha Vidhi"
+ },
+ "jaiminiyagrhyasutra": {
+  "name": "Jaiminiya Grihya Sutra"
+ },
+ "kauthumagrhyasutra": {
+  "name": "Kauthuma Grihya Sutra"
+ },
+ "kausikasutra": {
+  "name": "Kaushika Sutra"
+ },
+ "kausikapaddhati": {
+  "name": "Kaushika Paddhati"
+ },
+ "manavagrhyasutra": {
+  "name": "Manava Grihya Sutra"
+ },
+ "varahagrhyasutra": {
+  "name": "Varaha Grihya Sutra"
+ },
+ "vaitanasrautasutra": {
+  "name": "Vaitana Shrauta Sutra"
+ },
+ "nirukta": {
+  "name": "Nirukta",
+  "also": [
+   "Yaska Nirukta"
+  ]
+ },
+ "sankhayanagrhyasutra": {
+  "name": "Shankhayana Grihya Sutra"
+ },
+ "sankhayanasrautasutra": {
+  "name": "Shankhayana Shrauta Sutra"
+ },
+ "harivamsa-constituted-text": {
+  "name": "Harivamsa",
+  "also": [
+   "Harivansh Purana",
+   "Harivamsha"
+  ]
+ },
+ "narayaniya": {
+  "name": "Narayaniya"
+ },
+ "ramayana": {
+  "name": "Ramayana",
+  "also": [
+   "Valmiki Ramayana"
+  ]
+ },
+ "agnipurana": {
+  "name": "Agni Purana"
+ },
+ "brahmandapurana": {
+  "name": "Brahmanda Purana"
+ },
+ "brahmapurana-1-246": {
+  "name": "Brahma Purana"
+ },
+ "devigita": {
+  "name": "Devi Gita"
+ },
+ "garudapurana": {
+  "name": "Garuda Purana"
+ },
+ "kurmapurana": {
+  "name": "Kurma Purana"
+ },
+ "lingapurana-1-108": {
+  "name": "Linga Purana"
+ },
+ "markandeyapurana-1-93": {
+  "name": "Markandeya Purana"
+ },
+ "matsyapurana-1-176": {
+  "name": "Matsya Purana"
+ },
+ "naradapurana": {
+  "name": "Narada Purana"
+ },
+ "narasimhapurana": {
+  "name": "Narasimha Purana",
+  "also": [
+   "Narasingha Purana"
+  ]
+ },
+ "revakhanda-of-the-vayupurana": {
+  "name": "Reva Khanda of the Vayu Purana"
+ },
+ "skandapurana-revakhanda": {
+  "name": "Skanda Purana, Reva Khanda"
+ },
+ "vamanapurana-1-69": {
+  "name": "Vamana Purana"
+ },
+ "vamanapurana-saromahatmya": {
+  "name": "Vamana Purana, Saro Mahatmya"
+ },
+ "visnupurana": {
+  "name": "Vishnu Purana"
+ },
+ "sivapurana-books-1-and-7": {
+  "name": "Shiva Purana",
+  "also": [
+   "Shiv Puran",
+   "Siva Purana"
+  ]
+ },
+ "bijanighantu": {
+  "name": "Bija Nighantu"
+ },
+ "stavacintamani": {
+  "name": "Stava Chintamani"
+ },
+ "bhavopaharastotra": {
+  "name": "Bhavopahara Stotra"
+ },
+ "devikalottaragama": {
+  "name": "Devi Kalottara Agama",
+  "also": [
+   "Devikalottara"
+  ]
+ },
+ "amaraughasasana": {
+  "name": "Amaraugha Shasana"
+ },
+ "goraksasataka": {
+  "name": "Goraksha Shataka",
+  "also": [
+   "Gorakh Shatak"
+  ]
+ },
+ "sivapujastava": {
+  "name": "Shiva Puja Stava"
+ },
+ "bhairavanukaranastotra": {
+  "name": "Bhairava Anukarana Stotra"
+ },
+ "ardhanarisvarastotra": {
+  "name": "Ardhanarishvara Stotra",
+  "also": [
+   "Ardhanarishwara Stotram"
+  ]
+ },
+ "karatoyamahatmya": {
+  "name": "Karatoya Mahatmya"
+ },
+ "kiranatantra-1-6": {
+  "name": "Kirana Tantra"
+ },
+ "kubjikamatatantra": {
+  "name": "Kubjikamata Tantra"
+ },
+ "malinivijayottaratantra": {
+  "name": "Malini Vijayottara Tantra",
+  "also": [
+   "Malinivijaya Tantra"
+  ]
+ },
+ "matrkabhedatantra": {
+  "name": "Matrika Bheda Tantra"
+ },
+ "mrgendragama": {
+  "name": "Mrigendra Agama"
+ },
+ "pasupatasutra": {
+  "name": "Pashupata Sutra"
+ },
+ "parasuramakalpasutra": {
+  "name": "Parashurama Kalpa Sutra"
+ },
+ "ekaksarakosa": {
+  "name": "Ekakshara Kosha"
+ },
+ "sardhatrisatikalottaragama": {
+  "name": "Sardhatrishati Kalottara Agama"
+ },
+ "saktavijnana": {
+  "name": "Shakta Vijnana"
+ },
+ "svacchandatantra": {
+  "name": "Svacchanda Tantra",
+  "also": [
+   "Swachchhanda Tantra",
+   "Svacchanda Bhairava Tantra"
+  ]
+ },
+ "todalatantra": {
+  "name": "Todala Tantra"
+ },
+ "uddamaresvaratantra": {
+  "name": "Uddamareshvara Tantra"
+ },
+ "sivastotravali": {
+  "name": "Shiva Stotravali"
+ },
+ "vinasikhatantra": {
+  "name": "Vinashikha Tantra"
+ },
+ "saundaryalahari": {
+  "name": "Saundarya Lahari",
+  "also": [
+   "Soundarya Lahari"
+  ]
+ },
+ "sivamahimnastava": {
+  "name": "Shiva Mahimna Stava",
+  "also": [
+   "Shiva Mahimna Stotram"
+  ]
+ },
+ "sivasutra": {
+  "name": "Shiva Sutras"
+ },
+ "sivopanisad": {
+  "name": "Shiva Upanishad",
+  "also": [
+   "Shivopanishad"
+  ]
+ },
+ "ratnatrayapariksa": {
+  "name": "Ratnatraya Pariksha"
+ },
+ "astavakragita": {
+  "name": "Ashtavakra Gita",
+  "also": [
+   "Ashtavakra Samhita"
+  ]
+ },
+ "bhagavadbhaktistotra": {
+  "name": "Bhagavad Bhakti Stotra"
+ },
+ "bhrgusamhita": {
+  "name": "Bhrigu Samhita"
+ },
+ "harinamacintamani": {
+  "name": "Harinama Chintamani"
+ },
+ "gauragaovindarcanasmaranapaddhati": {
+  "name": "Gaura Govinda Archana Smarana Paddhati"
+ },
+ "radhakrsnastakaliyalilasmaranakram": {
+  "name": "Radha Krishna Ashtakaliya Lila Smarana Krama Paddhati"
+ },
+ "radhakrsnarcanadipika": {
+  "name": "Radha Krishna Archana Dipika"
+ },
+ "jnanamrtasarasamhita": {
+  "name": "Jnanamrita Sara Samhita"
+ },
+ "satsamdarbha": {
+  "name": "Shat Sandarbha",
+  "also": [
+   "Sat Sandarbha"
+  ]
+ },
+ "bhavanasarasamgraha-1-2": {
+  "name": "Bhavana Sara Sangraha"
+ },
+ "kramadipika": {
+  "name": "Krama Dipika"
+ },
+ "krsnamrtamaharnava": {
+  "name": "Krishnamrita Maharnava"
+ },
+ "pauskarasamhita-27-43": {
+  "name": "Paushkara Samhita"
+ },
+ "caitanyacandramrta": {
+  "name": "Chaitanya Chandramrita"
+ },
+ "prakasasamhita": {
+  "name": "Prakasha Samhita"
+ },
+ "sadhanadipika": {
+  "name": "Sadhana Dipika"
+ },
+ "muktacarita": {
+  "name": "Mukta Charita"
+ },
+ "satvatatantra": {
+  "name": "Satvata Tantra"
+ },
+ "dasavidhahetunirupana": {
+  "name": "Dashavidha Hetu Nirupana"
+ },
+ "dvayasampattivarttika": {
+  "name": "Dvaya Sampatti Varttika"
+ },
+ "vaikhanasamantraprasna-5-8": {
+  "name": "Vaikhanasa Mantra Prashna"
+ },
+ "visnudharma": {
+  "name": "Vishnu Dharma"
+ },
+ "visvaksenasamhita": {
+  "name": "Vishvaksena Samhita"
+ },
+ "catuhsloki": {
+  "name": "Chatuh Shloki",
+  "also": [
+   "Chatushloki"
+  ]
+ },
+ "stotraratna": {
+  "name": "Stotra Ratna"
+ },
+ "chandoviciti": {
+  "name": "Chando Viciti"
+ },
+ "vrttaratnakara": {
+  "name": "Vritta Ratnakara"
+ },
+ "natyasastra-1-16-18-30-33-35-37": {
+  "name": "Natya Shastra",
+  "also": [
+   "Natyasastra"
+  ]
+ },
+ "dasarupaka-1-4": {
+  "name": "Dasharupaka"
+ },
+ "vakyapadiya": {
+  "name": "Vakyapadiya"
+ },
+ "samanvayadis": {
+  "name": "Samanvaya Dish"
+ },
+ "paribhasendusekhara": {
+  "name": "Paribhashendu Shekhara"
+ },
+ "astadhyayi": {
+  "name": "Ashtadhyayi",
+  "also": [
+   "Panini Sutras"
+  ]
+ },
+ "vyakaranamahabhasya": {
+  "name": "Vyakarana Mahabhashya",
+  "also": [
+   "Patanjali Mahabhashya"
+  ]
+ },
+ "laghusiddhantakaumudi": {
+  "name": "Laghu Siddhanta Kaumudi"
+ },
+ "namalinganusasana-amarakosa": {
+  "name": "Amarakosha",
+  "also": [
+   "Amara Kosha",
+   "Namalinganushasana"
+  ]
+ },
+ "paramarthasara": {
+  "name": "Paramartha Sara of Adishesha"
+ },
+ "anuttaraprakasapancasika": {
+  "name": "Anuttara Prakasha Panchashika"
+ },
+ "anuttarastika": {
+  "name": "Anuttarashtika"
+ },
+ "bhairavastava": {
+  "name": "Bhairava Stava"
+ },
+ "bodhapancadasika": {
+  "name": "Bodha Panchadashika"
+ },
+ "kramastotra": {
+  "name": "Krama Stotra"
+ },
+ "malinislokavarttika": {
+  "name": "Malini Shloka Varttika",
+  "also": [
+   "Malinivijaya Varttika"
+  ]
+ },
+ "abhinavagupta-paramarthasara": {
+  "name": "Paramartha Sara of Abhinavagupta"
+ },
+ "paryantapancasika": {
+  "name": "Paryanta Panchashika"
+ },
+ "tantraloka": {
+  "name": "Tantraloka"
+ },
+ "tantrasara": {
+  "name": "Tantrasara"
+ },
+ "tarkasamgraha": {
+  "name": "Tarka Sangraha",
+  "also": [
+   "Tarka Samgraha"
+  ]
+ },
+ "ganakarika-1": {
+  "name": "Gana Karika"
+ },
+ "svabodhasiddhi": {
+  "name": "Svabodha Siddhi"
+ },
+ "tattvacintamani-sabdakhanda-from": {
+  "name": "Tattva Chintamani, Shabda Khanda"
+ },
+ "nyayasutra": {
+  "name": "Nyaya Sutras",
+  "also": [
+   "Nyaya Darshana"
+  ]
+ },
+ "gherandasamhita": {
+  "name": "Gheranda Samhita"
+ },
+ "mimamsasutra": {
+  "name": "Mimamsa Sutras",
+  "also": [
+   "Purva Mimamsa Sutra"
+  ]
+ },
+ "bodhavilasa": {
+  "name": "Bodha Vilasa"
+ },
+ "pratyabhijnahrdaya": {
+  "name": "Pratyabhijna Hridayam"
+ },
+ "vaisesikasutra": {
+  "name": "Vaisheshika Sutras",
+  "also": [
+   "Vaisheshika Darshana"
+  ]
+ },
+ "samkhyasutra-including-the": {
+  "name": "Samkhya Sutras",
+  "also": [
+   "Sankhya Sutra"
+  ]
+ },
+ "samkhyatattvapradipa": {
+  "name": "Samkhya Tattva Pradipa"
+ },
+ "samkhyatattvapradipika": {
+  "name": "Samkhya Tattva Pradipika"
+ },
+ "mimamsaslokavarttika": {
+  "name": "Mimamsa Shloka Varttika",
+  "also": [
+   "Shloka Vartika"
+  ]
+ },
+ "mahabharatatatparyanirnaya": {
+  "name": "Mahabharata Tatparya Nirnaya"
+ },
+ "vibhramaviveka": {
+  "name": "Vibhrama Viveka"
+ },
+ "siddhantabindu": {
+  "name": "Siddhanta Bindu"
+ },
+ "brahmasiddhi": {
+  "name": "Brahma Siddhi"
+ },
+ "bodhasara": {
+  "name": "Bodha Sara"
+ },
+ "paratrimsika": {
+  "name": "Paratrimshika",
+  "also": [
+   "Paratrishika"
+  ]
+ },
+ "vedarthasamgraha": {
+  "name": "Vedartha Sangraha"
+ },
+ "samkhyaparibhasa": {
+  "name": "Samkhya Paribhasha"
+ },
+ "sarvamatasamgraha": {
+  "name": "Sarva Mata Sangraha"
+ },
+ "hathayogapradipika": {
+  "name": "Hatha Yoga Pradipika"
+ },
+ "tattvamimamsa": {
+  "name": "Tattva Mimamsa"
+ },
+ "tattvasamasa-4versions": {
+  "name": "Tattva Samasa"
+ },
+ "nyayakusumanjali": {
+  "name": "Nyaya Kusumanjali"
+ },
+ "isvarapratyabhijnakarika": {
+  "name": "Ishvara Pratyabhijna Karika"
+ },
+ "ajadapramatrsiddhi": {
+  "name": "Ajada Pramatri Siddhi"
+ },
+ "janmamaranavicara": {
+  "name": "Janma Marana Vichara"
+ },
+ "svabodhodayamanjari": {
+  "name": "Svabodhodaya Manjari"
+ },
+ "vatulanathasutra": {
+  "name": "Vatulanatha Sutras"
+ },
+ "spandakarika": {
+  "name": "Spanda Karika"
+ },
+ "nyayaparisuddhi-bhumika-1-3-5": {
+  "name": "Nyaya Parishuddhi"
+ },
+ "vijnanabhairava": {
+  "name": "Vijnana Bhairava",
+  "also": [
+   "Vigyan Bhairav Tantra"
+  ]
+ },
+ "samkhyasara": {
+  "name": "Samkhya Sara"
+ },
+ "tarkatandava": {
+  "name": "Tarka Tandava"
+ },
+ "atmasiddhi": {
+  "name": "Atma Siddhi"
+ },
+ "isvarasiddhi": {
+  "name": "Ishvara Siddhi"
+ },
+ "gitarthasamgraha": {
+  "name": "Gitartha Sangraha"
+ },
+ "samvitsiddhi": {
+  "name": "Samvit Siddhi"
+ },
+ "yuktidipika": {
+  "name": "Yukti Dipika"
+ },
+ "prakaranapancika": {
+  "name": "Prakarana Panchika"
+ },
+ "upadesasahasri": {
+  "name": "Upadesha Sahasri",
+  "also": [
+   "A Thousand Teachings"
+  ]
+ },
+ "vivekacudamani": {
+  "name": "Vivekachudamani",
+  "also": [
+   "Crest Jewel of Discrimination"
+  ]
+ },
+ "angirasasmrti": {
+  "name": "Angirasa Smriti"
+ },
+ "apastambadharmasutra": {
+  "name": "Apastamba Dharma Sutra"
+ },
+ "brhaspatismrti": {
+  "name": "Brihaspati Smriti"
+ },
+ "baudhayanadharmasutra": {
+  "name": "Baudhayana Dharma Sutra"
+ },
+ "dharmasutra": {
+  "name": "Gautama Dharma Sutra"
+ },
+ "katyayanasmrti": {
+  "name": "Katyayana Smriti"
+ },
+ "manusmrti": {
+  "name": "Manusmriti",
+  "also": [
+   "Laws of Manu",
+   "Manu Smriti",
+   "Manava Dharma Shastra"
+  ]
+ },
+ "naradasmrti": {
+  "name": "Narada Smriti"
+ },
+ "parasaradharmasamhita": {
+  "name": "Parashara Dharma Samhita",
+  "also": [
+   "Parashara Smriti"
+  ]
+ },
+ "vasisthadharmasutra": {
+  "name": "Vasishtha Dharma Sutra"
+ },
+ "vaikhanasadharmasutra": {
+  "name": "Vaikhanasa Dharma Sutra"
+ },
+ "visnusmrti": {
+  "name": "Vishnu Smriti"
+ },
+ "yajnavalkyasmrti": {
+  "name": "Yajnavalkya Smriti"
+ },
+ "yamasmrti": {
+  "name": "Yama Smriti"
+ },
+ "arthasastra": {
+  "name": "Arthashastra",
+  "also": [
+   "Kautilya Arthashastra",
+   "Chanakya Arthashastra"
+  ]
+ },
+ "pancasayaka": {
+  "name": "Pancha Sayaka"
+ },
+ "smaradipika": {
+  "name": "Smara Dipika"
+ },
+ "kadambarisvikaranasutramanjari": {
+  "name": "Kadambari Svikarana Sutra Manjari"
+ },
+ "anandakanda": {
+  "name": "Ananda Kanda"
+ },
+ "rasendracintamani": {
+  "name": "Rasendra Chintamani"
+ },
+ "carakasamhita-parts": {
+  "name": "Charaka Samhita",
+  "also": [
+   "Charak Samhita"
+  ]
+ },
+ "bhavaprakasa": {
+  "name": "Bhava Prakasha"
+ },
+ "bower-manuscript": {
+  "name": "Bower Manuscript"
+ },
+ "rasasamketakalika": {
+  "name": "Rasa Sanketa Kalika"
+ },
+ "rasahrdayatantra": {
+  "name": "Rasa Hridaya Tantra"
+ },
+ "vaidyajivana": {
+  "name": "Vaidya Jivana"
+ },
+ "rajanighantu": {
+  "name": "Raja Nighantu"
+ },
+ "rasaratnakara": {
+  "name": "Rasa Ratnakara"
+ },
+ "rasadhyaya-1-302-com": {
+  "name": "Rasadhyaya"
+ },
+ "rasarnava-1-12": {
+  "name": "Rasarnava"
+ },
+ "rasendracudamani-3-5-7-16": {
+  "name": "Rasendra Chudamani"
+ },
+ "ayurvedamahodadhau-annapanavidhi": {
+  "name": "Ayurveda Mahodadhi, Annapana Vidhi"
+ },
+ "astangahrdayasutra": {
+  "name": "Ashtanga Hridaya",
+  "also": [
+   "Ashtanga Hridayam"
+  ]
+ },
+ "rasaratnasamuccaya": {
+  "name": "Rasa Ratna Samuccaya"
+ },
+ "astanganighantu": {
+  "name": "Ashtanga Nighantu"
+ },
+ "rasaprakasasudhakara": {
+  "name": "Rasa Prakasha Sudhakara"
+ },
+ "yogasataka": {
+  "name": "Yoga Shataka"
+ },
+ "rasamanjari": {
+  "name": "Rasa Manjari"
+ },
+ "aryabhatiya": {
+  "name": "Aryabhatiya"
+ },
+ "bijaganita": {
+  "name": "Bijaganita"
+ },
+ "lilavati": {
+  "name": "Lilavati"
+ },
+ "brahmasphutasiddhanta": {
+  "name": "Brahma Sphuta Siddhanta"
+ },
+ "rgvedavedangajyotisa": {
+  "name": "Rigveda Vedanga Jyotisha",
+  "also": [
+   "Vedanga Jyotisha"
+  ]
+ },
+ "suryasiddhanta": {
+  "name": "Surya Siddhanta"
+ },
+ "brhajjataka": {
+  "name": "Brihat Jataka"
+ },
+ "brhatsamhita": {
+  "name": "Brihat Samhita"
+ },
+ "tikanikayatra": {
+  "name": "Tikanika Yatra"
+ },
+ "vivahapatala": {
+  "name": "Vivaha Patala"
+ },
+ "yogayatra": {
+  "name": "Yoga Yatra"
+ },
+ "shvetashvatara-upanishad": {
+  "name": "Shvetashvatara Upanishad",
+  "also": [
+   "Svetasvatara Upanishad"
+  ]
+ },
+ "samkhyakarika": {
+  "name": "Samkhya Karika",
+  "also": [
+   "Sankhya Karika"
+  ]
+ },
+ "brahma-sutra": {
+  "name": "Brahma Sutras",
+  "also": [
+   "Vedanta Sutras"
+  ]
+ },
+ "kamasutra": {
+  "name": "Kama Sutra",
+  "also": [
+   "Kamasutra"
+  ]
+ }
+}
