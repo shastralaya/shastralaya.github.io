@@ -341,8 +341,8 @@ class PipelineTests(unittest.TestCase):
             # One entry per work on the home shelves; versions live inside the work.
             home=(out/'index.html').read_text(encoding='utf-8')
             self.assertEqual(home.count('href="/gita/"'),1)
-            self.assertNotIn('/works/gita-four-commentaries/',home)
-            self.assertNotIn('/gita/swarupananda/',home)
+            self.assertNotIn('href="/works/gita-four-commentaries/"',home)
+            self.assertNotIn('href="/gita/swarupananda/"',home)
             self.assertIn('Kenopaniṣad',home)
             self.assertNotIn('modern, not published',''.join(p.read_text(encoding='utf-8') for p in out.rglob('*.html')))
             self.assertFalse((out/'downloads/gita-commentary.json').exists())

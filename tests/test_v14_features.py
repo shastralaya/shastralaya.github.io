@@ -84,6 +84,21 @@ class PageFeatureTests(unittest.TestCase):
         for book in manifest['gretil']:
             self.assertIn(build.gretil_group(book), shelves)
 
+    def test_home_continue_reopens_the_version_that_was_read(self):
+        manifest = json.loads((ROOT / 'sources.json').read_text(encoding='utf-8'))
+        build.configure_works(manifest)
+        manu = build.shelf_item('Manusmṛti', '/texts/manusmrti-jha/', 'manusmrti')
+        self.assertIn('data-books="manusmrti=/works/manusmrti/ manusmrti-jha=/texts/manusmrti-jha/"', manu)
+        gita = dict(build.work_books('gita'))
+        self.assertEqual(gita['gita'], '/gita/')
+        self.assertEqual(gita['gita-swarupananda'], '/gita/swarupananda/')
+        # Every version of every work on the home page can be continued.
+        works = ['gita', *(w for w in build.WORKS if w != 'gita'), *build.standalone_works()]
+        ids = [slug for w in works for slug, _ in build.work_books(w)]
+        self.assertEqual(len(ids), len(set(ids)))
+        every = {'gita'} | {b['slug'] for b in manifest['gretil']} | {b['slug'] for b in manifest['english'] if b.get('work_id')}
+        self.assertEqual(set(ids), every)
+
     def test_search_shards_are_compact_and_complete(self):
         manifest = {'gretil': [{'slug': 'demo', 'title': 'Demo'}]}
         pages = [{'lines': [(1, 'oṃ\n'), (2, '\n')]}, {'lines': [(3, 'tat sat\r\n')]}]

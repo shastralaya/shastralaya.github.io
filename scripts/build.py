@@ -245,6 +245,8 @@ WORKS: dict[str, list[dict]] = {}
 # English versions of a work (Sanskrit work slug, or a work of its own that
 # has no Sanskrit e-text here), in manifest order: the first leads.
 WORK_EN: dict[str, list[dict]] = {}
+# English versions of the Gītā, which is not one of the e-text works.
+GITA_ENGLISH: list[dict] = []
 # Paramananda's Kena passage, found at build time.
 COMPANIONS: dict[str, str] = {}
 
@@ -266,6 +268,7 @@ def configure_works(manifest: dict) -> None:
             members.sort(key=lambda b: b['slug'] != work)
     GITA_GRETIL = tuple(b['slug'] for b in WORKS.get('gita', []))
     WORK_EN.clear()
+    GITA_ENGLISH[:] = [b for b in manifest['english'] if b.get('work_id') == 'gita']
     for b in manifest['english']:
         work = b.get('work_id')
         if not work or work == 'gita':
@@ -393,11 +396,22 @@ def category_of(book: dict) -> str:
     return book.get('category') or SHELF_NAME[gretil_group(book)]
 
 
-def shelf_item(title: str, href: str, book_id: str, side: str = '', *, title_lang: str = '', side_lang: str = '') -> str:
+def work_books(work: str) -> list[tuple[str, str]]:
+    """(book id, base) of every version of a work, as its reading pages record
+    them for "Continue", so a place is always reopened in the version it was
+    read in. The Gītā's own commentaries share the id 'gita'."""
+    books = [(b['slug'], f"/works/{b['slug']}/") for b in WORKS.get(work, [])]
+    if work == 'gita':
+        return [('gita', '/gita/')] + books + [(b['slug'], english_base(b)) for b in GITA_ENGLISH]
+    return books + [(b['slug'], english_base(b)) for b in WORK_EN.get(work, [])]
+
+
+def shelf_item(title: str, href: str, work: str, side: str = '', *, title_lang: str = '', side_lang: str = '') -> str:
     tl=f' lang="{e(title_lang)}"' if title_lang else ''
     sl=f' lang="{e(side_lang)}"' if side_lang else ''
     side_html=f'<small{sl}>{e(side)}</small>' if side else ''
-    return (f'<li><a class="shelf-item" href="{e(href)}" data-book-id="{e(book_id)}" data-book-title="{e(title)}">'
+    books = ' '.join(f'{slug}={base}' for slug, base in work_books(work))
+    return (f'<li><a class="shelf-item" href="{e(href)}" data-books="{e(books)}" data-book-title="{e(title)}">'
             f'<span{tl}>{e(title)}</span>{side_html}</a></li>')
 
 
