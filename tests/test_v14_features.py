@@ -121,6 +121,19 @@ class PageFeatureTests(unittest.TestCase):
         self.assertIn('8 · Sanskrit only', shelves['veda'])
         self.assertRegex(shelves['upanishad'], r'>\d+ · \d+ in English<')
 
+    def test_bookmarks_page_is_private_and_kept_offline(self):
+        page = build.render_bookmarks()
+        self.assertIn('content="noindex"', page)
+        self.assertIn('data-bookmark-list', page)
+        self.assertIn('bookmarks/index.html', build.OFFLINE_CORE)
+        self.assertIn("'/bookmarks/'", (ROOT / 'src/sw.js').read_text(encoding='utf-8'))
+        js = (ROOT / 'src/assets/app.js').read_text(encoding='utf-8')
+        # Saving reports whether the browser really stored it.
+        self.assertIn('localStorage.setItem(key,val);return true}catch{return false}', js)
+        self.assertIn('const saved=saveMarks(', js)
+        # The control is added by the script, so kept reading pages stay the same.
+        self.assertNotIn('Bookmark', build.reader_controls(iast=True, leaf=True, chapters=True))
+
     def test_search_shards_are_compact_and_complete(self):
         manifest = {'gretil': [{'slug': 'demo', 'title': 'Demo'}]}
         pages = [{'lines': [(1, 'oṃ\n'), (2, '\n')]}, {'lines': [(3, 'tat sat\r\n')]}]

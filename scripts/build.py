@@ -1642,6 +1642,16 @@ def render_sources(manifest: dict, receipts: dict) -> str:
     return document('Sources and editorial policy', 'Source records, licenses, and editorial status for every hosted text.', body, '/sources/')
 
 
+def render_bookmarks() -> str:
+    """The shell of the reader's own list. The list itself lives only in the
+    reader's browser, so the page is the same for everyone and not indexed."""
+    body = '''<div class="page" data-bookmarks-page><header class="cover"><h1>Bookmarks</h1><p class="note">Kept in this browser, on this device only. Nothing is sent anywhere.</p></header>
+<p class="note" data-bookmarks-empty hidden>No bookmarks yet. While reading, open the ⋯ menu and press Bookmark to keep your spot.</p>
+<ul class="bookmark-list" role="list" data-bookmark-list></ul>
+<noscript><p class="note">Bookmarks need JavaScript.</p></noscript></div>'''
+    return document('Bookmarks', 'The places you have kept while reading, in this browser only.', body, '/bookmarks/', noindex=True)
+
+
 def render_about() -> str:
     body='''<div class="prose"><h1>About</h1><p class="note">Śāstrālaya is a free, quiet library of Sanskrit originals and attributed English translations, each with its source named, readable offline.</p>
 <section><h2>Who makes it</h2><p>Śāstrālaya is made by Anubhab Dey, who is on GitHub at <a href="https://github.com/Anubhab-Dey">github.com/Anubhab-Dey</a>.</p></section>
@@ -1659,7 +1669,7 @@ def human_size(n: int) -> str:
 
 
 # Files the offline worker keeps on install; every saved library needs them.
-OFFLINE_CORE = ('index.html', 'gita/index.html', 'search/index.html', 'sources/index.html', 'offline/index.html', 'about/index.html',
+OFFLINE_CORE = ('index.html', 'gita/index.html', 'search/index.html', 'sources/index.html', 'offline/index.html', 'about/index.html', 'bookmarks/index.html',
                 '404.html', 'manifest.webmanifest', 'assets/style.css', 'assets/app.js', 'assets/favicon.svg',
                 'assets/icon-192.png', 'assets/fonts/tiro-devanagari-sanskrit-devanagari-400-normal.woff2',
                 'assets/fonts/eb-garamond-latin-400-normal.woff2', 'assets/fonts/eb-garamond-latin-ext-400-normal.woff2',
@@ -2068,6 +2078,7 @@ def build(source_dir: Path, out: Path, manifest: dict | None = None) -> dict:
     write(out, 'search/index.html', render_search())
     write(out, 'sources/index.html', render_sources(manifest, receipts))
     write(out, 'about/index.html', render_about())
+    write(out, 'bookmarks/index.html', render_bookmarks())
     write(out, 'search/verses.json', json.dumps(verse_records, ensure_ascii=False, separators=(',', ':')) + '\n')
     write(out, 'source-receipts.json', json.dumps(receipts, ensure_ascii=False, indent=2) + '\n')
     # Offline page last, so every size it states is of the files just written.

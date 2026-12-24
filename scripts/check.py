@@ -71,7 +71,7 @@ def check(out: Path) -> dict:
     if len(english)!=n_en or len(gretil)!=n_sa:
         raise ValueError(f'Book source inventory differs from {n_en} English + {n_sa} Sanskrit e-texts')
     explanations=json.loads((out/'gita-explanations.json').read_text(encoding='utf-8'))
-    expected=25 + len(english) + len(gretil) + sum(b["pages"] for b in english + gretil) + sum(1 + x['pages'] for x in explanations)  # 25 fixed pages incl. 404.html, /offline/ and /about/
+    expected=26 + len(english) + len(gretil) + sum(b["pages"] for b in english + gretil) + sum(1 + x['pages'] for x in explanations)  # 26 fixed pages incl. 404.html, /offline/, /about/ and /bookmarks/
     if len(html_files)!=expected:
         raise ValueError(f'Unexpected HTML page count: {len(html_files)} (expected {expected})')
     # The only raster images allowed are the site's own share card and app icons.
@@ -79,14 +79,16 @@ def check(out: Path) -> dict:
     if any(p.suffix.lower() in ('.pdf','.png','.jpg','.jpeg','.mp3') and p.relative_to(out).as_posix() not in allowed_images for p in files):
         raise ValueError('No scans/photographs/audio belong in the initial text-first build')
     for rel in ['index.html','assets/style.css','assets/app.js','assets/favicon.svg','gita/index.html','search/index.html','search/verses.json','search/index.json','sources/index.html','about/index.html','sitemap.xml','robots.txt','llms.txt',f'{INDEXNOW_KEY}.txt','.nojekyll',
-                '404.html','offline/index.html','downloads/gita-verses.json','downloads/gita-chapters.json','sw.js','manifest.webmanifest','assets/og-image.png','assets/icon-192.png','assets/icon-512.png',
+                '404.html','offline/index.html','bookmarks/index.html','downloads/gita-verses.json','downloads/gita-chapters.json','sw.js','manifest.webmanifest','assets/og-image.png','assets/icon-192.png','assets/icon-512.png',
                 'assets/fonts/tiro-devanagari-sanskrit-devanagari-400-normal.woff2','assets/fonts/OFL-TiroDevanagariSanskrit.txt']:
         if not (out/rel).is_file():raise ValueError(f'Missing required file {rel}')
-    # The sitemap lists exactly the indexable pages: every page but 404.html.
+    # The sitemap lists exactly the indexable pages: every page but
+    # 404.html and the reader's own bookmarks page, which say noindex.
     sitemap_files=[out/'sitemap.xml'] if '<urlset' in (out/'sitemap.xml').read_text(encoding='utf-8') else sorted(out.glob('sitemap-*.xml'))
     listed=[u for f in sitemap_files for u in re.findall(r'<loc>([^<]+)</loc>',f.read_text(encoding='utf-8'))]
     folder=lambda p:p.relative_to(out).parent.as_posix()
-    pages={SITE_ORIGIN+('/' if folder(p)=='.' else f'/{folder(p)}/') for p in html_files if p.name=='index.html'}
+    pages={SITE_ORIGIN+('/' if folder(p)=='.' else f'/{folder(p)}/') for p in html_files if p.name=='index.html' and folder(p)!='bookmarks'}
+    if '<meta name="robots" content="noindex">' not in (out/'bookmarks/index.html').read_text(encoding='utf-8'):raise ValueError('The bookmarks page must not be indexed')
     if len(listed)!=len(set(listed)) or set(listed)!=pages:
         raise ValueError(f'Sitemap differs from the pages: {sorted(set(listed)^pages)[:5]}')
     if (out/f'{INDEXNOW_KEY}.txt').read_text(encoding='utf-8')!=INDEXNOW_KEY:raise ValueError('IndexNow key file differs')

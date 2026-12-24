@@ -25,7 +25,7 @@ const CORE = `shastralaya-core-${VERSION}`;
 const PAGES = 'shastralaya-pages-v1';
 const SEARCH = 'shastralaya-search-v1';
 const PRECACHE = [
-  '/', '/gita/', '/search/', '/sources/', '/offline/', '/404.html', '/manifest.webmanifest',
+  '/', '/gita/', '/search/', '/sources/', '/offline/', '/bookmarks/', '/404.html', '/manifest.webmanifest',
   '/assets/style.css', '/assets/app.js', '/assets/favicon.svg', '/assets/icon-192.png',
   '/assets/fonts/tiro-devanagari-sanskrit-devanagari-400-normal.woff2',
   '/assets/fonts/eb-garamond-latin-400-normal.woff2',

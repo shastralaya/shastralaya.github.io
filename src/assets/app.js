@@ -1,7 +1,7 @@
 (()=>{
   'use strict';
   const root=document.documentElement;
-  const storage={get(key){try{return localStorage.getItem(key)}catch{return null}},set(key,val){try{localStorage.setItem(key,val)}catch{}}};
+  const storage={get(key){try{return localStorage.getItem(key)}catch{return null}},set(key,val){try{localStorage.setItem(key,val);return true}catch{return false}}};
   // Respect a saved choice, otherwise follow the operating system.
   // The corresponding inline script in <head> sets the theme before first paint.
   const systemTheme=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
@@ -85,6 +85,19 @@
       id:typeof id==='string'?id:'',offset:Number.isSafeInteger(offset)&&offset>0?offset:0,
       base:book==='gita'&&/^\/gita\/[a-z-]+\/$/.test(base)?base:''};
   };
+  // Bookmarks: places the reader chose to keep, newest first, in this browser
+  // only. Each holds what Continue holds (page, verse or line, words) and
+  // `check`, the letters found there, so a place that moved is noticed.
+  const MARKS='shastralaya-bookmarks';
+  const loadMarks=()=>{
+    let saved=null;
+    try{saved=JSON.parse(storage.get(MARKS))}catch{}
+    return (Array.isArray(saved?.marks)?saved.marks:[]).filter(m=>m&&typeof m.key==='string'&&/^[a-z0-9]+$/.test(m.key)&&
+      Number.isSafeInteger(m.page)&&m.page>0&&/^\/(?:gita(?:\/[a-z-]+)?|texts\/[a-z0-9-]+|works\/[a-z0-9-]+)\/$/.test(m.base));
+  };
+  // True only when the browser really holds the new list.
+  const saveMarks=marks=>storage.set(MARKS,JSON.stringify({v:1,marks}));
+  const NOT_SAVED='Not saved: storage is full or turned off.';
   // Shared reading preferences: explicit settings survive page navigation.
   const readingPage=document.querySelector('[data-reading-page]');
   if(readingPage){
@@ -93,8 +106,11 @@
     const total=Number(readingPage.dataset.partTotal);
     // "Continue" links end in #continue: open at the place last read. For a
     // verse the address names it first, so one-verse mode opens on it too.
-    const resume=location.hash==='#continue'?placeOf(book,part):null;
-    if(location.hash==='#continue')history.replaceState(null,'',location.pathname+(/^v\d+$/.test(resume?.id)?`#${resume.id}`:''));
+    // Links from the bookmarks page end in #bookmark=<key> and do the same.
+    const markKey=/^#bookmark=([a-z0-9]+)$/.exec(location.hash)?.[1];
+    const mark=markKey?loadMarks().find(m=>m.key===markKey&&m.page===part&&m.base===readingPage.dataset.readingBase):null;
+    const resume=location.hash==='#continue'?placeOf(book,part):mark;
+    if(location.hash==='#continue'||markKey)history.replaceState(null,'',location.pathname+(/^v\d+$/.test(resume?.id)?`#${resume.id}`:''));
     let placeChanged=()=>{};
     const fontHost=readingPage;
     let size=Number(storage.get('shastralaya-font'))||0;
@@ -263,20 +279,22 @@
         storage.set(`shastralaya-last-at:${book}`,String(Date.now()));
         storage.set(`shastralaya-opening:${book}`,JSON.stringify([part,words?.[0]??null,words?.[1]??null,place?.id||'',place?.offset||0,readingPage.dataset.readingBase||'']));
       };
+      // Where a character stands: the top of its passage if it opens one.
+      const topAt=(node,at)=>{
+        const p=node.parentElement.closest('p');
+        const start=document.createRange();
+        if(p){start.setStart(p,0);start.setEnd(node,at);}
+        return p&&!start.toString().trim()?p.getBoundingClientRect().top:rowOf(node,at).top;
+      };
       const goTo=place=>{
         const anchor=document.getElementById(place.id);
-        if(!anchor||!text.contains(anchor))return;
+        if(!place.node&&(!anchor||!text.contains(anchor)))return;
         let top=null;
-        if(place.offset){
+        if(place.node)top=topAt(place.node,place.at);
+        else if(place.offset){
           let left=place.offset;
           for(const node of textNodes(anchor)){
-            if(left<node.length){
-              const p=node.parentElement.closest('p');
-              const start=document.createRange();
-              if(p){start.setStart(p,0);start.setEnd(node,left);}
-              top=p&&!start.toString().trim()?p.getBoundingClientRect().top:rowOf(node,left).top;
-              break;
-            }
+            if(left<node.length){top=topAt(node,left);break;}
             left-=node.length;
           }
         }
@@ -288,15 +306,52 @@
         }
         window.scrollTo({top:Math.max(0,scrollY+top-topLine()),behavior:'instant'});
       };
-      if(resume?.id&&!leafMode()){
+      // The next letters from a place, without spaces, signs or line breaks,
+      // each with where it stands. No limit reads to the end of the page.
+      const lettersFrom=(from,offset,limit=Infinity)=>{
+        const letters=[],spots=[];
+        for(const node of textNodes(from)){
+          if(offset>=node.length){offset-=node.length;continue;}
+          for(const found of node.data.slice(offset).matchAll(/[\p{L}\p{M}]/gu)){
+            letters.push(found[0]);spots.push([node,offset+found.index]);
+            if(letters.length>=limit)return {letters,spots};
+          }
+          offset=0;
+        }
+        return {letters,spots};
+      };
+      const CHECK=60;
+      const lettersOf=place=>{
+        const anchor=place.id?document.getElementById(place.id):text;
+        if(!anchor||!text.contains(anchor))return null;
+        // A Gītā verse is known by its Sanskrit, not by the note above it.
+        const from=!place.offset&&anchor.querySelector(':scope>.verse-devanagari')||anchor;
+        return lettersFrom(from,place.offset||0,CHECK).letters.join('');
+      };
+      // A bookmark may be opened long after it was made. If its letters are no
+      // longer where they were, look for them on this page before giving up.
+      const locate=m=>{
+        const here=lettersOf(m);
+        if(!m.check||here===m.check)return m;
+        const {letters,spots}=lettersFrom(text,0);
+        const at=letters.join('').indexOf(m.check);
+        if(at<0)return {...m,changed:true,gone:here===null};
+        let count=0;
+        for(let i=0;i<spots.length;i++){if(count>=at)return {...m,node:spots[i][0],at:spots[i][1]};count+=letters[i].length;}
+        return m;
+      };
+      const target=mark?locate(mark):resume;
+      if((target?.id||target?.node)&&!target.gone&&!leafMode()){
         history.replaceState(null,'',location.pathname);
-        goTo(resume);
+        goTo(target);
         // Fonts that arrive late move the lines; settle again unless the
         // reader has already begun to move.
         let moved=false;
         for(const type of ['wheel','touchstart','pointerdown','keydown'])window.addEventListener(type,()=>{moved=true;},{once:true,passive:true});
-        document.fonts?.ready.then(()=>{if(!moved)goTo(resume);});
+        document.fonts?.ready.then(()=>{if(!moved)goTo(target);});
       }
+      if(markKey&&(!mark||target.changed))setTimeout(()=>pill.say(!mark?'That bookmark is no longer here.':
+        target.gone?'This page changed; your spot was not found.':'The words here changed since you bookmarked.'));
       let waiting=0;
       placeChanged=()=>{clearTimeout(waiting);waiting=setTimeout(()=>{waiting=0;savePlace();},250);};
       const flush=()=>{if(waiting){clearTimeout(waiting);waiting=0;savePlace();}};
@@ -304,6 +359,44 @@
       window.addEventListener('pagehide',flush);
       document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush();});
       savePlace();
+      // Bookmark: the same place Continue would save, kept until removed. The
+      // row is added here, not in the page, so kept pages stay as they are.
+      const panel=document.querySelector('[data-reader-options] .options-panel');
+      if(panel){
+        const row=document.createElement('div');row.className='options-row';
+        row.innerHTML='<span></span><button type="button" aria-pressed="false">Bookmark</button>';
+        panel.prepend(row);
+        const button=row.querySelector('button');
+        const head=readingPage.querySelector('header');
+        const spot=()=>{
+          const place=findPlace();
+          const id=place?.id||(book==='gita'?'v1':''),offset=place?.offset||0;
+          const heading=head.querySelector('.smallcaps')?.textContent.trim()||'';
+          const unit=/^(?:reading )?(page|chapter) \d+ of \d+$/i.exec(heading)?.[1].toLowerCase();
+          const title=head.querySelector('h1');
+          return {base:readingPage.dataset.readingBase,page:part,id,offset,words:place?.words||openingOf(document),
+            title:book==='gita'?'Bhagavad Gītā':title.textContent.trim(),
+            where:book==='gita'?`${part}.${id.slice(1)}`:unit||!heading?`${unit||'page'} ${part}`:heading,
+            by:head.querySelector('p.quiet')?.textContent.trim()||''};
+        };
+        const same=(a,b)=>a.base===b.base&&a.page===b.page&&a.id===b.id&&a.offset===b.offset;
+        const refresh=()=>{
+          const now=spot();
+          row.querySelector('span').textContent=book==='gita'?`This verse, ${now.where}`:'This spot';
+          button.setAttribute('aria-pressed',String(loadMarks().some(m=>same(m,now))));
+        };
+        panel.parentElement.addEventListener('toggle',()=>{if(panel.parentElement.open)refresh();});
+        button.addEventListener('click',()=>{
+          const now=spot(),marks=loadMarks(),old=marks.find(m=>same(m,now));
+          if(old){removeMark(old.key,refresh);refresh();return;}
+          now.check=lettersOf(now);now.at=Date.now();
+          now.key=now.at.toString(36)+Math.random().toString(36).slice(2,6);
+          const saved=saveMarks([now,...marks]);
+          refresh();
+          if(saved)pill.say(book==='gita'?`Bookmarked ${now.where}`:'Bookmarked this spot',{action:'See all',onAction:()=>location.assign('/bookmarks/')});
+          else pill.say(NOT_SAVED);
+        });
+      }
     }
   }
   for(const node of document.querySelectorAll('[data-continue-book]')){
@@ -725,6 +818,53 @@
       hide(){if(node)node.hidden=true;}
     };
   })();
+  // Taking a bookmark away can be undone while the message shows.
+  const removeMark=(key,changed)=>{
+    const marks=loadMarks(),at=marks.findIndex(m=>m.key===key);
+    if(at<0)return;
+    const [gone]=marks.splice(at,1);
+    if(!saveMarks(marks)){pill.say('Not removed: storage is turned off.');return;}
+    pill.say('Bookmark removed.',{action:'Undo',onAction:()=>{
+      const now=loadMarks();
+      if(!now.some(m=>m.key===key)){now.splice(Math.min(at,now.length),0,gone);if(!saveMarks(now))pill.say(NOT_SAVED);}
+      changed();
+    }});
+  };
+  // The way to the bookmarks, on every page: first of the header's icons.
+  const actions=document.querySelector('.header-actions');
+  if(actions){
+    const link=document.createElement('a');link.className='icon-button';link.href='/bookmarks/';link.title='Bookmarks';
+    link.setAttribute('aria-label','Bookmarks');if(location.pathname==='/bookmarks/')link.setAttribute('aria-current','page');
+    link.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z"/></svg>';
+    actions.prepend(link);
+  }
+  const marksPage=document.querySelector('[data-bookmarks-page]');
+  if(marksPage){
+    const list=marksPage.querySelector('[data-bookmark-list]');
+    const empty=marksPage.querySelector('[data-bookmarks-empty]');
+    const showMarks=()=>{
+      const marks=loadMarks();
+      empty.hidden=marks.length>0;
+      list.replaceChildren(...marks.map(m=>{
+        const item=document.createElement('li');item.className='bookmark';
+        const link=document.createElement('a');link.href=`${m.base}${m.page}/#bookmark=${m.key}`;
+        if(Array.isArray(m.words)){
+          const words=document.createElement('span');words.className='bookmark-words';
+          words.lang=String(m.words[0]);words.textContent=String(m.words[1]);link.append(words);
+        }
+        const place=document.createElement('span');place.className='bookmark-place';
+        place.textContent=`${m.title}, ${m.where}`;link.append(place);
+        if(m.by){const by=document.createElement('small');by.textContent=m.by;link.append(by);}
+        const remove=document.createElement('button');remove.type='button';remove.className='link-button';remove.textContent='Remove';
+        remove.setAttribute('aria-label',`Remove bookmark ${m.title}, ${m.where}`);
+        remove.addEventListener('click',()=>{removeMark(m.key,showMarks);showMarks();});
+        item.append(link,remove);return item;
+      }));
+    };
+    showMarks();
+    window.addEventListener('pageshow',event=>{if(event.persisted)showMarks()});
+    window.addEventListener('storage',event=>{if(event.key===MARKS||event.key===null)showMarks()});
+  }
   // Ways to read a work: one quiet picker. Choosing a way of reading the Gītā
   // is remembered, so every chapter opens that way until the reader changes it.
   const GITA_WAY=/^(\/gita\/(?:[a-z-]+\/)?)(?:\d+\/)?$/;

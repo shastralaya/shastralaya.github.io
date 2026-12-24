@@ -126,6 +126,13 @@ chapters, nor change the edition, translation, source lines, or downloads.
   read in), a "Read in English" shelf with every work that has English, and
   subject shelves (a browsing aid, not a claim about school or lineage) where
   works without English are marked "Sanskrit only".
+- **Bookmarks:** "Bookmark" in a reading page's options keeps the spot at the
+  top of the screen, the same place "Continue" uses, until it is removed. The
+  header icon opens `/bookmarks/` (`noindex`, kept offline). They live only in
+  `localStorage` (`shastralaya-bookmarks`). Each keeps the letters found at its
+  spot, so if the text has moved the page looks for them, and says so if they
+  are gone. `app.js` adds the icon and the button, so reading pages, and the
+  copies readers keep, are unchanged.
 - **Reader controls:** no toolbars or sidebars. Text size, IAST, One leaf,
   original line breaks and the book's links sit behind one options button in
   the header; toggles keep fixed labels and use `aria-pressed`. The page list
