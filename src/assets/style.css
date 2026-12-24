@@ -92,15 +92,20 @@ h1,h2{overflow-wrap:break-word}
 .shelf h2{margin:0 0 .6rem;font-family:var(--display);font-style:italic;font-weight:500;font-size:1.65rem;color:var(--red)}
 .shelf>summary,.offline-group>summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:.7rem}
 .shelf>summary::-webkit-details-marker,.offline-group>summary::-webkit-details-marker{display:none}
+.shelf>summary{flex-wrap:wrap;row-gap:0}
 .shelf>summary h2{margin-bottom:.6rem}
 .shelf:not([open]){padding-bottom:1.1rem}
 .shelf:not([open])>summary h2{margin-bottom:0}
-.shelf-count{color:var(--quiet);font-style:normal;font-size:1rem;font-variant-numeric:tabular-nums;letter-spacing:0;text-transform:none}
+.shelf-count{white-space:nowrap;color:var(--quiet);font-style:normal;font-size:1rem;font-variant-numeric:tabular-nums;letter-spacing:0;text-transform:none}
 .shelf>summary:hover .shelf-count,.offline-group>summary:hover .shelf-count{color:var(--red)}
 .offline-group>summary{margin:2rem 0 .3rem}
 .shelf-item{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;padding:.4rem 0;font-size:1.25rem;line-height:1.35}
 .shelf-item small{flex:none;max-width:45%;text-align:right;font-size:1rem;color:var(--quiet)}
-.shelf-item small[lang]{font-size:1.05rem}
+/* One long compound title breaks rather than pushing its mark off a phone. */
+.shelf-item>span{min-width:0;overflow-wrap:anywhere}
+.shelf-item small{overflow-wrap:anywhere}
+.shelf-item small span{display:block}
+.shelf-item small span[lang]{font-size:1.05rem}
 .shelf-item:hover small{color:var(--red)}
 
 /* Book cover pages */

@@ -213,8 +213,11 @@ HOME_GROUPS = [
     ('english', 'English translations with commentary', 'En'),
 ]
 SHELF_NAME = {key: html.unescape(name) for key, name, _ in HOME_GROUPS}
-# Shelves open on the home page; the rest fold to one line until opened.
-OPEN_SHELVES = ('gita', 'upanishad')
+# Shelves open on the home page, after "Read in English"; the rest fold to
+# one line until opened.
+OPEN_SHELVES = ('gita',)
+# English versions whose digital text carries only some of the work's chapters.
+PARTIAL_ENGLISH = {'carakasamhita-kaviratna', 'susruta-bhishagratna'}
 ORNAMENT = '<div class="ornament" aria-hidden="true">॥</div>'
 
 # One work, many ways to read it. The Gītā's classical Sanskrit commentaries
@@ -245,6 +248,8 @@ WORKS: dict[str, list[dict]] = {}
 # English versions of a work (Sanskrit work slug, or a work of its own that
 # has no Sanskrit e-text here), in manifest order: the first leads.
 WORK_EN: dict[str, list[dict]] = {}
+# English versions of the Gītā, which is not one of the e-text works.
+GITA_ENGLISH: list[dict] = []
 # Paramananda's Kena passage, found at build time.
 COMPANIONS: dict[str, str] = {}
 
@@ -266,6 +271,7 @@ def configure_works(manifest: dict) -> None:
             members.sort(key=lambda b: b['slug'] != work)
     GITA_GRETIL = tuple(b['slug'] for b in WORKS.get('gita', []))
     WORK_EN.clear()
+    GITA_ENGLISH[:] = [b for b in manifest['english'] if b.get('work_id') == 'gita']
     for b in manifest['english']:
         work = b.get('work_id')
         if not work or work == 'gita':
@@ -289,6 +295,10 @@ def version_label(book: dict) -> str:
     return book.get('version') or (book['title'] + (f" {book['subtitle'][:1].lower()}{book['subtitle'][1:]}" if book.get('subtitle') and book['subtitle'][:4].lower() == 'with' else ''))
 # Paramananda's English for the Upaniṣads the library also has in Sanskrit.
 UPANISHAD_ENGLISH = {'isha-upanishad-sankara': 'isa', 'katha-upanishad': 'katha', 'kena': 'kena'}
+
+
+def has_english(work: str) -> bool:
+    return bool(WORK_EN.get(work)) or work in UPANISHAD_ENGLISH
 
 
 def standalone_works() -> list[str]:
@@ -393,40 +403,85 @@ def category_of(book: dict) -> str:
     return book.get('category') or SHELF_NAME[gretil_group(book)]
 
 
-def shelf_item(title: str, href: str, book_id: str, side: str = '', *, title_lang: str = '', side_lang: str = '') -> str:
+def work_books(work: str) -> list[tuple[str, str]]:
+    """(book id, base) of every version of a work, as its reading pages record
+    them for "Continue", so a place is always reopened in the version it was
+    read in. The Gītā's own commentaries share the id 'gita'."""
+    books = [(b['slug'], f"/works/{b['slug']}/") for b in WORKS.get(work, [])]
+    if work == 'gita':
+        return [('gita', '/gita/')] + books + [(b['slug'], english_base(b)) for b in GITA_ENGLISH]
+    return books + [(b['slug'], english_base(b)) for b in WORK_EN.get(work, [])]
+
+
+def shelf_item(title: str, href: str, work: str, side: str = '', *, title_lang: str = '', side_lang: str = '',
+               sanskrit_only: bool = False) -> str:
     tl=f' lang="{e(title_lang)}"' if title_lang else ''
     sl=f' lang="{e(side_lang)}"' if side_lang else ''
-    side_html=f'<small{sl}>{e(side)}</small>' if side else ''
-    return (f'<li><a class="shelf-item" href="{e(href)}" data-book-id="{e(book_id)}" data-book-title="{e(title)}">'
+    parts=f'<span{sl}>{e(side)}</span>' if side else ''
+    if sanskrit_only:
+        parts+='<span>Sanskrit only</span>'
+    side_html=f'<small>{parts}</small>' if parts else ''
+    books = ' '.join(f'{slug}={base}' for slug, base in work_books(work))
+    return (f'<li><a class="shelf-item" href="{e(href)}" data-books="{e(books)}" data-book-title="{e(title)}">'
             f'<span{tl}>{e(title)}</span>{side_html}</a></li>')
+
+
+def english_shelf() -> list[str]:
+    """Every work that can be read in English, shelf by shelf, each opening
+    in English. These works also stand on their own subject shelves."""
+    works = [('gita', GITA_ENGLISH)] if GITA_ENGLISH else []
+    for key, _, _ in HOME_GROUPS:
+        works += [(w, WORK_EN[w]) for w in WORK_EN
+                  if (gretil_group(WORKS[w][0]) if w in WORKS else WORK_EN[w][0]['shelf']) == key]
+    rows = []
+    for work, versions in works:
+        lead = versions[0]
+        if len(versions) > 1:
+            side = f'{len(versions)} translations'
+        else:
+            side = 'some chapters' if lead['slug'] in PARTIAL_ENGLISH else lead['translator']
+        rows.append(shelf_item(lead['work'], english_base(lead), work, side, title_lang='sa-Latn'))
+    return rows
 
 
 def render_home(manifest: dict, chapters: dict[int, dict], count: int, first_verse: str = '', kena_href: str = '') -> str:
     groups: dict[str, list[str]] = {key: [] for key, _, _ in HOME_GROUPS}
+    with_english = dict.fromkeys(groups, 0)
     groups['gita'].append(shelf_item('Bhagavad Gītā', '/gita/', 'gita', 'श्रीमद्भगवद्गीता', title_lang='sa-Latn', side_lang='sa'))
     for b in manifest['gretil']:
         if b['slug'] in GITA_GRETIL or not is_primary(b):
             continue  # read inside its work, not a separate entry
         n = len(WORKS[b['slug']])
+        in_english = has_english(b['slug'])
         if WORK_EN.get(b['slug']):
             side = 'with English' + (f' · {len(WORK_EN[b["slug"]])} translations' if len(WORK_EN[b['slug']]) > 1 else '')
-        elif b['slug'] in UPANISHAD_ENGLISH:
+        elif in_english:
             side = 'with English'
         else:
             side = f'{n} versions' if n > 1 else b.get('author', '')
         groups[gretil_group(b)].append(shelf_item(b['title'], work_home(b['slug']), b['slug'], side, title_lang='sa-Latn',
-                                                  side_lang='sa-Latn' if side == b.get('author') else ''))
+                                                  side_lang='sa-Latn' if side == b.get('author') else '',
+                                                  sanskrit_only=not in_english))
+        with_english[gretil_group(b)] += in_english
     for work in standalone_works():
         lead = WORK_EN[work][0]
         n = len(WORK_EN[work])
         side = f'with English · {n} translations' if n > 1 else 'with English'
         groups[lead['shelf']].append(shelf_item(work_title(work), work_home(work), work, side, title_lang='sa-Latn'))
+        with_english[lead['shelf']] += 1
     groups['gita'][0] = shelf_item('Bhagavad Gītā', '/gita/', 'gita', f'English & {len(GITA_COMMENTARIES)} commentaries', title_lang='sa-Latn')
     if kena_href and 'kena' not in WORK_EN:
         groups['upanishad'].append(shelf_item('Kenopaniṣad', kena_href, 'kena', 'English, Swami Paramananda', title_lang='sa-Latn'))
-    shelves = ''.join(
+        with_english['upanishad'] += 1
+    # A folded shelf says what it holds before it is opened.
+    note = lambda key: f'{len(groups[key])} · ' + (f'{with_english[key]} in English' if with_english[key] else 'Sanskrit only')
+    english = english_shelf()
+    shelves = (f'<details class="shelf" data-shelf id="shelf-read-in-english" open><summary><h2>Read in English</h2>'
+               f'<span class="shelf-count">{len(english)}</span></summary>'
+               f'<ul class="shelf-list" role="list">{"".join(english)}</ul></details>') if english else ''
+    shelves += ''.join(
         f'<details class="shelf" data-shelf id="shelf-{key}"{" open" if key in OPEN_SHELVES else ""}><summary><h2>{name}</h2>'
-        f'{f"<span class=\"shelf-count\">{len(groups[key])}</span>" if len(groups[key]) > 1 else ""}</summary>'
+        f'{f"<span class=\"shelf-count\">{note(key)}</span>" if len(groups[key]) > 1 else ""}</summary>'
         f'<ul class="shelf-list" role="list">{"".join(groups[key])}</ul></details>'
         for key, name, _ in HOME_GROUPS if groups[key])
     verse = (f'<span class="frontispiece-verse" lang="sa">{e(verse_lines(first_verse))}</span>' if first_verse else '')
@@ -435,7 +490,7 @@ def render_home(manifest: dict, chapters: dict[int, dict], count: int, first_ver
 <a class="frontispiece" href="/gita/1/" data-frontispiece>{verse}<span class="frontispiece-caption" data-frontispiece-caption>Begin with the Bhagavad Gītā</span></a>
 {ORNAMENT}
 <div class="shelves" id="collection">{shelves}</div>
-<p class="note">{count} works. Each opens once, with its translations and commentaries inside. Shelves are a browsing aid, not a claim about school or lineage. <a href="/sources/">How the texts are chosen</a></p>'''
+<p class="note">{count} works, each with its translations and commentaries inside. Those with English are also on their own subject shelf. Shelves are a browsing aid, not a claim about school or lineage. <a href="/sources/">How the texts are chosen</a></p>'''
     site = {'@context': 'https://schema.org', '@type': 'WebSite', 'name': 'Śāstrālaya', 'url': SITE_ORIGIN + '/',
             'description': 'Free, text-first Sanskrit scriptures and attributed historical English editions.',
             'inLanguage': ['en', 'sa'],

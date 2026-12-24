@@ -165,18 +165,23 @@
   const front=document.querySelector('[data-frontispiece]');
   if(front){
     let best=null;
-    for(const item of document.querySelectorAll('.shelf-item[data-book-id]')){
-      const id=item.dataset.bookId,href=item.getAttribute('href')||'';
-      const number=Number(storage.get(`shastralaya-last:${id}`));
-      const at=Number(storage.get(`shastralaya-last-at:${id}`))||0;
-      if(!id||!Number.isSafeInteger(number)||number<1||!/^\/(?:gita|texts\/[a-z0-9-]+|works\/[a-z0-9-]+)\/$/.test(href))continue;
-      if(!best||at>best.at)best={href,number,at,id,title:item.dataset.bookTitle||id};
+    // Each version of a work keeps its own place ("id=base", separated by
+    // spaces), so a page number is never opened in another version.
+    for(const item of document.querySelectorAll('.shelf-item[data-books]')){
+      for(const book of item.dataset.books.split(' ')){
+        const [id,href='']=book.split('=');
+        const number=Number(storage.get(`shastralaya-last:${id}`));
+        const at=Number(storage.get(`shastralaya-last-at:${id}`))||0;
+        if(!id||!Number.isSafeInteger(number)||number<1||!/^\/(?:gita(?:\/[a-z-]+)?|texts\/[a-z0-9-]+|works\/[a-z0-9-]+)\/$/.test(href))continue;
+        if(!best||at>best.at)best={href,number,at,title:item.dataset.bookTitle||id};
+      }
     }
     if(best){
       front.href=`${best.href}${best.number}/`;
       const caption=front.querySelector('[data-frontispiece-caption]');
-      if(caption)caption.textContent=`Continue ${best.title}, ${best.id==='gita'?'chapter':'page'} ${best.number}`;
-      if(best.id!=='gita')front.querySelector('.frontispiece-verse')?.remove();
+      const gita=best.href.startsWith('/gita/');
+      if(caption)caption.textContent=`Continue ${best.title}, ${gita?'chapter':'page'} ${best.number}`;
+      if(!gita)front.querySelector('.frontispiece-verse')?.remove();
     }
   }
   // Devanagari -> IAST, mirroring scripts/translit.py, so Devanagari queries

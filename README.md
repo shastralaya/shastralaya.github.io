@@ -17,7 +17,7 @@ A **free, text-first Sanskrit reading library** at **https://shastralaya.github.
 
 ## Reader experience
 
-- Home shelf with instant title filtering and Sanskrit/English categories.
+- Home shelves: works to read in English first, then every work by subject, with Sanskrit-only works marked.
 - HTML readers with original book landing pages, readable paragraphs, finite ~8.5k-character reading pages, grouped indexes, numeric page jumps and previous/next links. The original TXT stays available as an archival download, **not** the primary reader.
 - Sanskrit Gītā: actual chapters and numbered, copyable verses. Other Sanskrit witnesses: source-faithful IAST text with source-line anchors; readable segments are clearly marked as technical divisions.
 - Font size and line-layout choices, focus mode (Escape to exit), reading-width toggle, a subtle scroll-progress line and a locally stored "continue reading" link. Pothi design: palm-leaf daylight and candlelit dark themes, which respect OS preference until manually overridden. Gītā chapters offer an optional "One leaf" mode (one verse at a time; ← → / Space / swipe).
@@ -120,8 +120,10 @@ chapters, nor change the edition, translation, source lines, or downloads.
   (pages and search index), one request at a time; skipped when the browser
   asks to save data.
 - **Home:** a masthead, the first Gītā verse as a frontispiece (it becomes
-  "Continue …" for the last book opened in this browser), and shelves (a
-  browsing aid, not a claim about school or lineage).
+  "Continue …" for the last book opened in this browser, in the version it was
+  read in), a "Read in English" shelf with every work that has English, and
+  subject shelves (a browsing aid, not a claim about school or lineage) where
+  works without English are marked "Sanskrit only".
 - **Reader controls:** no toolbars or sidebars. Text size, IAST, One leaf,
   original line breaks and the book's links sit behind one options button in
   the header; toggles keep fixed labels and use `aria-pressed`. The page list
