@@ -131,6 +131,8 @@ class PageFeatureTests(unittest.TestCase):
         # Saving reports whether the browser really stored it.
         self.assertIn('localStorage.setItem(key,val);return true}catch{return false}', js)
         self.assertIn('const saved=saveMarks(', js)
+        # Collections are stored apart, so deleting one cannot lose a bookmark.
+        self.assertIn("const SETS='shastralaya-collections'", js)
         # The control is added by the script, so kept reading pages stay the same.
         self.assertNotIn('Bookmark', build.reader_controls(iast=True, leaf=True, chapters=True))
 

@@ -365,11 +365,23 @@ body.comparing .keep-progress{bottom:calc(78vh + 1rem)}
 .offline-hint{margin-top:.4rem;text-align:left;max-width:none;font-size:.95rem}
 /* Bookmarks: the words kept, as the home page shows them, and where they are. */
 .bookmark-list{list-style:none;max-width:34rem;margin:2.5rem auto 0;padding:0}
-.bookmark{display:flex;align-items:flex-end;justify-content:space-between;gap:1.2rem;padding:1.3rem 0;border-bottom:1px solid var(--rule)}
-.bookmark>a{flex:1;min-width:0}
+.bookmark{padding:1.3rem 0 .6rem;border-bottom:1px solid var(--rule)}
+.bookmark>a{display:block}
 .bookmark-words{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;white-space:pre-line;overflow-wrap:anywhere;font-size:1.2rem;line-height:1.6}
 .bookmark-words[lang=sa]{font-family:var(--deva);line-height:1.8}
 .bookmark-place{display:block;margin-top:.4rem;font-family:var(--display);font-style:italic;font-size:1.2rem;color:var(--quiet)}
 .bookmark small{display:block;font-size:.95rem;color:var(--quiet)}
 .bookmark>a:hover .bookmark-place{color:var(--red)}
-.bookmark>button{flex:none;min-height:2.75rem;font-size:.95rem;color:var(--quiet)}
+.bookmark-in{margin:.2rem 0 0;font-size:.95rem;color:var(--quiet);overflow-wrap:anywhere}
+.bookmark-tools,.collection-tools{display:flex;gap:1.6rem}
+.bookmark-tools button,.collection-tools button{min-height:2.75rem;font-size:.95rem;color:var(--quiet)}
+.collection-tools{justify-content:center;margin-top:.4rem}
+.bookmark-bar{max-width:34rem;margin:2rem auto 0}
+.bookmark-bar+.note+.bookmark-list{margin-top:1rem}
+.collection-chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.bookmark-bar .collection-chips{justify-content:center}
+.collection-chips button,.collection-form button{max-width:100%;min-height:2.5rem;padding:.2rem .8rem;border:1px solid var(--rule);border-radius:8px;background:none;font-size:1rem;overflow-wrap:anywhere;cursor:pointer}
+.collection-chips button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.collection-form{display:flex;gap:.4rem;margin-top:.7rem}
+.collection-form input{flex:1;min-width:0;min-height:2.5rem;padding:.2rem .7rem;border:1px solid var(--rule);border-radius:8px;background:none;font-size:1rem}
+.bookmark-sorter{padding:.2rem 0 1rem}

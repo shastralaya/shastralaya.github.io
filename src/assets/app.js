@@ -97,6 +97,17 @@
   };
   // True only when the browser really holds the new list.
   const saveMarks=marks=>storage.set(MARKS,JSON.stringify({v:1,marks}));
+  // Collections the reader named: [{key,name,marks:[bookmark keys]}]. They are
+  // stored apart from the bookmarks, so deleting one never touches a bookmark,
+  // and a bookmark whose removal is undone is back where it was.
+  const SETS='shastralaya-collections';
+  const loadSets=()=>{
+    let saved=null;
+    try{saved=JSON.parse(storage.get(SETS))}catch{}
+    return (Array.isArray(saved)?saved:[]).filter(c=>c&&typeof c.key==='string'&&/^[a-z0-9]+$/.test(c.key)&&typeof c.name==='string'&&c.name&&Array.isArray(c.marks));
+  };
+  const saveSets=sets=>storage.set(SETS,JSON.stringify(sets));
+  const newKey=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const NOT_SAVED='Not saved: storage is full or turned off.';
   // Shared reading preferences: explicit settings survive page navigation.
   const readingPage=document.querySelector('[data-reading-page]');
@@ -389,8 +400,7 @@
         button.addEventListener('click',()=>{
           const now=spot(),marks=loadMarks(),old=marks.find(m=>same(m,now));
           if(old){removeMark(old.key,refresh);refresh();return;}
-          now.check=lettersOf(now);now.at=Date.now();
-          now.key=now.at.toString(36)+Math.random().toString(36).slice(2,6);
+          now.check=lettersOf(now);now.at=Date.now();now.key=newKey();
           const saved=saveMarks([now,...marks]);
           refresh();
           if(saved)pill.say(book==='gita'?`Bookmarked ${now.where}`:'Bookmarked this spot',{action:'See all',onAction:()=>location.assign('/bookmarks/')});
@@ -842,10 +852,86 @@
   if(marksPage){
     const list=marksPage.querySelector('[data-bookmark-list]');
     const empty=marksPage.querySelector('[data-bookmarks-empty]');
-    const showMarks=()=>{
-      const marks=loadMarks();
+    const NAME_LIMIT=60;
+    const bar=document.createElement('div');bar.className='bookmark-bar';list.before(bar);
+    const none=document.createElement('p');none.className='note';none.textContent='Nothing in this collection yet. Under All, press Collections beside a bookmark to put it here.';list.before(none);
+    // The collection being shown stays in the address, so Back returns to it.
+    let shown=/^#in=([a-z0-9]+)$/.exec(location.hash)?.[1]||'';
+    let sorting='';  // The bookmark whose collections are open.
+    let naming='';   // 'new' or 'rename' while a name is being typed.
+    const make=(tag,props={},...children)=>{const n=Object.assign(document.createElement(tag),props);n.append(...children);return n;};
+    // `id` lets the same control keep the focus when the list is drawn again.
+    const button=(text,id,onclick,props={})=>{const b=make('button',{type:'button',textContent:text,onclick,...props});b.dataset.control=id;return b;};
+    const pick=key=>{shown=key;sorting='';naming='';history.replaceState(null,'',location.pathname+(key?`#in=${key}`:''));showMarks();};
+    // Change the stored collections; false (and a message) if not stored.
+    const change=edit=>{const sets=loadSets();edit(sets);if(saveSets(sets))return true;pill.say(NOT_SAVED);return false;};
+    const named=name=>loadSets().find(c=>c.name.toLowerCase()===name.toLowerCase());
+    const nameForm=(id,label,value,submit,done)=>{
+      const input=make('input',{type:'text',maxLength:NAME_LIMIT,value,placeholder:value?'':'New collection name',autocomplete:'off'});
+      input.setAttribute('aria-label','Collection name');input.dataset.control=id;
+      const form=make('form',{className:'collection-form'},input,make('button',{type:'submit',textContent:label}));
+      form.addEventListener('submit',event=>{event.preventDefault();const name=input.value.replace(/\s+/g,' ').trim();if(name)submit(name);});
+      if(done){form.append(button('Cancel',`${id}-cancel`,done));input.addEventListener('keydown',event=>{if(event.key==='Escape')done();});}
+      return form;
+    };
+    const showBar=(marks,sets,current)=>{
+      const has=new Set(marks.map(m=>m.key));
+      const chips=make('div',{className:'collection-chips'});chips.setAttribute('role','group');chips.setAttribute('aria-label','Collections');
+      const chip=(key,name,count)=>{const b=button(`${name} · ${count}`,`pick-${key}`,()=>pick(key));b.setAttribute('aria-pressed',String(key===shown));return b;};
+      chips.append(chip('','All',marks.length),...sets.map(c=>chip(c.key,c.name,c.marks.filter(k=>has.has(k)).length)),
+        button('+ New','new',()=>{naming='new';showMarks('name');}));
+      bar.replaceChildren(chips);
+      const stop=back=>()=>{naming='';showMarks(back);};
+      if(naming==='new')bar.append(nameForm('name','Create','',name=>{
+        const old=named(name);
+        if(old){pick(old.key);pill.say('You already have that collection.');return;}
+        const key=newKey();
+        if(change(all=>all.push({key,name,marks:[]})))pick(key);
+      },stop('new')));
+      else if(naming==='rename'&&current)bar.append(nameForm('name','Rename',current.name,name=>{
+        const old=named(name);
+        if(old&&old.key!==current.key){pill.say('Another collection has that name.');return;}
+        if(change(all=>{const c=all.find(x=>x.key===current.key);if(c)c.name=name;}))stop('rename')();
+      },stop('rename')));
+      else if(current)bar.append(make('div',{className:'collection-tools'},
+        button('Rename','rename',()=>{naming='rename';showMarks('name');},{className:'link-button'}),
+        button('Delete collection','delete',()=>{
+          const at=loadSets().findIndex(c=>c.key===current.key);let gone=null;
+          if(at<0){pick('');return;}
+          if(!change(all=>{[gone]=all.splice(at,1);}))return;
+          pick('');
+          pill.say('Deleted. Its bookmarks stay.',{action:'Undo',onAction:()=>{
+            if(change(all=>{if(!all.some(c=>c.key===gone.key))all.splice(Math.min(at,all.length),0,gone);}))pick(gone.key);
+          }});
+        },{className:'link-button'})));
+    };
+    const put=(mark,set,on)=>change(all=>{
+      const c=all.find(x=>x.key===set);if(!c)return;
+      c.marks=c.marks.filter(k=>k!==mark);if(on)c.marks.push(mark);
+    });
+    const sorter=(m,sets)=>{
+      const chips=make('div',{className:'collection-chips'});chips.setAttribute('role','group');chips.setAttribute('aria-label','Put in collections');
+      for(const c of sets){
+        const on=c.marks.includes(m.key);
+        const b=button(c.name,`put-${c.key}`,()=>{put(m.key,c.key,!on);showMarks();});
+        b.setAttribute('aria-pressed',String(on));chips.append(b);
+      }
+      return make('div',{className:'bookmark-sorter'},...(sets.length?[chips]:[]),nameForm('put-new','Add','',name=>{
+        // A name already in use puts the bookmark in that collection.
+        const old=named(name),key=old?.key||newKey();
+        if(old?put(m.key,key,true):change(all=>all.push({key,name,marks:[m.key]})))showMarks('put-new');
+      }));
+    };
+    const showMarks=focus=>{
+      const held=typeof focus==='string'?focus:document.activeElement?.dataset?.control;
+      const marks=loadMarks(),sets=loadSets(),current=sets.find(c=>c.key===shown);
+      if(shown&&!current){shown='';history.replaceState(null,'',location.pathname);}
+      const inside=current?marks.filter(m=>current.marks.includes(m.key)):marks;
       empty.hidden=marks.length>0;
-      list.replaceChildren(...marks.map(m=>{
+      none.hidden=!current||inside.length>0||!marks.length;
+      bar.hidden=!marks.length&&!sets.length;
+      showBar(marks,sets,current);
+      list.replaceChildren(...inside.map(m=>{
         const item=document.createElement('li');item.className='bookmark';
         const link=document.createElement('a');link.href=`${m.base}${m.page}/#bookmark=${m.key}`;
         if(Array.isArray(m.words)){
@@ -855,15 +941,34 @@
         const place=document.createElement('span');place.className='bookmark-place';
         place.textContent=`${m.title}, ${m.where}`;link.append(place);
         if(m.by){const by=document.createElement('small');by.textContent=m.by;link.append(by);}
-        const remove=document.createElement('button');remove.type='button';remove.className='link-button';remove.textContent='Remove';
-        remove.setAttribute('aria-label',`Remove bookmark ${m.title}, ${m.where}`);
-        remove.addEventListener('click',()=>{removeMark(m.key,showMarks);showMarks();});
-        item.append(link,remove);return item;
+        const where=`${m.title}, ${m.where}`,open=sorting===m.key;
+        const names=sets.filter(c=>c.marks.includes(m.key)).map(c=>c.name);
+        const sort=button('Collections',`sort-${m.key}`,()=>{sorting=open?'':m.key;showMarks();},{className:'link-button'});
+        sort.setAttribute('aria-expanded',String(open));sort.setAttribute('aria-label',`Collections of ${where}`);
+        const tools=make('div',{className:'bookmark-tools'},sort);
+        if(current){
+          // Here a bookmark only leaves this collection; All removes it.
+          const out=button('Take out',`out-${m.key}`,()=>{
+            if(!put(m.key,current.key,false))return;
+            showMarks();
+            pill.say('Taken out of this collection.',{action:'Undo',onAction:()=>{put(m.key,current.key,true);showMarks();}});
+          },{className:'link-button'});
+          out.setAttribute('aria-label',`Take ${where} out of ${current.name}`);tools.append(out);
+        }else{
+          const remove=button('Remove',`remove-${m.key}`,()=>{removeMark(m.key,showMarks);showMarks();},{className:'link-button'});
+          remove.setAttribute('aria-label',`Remove bookmark ${where}`);tools.append(remove);
+        }
+        item.append(link);
+        if(names.length)item.append(make('p',{className:'bookmark-in',textContent:`In ${names.join(', ')}`}));
+        item.append(tools);
+        if(open)item.append(sorter(m,sets));
+        return item;
       }));
+      if(held)marksPage.querySelector(`[data-control="${held}"]`)?.focus({preventScroll:true});
     };
     showMarks();
     window.addEventListener('pageshow',event=>{if(event.persisted)showMarks()});
-    window.addEventListener('storage',event=>{if(event.key===MARKS||event.key===null)showMarks()});
+    window.addEventListener('storage',event=>{if(event.key===MARKS||event.key===SETS||event.key===null)showMarks()});
   }
   // Ways to read a work: one quiet picker. Choosing a way of reading the Gītā
   // is remembered, so every chapter opens that way until the reader changes it.
