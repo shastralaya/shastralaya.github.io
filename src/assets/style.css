@@ -87,6 +87,9 @@ h1,h2{overflow-wrap:break-word}
 .masthead h1{margin:.1rem 0 0;font-family:var(--display);font-weight:400;font-size:clamp(2.6rem,7vw,3.6rem);letter-spacing:.02em;line-height:1.1}
 .frontispiece{display:block;max-width:40rem;margin:4rem auto 0;padding:0 1.5rem;text-align:center}
 .frontispiece-verse{display:block;font-family:var(--deva);font-size:clamp(1.35rem,3.4vw,1.9rem);line-height:1.8;white-space:pre-line}
+/* A long opening stops after four lines with an ellipsis. */
+.frontispiece-verse{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.frontispiece-verse:not([lang=sa]){font-family:var(--text);font-size:clamp(1.2rem,3vw,1.5rem);line-height:1.6}
 .frontispiece-caption{display:block;margin-top:1rem;font-family:var(--display);font-style:italic;font-size:1.3rem;color:var(--quiet)}
 .frontispiece:hover .frontispiece-caption{color:var(--red)}
 .shelves{max-width:62rem;margin:0 auto;padding:0 1.5rem;column-width:24rem;column-gap:5rem}

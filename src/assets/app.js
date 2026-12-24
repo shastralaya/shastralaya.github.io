@@ -50,6 +50,24 @@
     location.assign(`${base}${number}/`);
   });
   for(const input of document.querySelectorAll('[data-page-jump-form] input'))input.addEventListener('input',()=>input.setCustomValidity(''));
+  // The opening words of a reading page (its first verse, or first passage),
+  // as the page shows them: [language, text], cut short with an ellipsis.
+  const openingOf=doc=>{
+    const text=doc.querySelector('[data-reader-text]');
+    if(!text)return null;
+    const verse=[...text.querySelectorAll('.verse-devanagari,.gv>p:not(.vu-num)')];
+    for(const p of verse.length?verse:text.querySelectorAll('p:not(.vu-num,.vnum,.vcap)')){
+      const copy=p.cloneNode(true);
+      for(const mark of copy.querySelectorAll('.g,.ref,.pg,.mk'))mark.remove();
+      const lang=p.closest('[lang]')?.getAttribute('lang')||'en';
+      let words=copy.textContent.split('\n').map(line=>line.replace(/\s+/g,' ').trim())
+        .filter(line=>/\p{L}/u.test(line)&&!/^\[page [^\]]*\]$/i.test(line)).join(lang==='en'?' ':'\n');
+      if(!words)continue;
+      if(words.length>400)words=words.slice(0,400).replace(/\s+\S*$/,'')+'…';
+      return [lang,words];
+    }
+    return null;
+  };
   // Shared reading preferences: explicit settings survive page navigation.
   const readingPage=document.querySelector('[data-reading-page]');
   if(readingPage){
@@ -150,6 +168,8 @@
     if(book&&Number.isInteger(part)&&part>=1&&part<=total){
       storage.set(`shastralaya-last:${book}`,String(part));
       storage.set(`shastralaya-last-at:${book}`,String(Date.now()));
+      // Kept with the place, so the home page can show the words it leads to.
+      storage.set(`shastralaya-opening:${book}`,JSON.stringify([part,...(openingOf(document)||[])]));
     }
   }
   for(const node of document.querySelectorAll('[data-continue-book]')){
@@ -173,7 +193,7 @@
         const number=Number(storage.get(`shastralaya-last:${id}`));
         const at=Number(storage.get(`shastralaya-last-at:${id}`))||0;
         if(!id||!Number.isSafeInteger(number)||number<1||!/^\/(?:gita(?:\/[a-z-]+)?|texts\/[a-z0-9-]+|works\/[a-z0-9-]+)\/$/.test(href))continue;
-        if(!best||at>best.at)best={href,number,at,title:item.dataset.bookTitle||id};
+        if(!best||at>best.at)best={id,href,number,at,title:item.dataset.bookTitle||id};
       }
     }
     if(best){
@@ -181,7 +201,26 @@
       const caption=front.querySelector('[data-frontispiece-caption]');
       const gita=best.href.startsWith('/gita/');
       if(caption)caption.textContent=`Continue ${best.title}, ${gita?'chapter':'page'} ${best.number}`;
-      if(!gita)front.querySelector('.frontispiece-verse')?.remove();
+      // The words above the link are the opening of the page it leads to.
+      const verse=front.querySelector('.frontispiece-verse');
+      const show=opening=>{
+        if(!verse)return;
+        if(!opening){verse.remove();return;}
+        verse.lang=opening[0];verse.textContent=opening[1];verse.style.visibility='';
+      };
+      const key=`shastralaya-opening:${best.id}`;
+      let saved=null;
+      try{saved=JSON.parse(storage.get(key))}catch{}
+      if(Array.isArray(saved)&&saved[0]===best.number)
+        show(typeof saved[1]==='string'&&typeof saved[2]==='string'?saved.slice(1):null);
+      else if(verse){
+        // A place saved before openings were kept: read them from the page once.
+        verse.style.visibility='hidden';
+        fetch(front.href).then(r=>r.ok?r.text():Promise.reject()).then(html=>{
+          const opening=openingOf(new DOMParser().parseFromString(html,'text/html'));
+          storage.set(key,JSON.stringify([best.number,...(opening||[])]));show(opening);
+        }).catch(()=>show(null));
+      }
     }
   }
   // Devanagari -> IAST, mirroring scripts/translit.py, so Devanagari queries
