@@ -72,6 +72,8 @@ button,input,select{font:inherit;color:inherit}
 .page{max-width:44rem;margin:0 auto;padding:3rem 1.5rem 2rem}
 .center{text-align:center}
 .note{max-width:34rem;margin:1.5rem auto 0;font-size:1rem;color:var(--quiet);text-align:center}
+/* A note outside .page (the home page's last one) has no side margin of its own. */
+main>.note{box-sizing:content-box;padding:0 1.5rem}
 .note a{color:var(--ink);border-bottom:1px solid var(--rule)}
 .begin{display:inline-block;margin-top:.5rem;font-family:var(--display);font-size:1.6rem;color:var(--red)}
 .continue-note{margin:.5rem 0 0;font-family:var(--display);font-style:italic;font-size:1.25rem}
@@ -251,7 +253,7 @@ h1,h2{overflow-wrap:break-word}
 .prose{max-width:38rem;margin:0 auto;padding:2.5rem 1.5rem 0;font-size:1.15rem}
 .prose h1{font-family:var(--display);font-weight:400;font-size:clamp(2.2rem,6vw,3rem);text-align:center;margin:0 0 .5rem}
 .prose h2{font-family:var(--display);font-style:italic;font-weight:500;font-size:1.55rem;color:var(--red);margin:3rem 0 .5rem}
-.prose a{border-bottom:1px solid var(--rule)}
+.prose a{border-bottom:1px solid var(--rule);overflow-wrap:break-word}
 .prose code{font-size:.8em;word-break:break-all;color:var(--quiet)}
 .table-scroll{overflow-x:auto}
 .prose table{width:100%;border-collapse:collapse;font-size:1rem}
