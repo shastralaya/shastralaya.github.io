@@ -386,3 +386,30 @@ body.comparing .keep-progress{bottom:calc(78vh + 1rem)}
 .collection-form input{flex:1;min-width:0;min-height:2.5rem;padding:.2rem .7rem;border:1px solid var(--rule);border-radius:8px;background:none;font-size:1rem}
 .bookmark-backup{margin-top:3rem}
 .bookmark-sorter{padding:.2rem 0 1rem}
+
+/* Features within reach: the reading options, neighbouring pages at the top,
+   and what a book's own page offers. */
+.icon-button[aria-current=page]{color:var(--red)}
+.reader-options>summary svg{display:none}
+.reader-options>summary::before{content:'Aa';font-family:var(--text);font-size:1.2rem;letter-spacing:-.02em}
+[data-reading-page]{position:relative}
+.reader{padding-top:4.2rem}
+.pager-top{position:absolute;top:.5rem;left:1.5rem;right:1.5rem;display:grid;grid-template-columns:1fr auto 1fr;gap:.6rem;max-width:40rem;margin:0 auto;font-family:var(--display);font-style:italic;font-size:1.15rem;white-space:nowrap}
+.pager-top a{display:inline-flex;align-items:center;min-height:2.75rem;color:var(--quiet)}
+.pager-top a:hover{color:var(--red)}
+.pager-top>:last-child{justify-self:end}
+.leaf-mode .pager-top{display:none}
+.book-tools{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin:1.2rem 0 0}
+.book-tools>*{display:inline-flex;align-items:center;min-height:2.75rem;padding:.2rem 1.1rem;border:1px solid var(--rule);border-radius:999px;background:none;font-size:1rem;cursor:pointer}
+.book-tools>:hover{color:inherit;border-color:var(--quiet)}
+.book-tools button:disabled{color:var(--quiet);cursor:default}
+.book-tools button[aria-pressed=true]:not(:disabled)::before{content:'✓';color:var(--red);margin-right:.45rem}
+.book-tools .is-checking{visibility:hidden}
+.cover-way{margin:1rem 0 0}
+.versions-pill{display:inline-flex;align-items:baseline;gap:.6rem;padding:.5rem .9rem;border:1px solid var(--rule);border-radius:999px;font-size:1rem}
+.versions-pill:hover{border-color:var(--quiet)}
+.offline-fold>summary{display:flex;align-items:baseline;justify-content:center;gap:.6rem;cursor:pointer;list-style:none}
+.offline-fold>summary::-webkit-details-marker{display:none}
+.offline-fold>summary span{color:var(--quiet)}
+.offline-fold[open]>summary span{transform:rotate(180deg)}
+@media print{.pager-top,.book-tools,.cover-way{display:none}}

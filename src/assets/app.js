@@ -118,6 +118,22 @@
     const book=readingPage.dataset.bookId;
     const part=Number(readingPage.dataset.part);
     const total=Number(readingPage.dataset.partTotal);
+    // The way to the neighbouring pages, at the top as well as the foot. Made
+    // here, not in the page, so kept pages stay as they are; the stylesheet
+    // holds its room, so nothing moves.
+    const pager=readingPage.querySelector('.pager');
+    if(pager&&readingPage.dataset.readingBase){
+      const top=document.createElement('nav');top.className='pager-top';
+      const ends=['prev','next'].map(way=>{
+        const link=pager.querySelector(`[data-reader-${way}]`);
+        if(!link)return document.createElement('span');
+        const copy=link.cloneNode(true);copy.removeAttribute(`data-reader-${way}`);return copy;
+      });
+      const chapters=/^Chapter/.test(pager.getAttribute('aria-label')||'');
+      const all=document.createElement('a');all.href=readingPage.dataset.readingBase;all.textContent=chapters?'All chapters':'Contents';
+      top.setAttribute('aria-label',chapters?'Chapters, top of page':'Pages, top of page');
+      top.append(ends[0],all,ends[1]);readingPage.prepend(top);
+    }
     // "Continue" links end in #continue: open at the place last read. For a
     // verse the address names it first, so one-verse mode opens on it too.
     // Links from the bookmarks page end in #bookmark=<key> and do the same.
@@ -849,6 +865,13 @@
     link.setAttribute('aria-label','Bookmarks');if(location.pathname==='/bookmarks/')link.setAttribute('aria-current','page');
     link.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z"/></svg>';
     actions.prepend(link);
+    // The arrow leads to the Offline page, where installing is too. It takes
+    // the place of the install button that the pages carry.
+    const offline=link.cloneNode(false);offline.href='/offline/';offline.title='Read offline';offline.setAttribute('aria-label','Read offline');
+    offline.removeAttribute('aria-current');if(location.pathname==='/offline/')offline.setAttribute('aria-current','page');
+    offline.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg>';
+    const place=actions.querySelector('[data-install-header]');
+    if(place)place.replaceWith(offline);else link.after(offline);
   }
   const marksPage=document.querySelector('[data-bookmarks-page]');
   if(marksPage){
@@ -1039,13 +1062,21 @@
     if(m)storage.set('shastralaya-gita-way',m[1]);
   });
   const gitaWay=storage.get('shastralaya-gita-way');
+  // On the Gītā's own page the choice stands under the title and leads to the
+  // full list of ways to read, further down.
+  let wayName=null;
+  const gitaCover=location.pathname==='/gita/'&&document.getElementById('ways')&&document.querySelector('.cover');
+  if(gitaCover){
+    const line=document.createElement('p');line.className='center cover-way';
+    line.innerHTML='<a class="versions-pill" href="#ways"><span class="versions-label">Reading: <span>Sanskrit verses only</span></span><span class="versions-change">Change</span></a>';
+    wayName=line.querySelector('.versions-label>span');gitaCover.after(line);
+  }
   if(gitaWay&&gitaWay!=='/gita/'&&GITA_WAY.test(gitaWay)&&location.pathname==='/gita/'){
     const way=document.querySelector(`.versions-list a[href="${CSS.escape(gitaWay)}"] .version-name`);
     if(way){
       for(const a of document.querySelectorAll('[data-gita-chapter]'))a.href=`${gitaWay}${a.dataset.gitaChapter}/`;
       const begin=document.querySelector('.begin');if(begin&&begin.getAttribute('href')==='/gita/1/')begin.href=`${gitaWay}1/`;
-      const note=document.querySelector('[data-gita-reading]');
-      if(note){note.querySelector('[data-gita-reading-name]').textContent=way.textContent;note.hidden=false;}
+      if(wayName)wayName.textContent=way.textContent;
     }
   }
   // Compare: tap a verse's number to read what each commentary says on it.
@@ -1121,9 +1152,8 @@
     });
     document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!sheet.hidden)close();});
   }
-  // Install as an app. Browsers that offer an install prompt get a button in
-  // the header on every page and on the Offline page; others get a one-line
-  // hint for their own menu.
+  // Install as an app, from the Offline page: a button in browsers that offer
+  // an install prompt, a one-line hint for the browser's own menu in others.
   const installNote=document.querySelector('[data-install-note]');
   if(installNote){
     const row=document.querySelector('[data-install-row]');
@@ -1134,28 +1164,17 @@
     row?.querySelector('[data-install]')?.addEventListener('click',()=>install());
   }
   let installPrompt=null;
-  const headerInstall=document.querySelector('[data-install-header]');
   const install=async()=>{
     if(!installPrompt)return;installPrompt.prompt();
     const choice=await installPrompt.userChoice.catch(()=>null);installPrompt=null;
-    if(headerInstall)headerInstall.hidden=true;
     const row=document.querySelector('[data-install-row]');if(row)row.hidden=true;
     if(choice?.outcome==='accepted'&&installNote)installNote.textContent='Installed. Open Śāstrālaya from your apps or home screen.';
   };
   addEventListener('beforeinstallprompt',event=>{
     event.preventDefault();installPrompt=event;
-    if(headerInstall)headerInstall.hidden=false;
     const row=document.querySelector('[data-install-row]');if(row)row.hidden=false;
   });
-  const firefoxAndroid=/Firefox\//.test(navigator.userAgent)&&/Android/.test(navigator.userAgent);
-  const standaloneNow=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-  headerInstall?.addEventListener('click',()=>{
-    if(installPrompt)install();
-    else pill.say('In Firefox, open the ⋮ menu, then choose “Install” or “Add to Home screen”.');
-  });
-  if(headerInstall&&firefoxAndroid&&!standaloneNow)headerInstall.hidden=false;
   addEventListener('appinstalled',()=>{
-    if(headerInstall)headerInstall.hidden=true;
     const row=document.querySelector('[data-install-row]');if(row)row.hidden=true;
     if(installNote)installNote.textContent='Installed. Open Śāstrālaya from your apps or home screen.';
     pill.say('Installed. Śāstrālaya now opens as its own app and works offline.');
@@ -1322,18 +1341,33 @@
   });
   addEventListener('storage',event=>{if(event.key===DL){tell();if(loadQ()?.state==='running')runDownloads();}});
   if(worker&&loadQ()?.state==='running')worker.then(()=>runDownloads());
+  // A book's own page: keep it, or search inside it, right under Begin
+  // reading. The Gītā's Sanskrit commentaries have no search of their own.
+  const bookTools=(()=>{
+    const base=document.body.dataset.offlineBase||'';
+    const after=document.querySelector('[data-continue-book]');
+    if(!after||!BOOK_RE.test(base))return null;
+    const [,shelf,slug]=base.split('/');
+    const id=shelf==='texts'?`en-${slug}`:shelf==='works'?slug:!slug?'gita':slug==='swarupananda'?'en-gita-swarupananda':'';
+    const row=document.createElement('div');row.className='book-tools';
+    if(worker)row.innerHTML='<button type="button" data-offline-this-book aria-pressed="false" title="Keep every page on this device" class="is-checking">Keep offline</button>';
+    if(id){const a=document.createElement('a');a.href=`/search/?book=${id}`;a.textContent='Search this book';row.append(a);}
+    if(row.children.length)after.after(row);
+    return row;
+  })();
   if(worker){
     const base=document.body.dataset.offlineBase||'';
     const total=Number(document.body.dataset.offlineTotal);
     const chapter=Number(document.body.dataset.offlineChapter)||0;
     const onBook=BOOK_RE.test(base)&&Number.isSafeInteger(total)&&total>=1;
-    const row=document.querySelector('[data-offline-row]');
+    const row=document.querySelector('[data-offline-row]')||bookTools;
     const bookButton=row?.querySelector('[data-offline-this-book]');
     const chapterButton=row?.querySelector('[data-offline-this-chapter]');
     const note=document.querySelector('[data-offline-note]');
     const showBook=have=>{
       const whole=isWhole(have,total);
       bookButton?.setAttribute('aria-pressed',String(whole));
+      if(bookTools&&!bookButton.disabled){bookButton.textContent=whole?'Kept offline':'Keep offline';bookButton.classList.remove('is-checking');}
       chapterButton?.setAttribute('aria-pressed',String(have.includes(chapter)));
       if(note){
         const chapters=have.filter(n=>n>0).length;
@@ -1344,12 +1378,13 @@
         else note.hidden=true;
       }
     };
-    const refreshBook=()=>ask({type:'status',books:[{base,total}],sources:[]}).then(r=>showBook(r.books[base]||[])).catch(()=>{});
+    const refreshBook=()=>ask({type:'status',books:[{base,total}],sources:[]}).then(r=>showBook(r.books[base]||[])).catch(()=>bookButton?.classList.remove('is-checking'));
     if(onBook){
       if(row)row.hidden=false;
       const label=row?.querySelector('span');
       const run=async(button,message,removing)=>{
         for(const b of row.querySelectorAll('button'))b.disabled=true;
+        if(bookTools)bookButton.textContent=removing?'Removing…':'Keeping…';
         try{
           const what=message.pages?'this chapter':'this book';
           await ask(message,(done,of)=>{if(label)label.textContent=`Keeping ${done}/${of}`;if(!removing)pill.progress(`Keeping ${what} offline`,done,of);});
@@ -1374,9 +1409,12 @@
       const flag=storage.get(keptKey(base));
       worker.then(()=>{
         if(autoKeep()&&!navigator.connection?.saveData&&flag!==String(total)&&flag!=='removed'){
+          // The button waits for this, so that one press never means two things.
+          if(bookTools){bookButton.disabled=true;bookButton.textContent='Keeping…';bookButton.classList.remove('is-checking');}
+          const ended=()=>{if(bookTools)bookButton.disabled=false;refreshBook();};
           ask({type:'save-book',base,total},(done,of)=>{if(done<of)pill.progress('Keeping this book for offline reading',done,of);})
-            .then(()=>{storage.set(keptKey(base),String(total));refreshBook();pill.say('Kept on this device. You can read it offline.');})
-            .catch(err=>pill.say(why(err)));
+            .then(()=>{storage.set(keptKey(base),String(total));ended();pill.say('Kept on this device. You can read it offline.');})
+            .catch(err=>{ended();pill.say(why(err));});
         }
         refreshBook();
       });

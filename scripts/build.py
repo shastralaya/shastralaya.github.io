@@ -518,7 +518,7 @@ def render_home(manifest: dict, chapters: dict[int, dict], count: int, first_ver
         for key, name, _ in HOME_GROUPS if groups[key])
     verse = (f'<span class="frontispiece-verse" lang="sa">{e(verse_lines(first_verse))}</span>' if first_verse else '')
     lead = f'''<header class="masthead"><p class="deva-name" lang="sa">शास्त्रालय</p><h1>Śāstrālaya</h1>
-<p class="note">Sanskrit originals and English translations by teachers of living traditions, each with its source named. Free, quiet, and readable offline.</p></header>
+<p class="note">Sanskrit originals and English translations by teachers of living traditions, each with its source named. Free, quiet, and <a href="/offline/">readable offline</a>.</p></header>
 <a class="frontispiece" href="/gita/1/" data-frontispiece>{verse}<span class="frontispiece-caption" data-frontispiece-caption>Begin with the Bhagavad Gītā</span></a>
 {ORNAMENT}
 <div class="shelves" id="collection">{shelves}</div>
@@ -1646,7 +1646,7 @@ def render_bookmarks() -> str:
     """The shell of the reader's own list. The list itself lives only in the
     reader's browser, so the page is the same for everyone and not indexed."""
     body = '''<div class="page" data-bookmarks-page><header class="cover"><h1>Bookmarks</h1><p class="note">Kept in this browser, on this device only. Nothing is sent anywhere.</p></header>
-<p class="note" data-bookmarks-empty hidden>No bookmarks yet. While reading, open the ⋯ menu and press Bookmark to keep your spot.</p>
+<p class="note" data-bookmarks-empty hidden>No bookmarks yet. While reading, open the Aa menu and press Bookmark to keep your spot.</p>
 <ul class="bookmark-list" role="list" data-bookmark-list></ul>
 <noscript><p class="note">Bookmarks need JavaScript.</p></noscript></div>'''
     return document('Bookmarks', 'The places you have kept while reading, in this browser only.', body, '/bookmarks/', noindex=True)
@@ -1773,32 +1773,35 @@ def render_offline(books: list[dict], core_bytes: int) -> str:
                         f'<button type="button" data-source-toggle aria-pressed="false">Keep</button></li>')
     body = f'''<div class="page offline-page" data-offline-page>
 <header class="cover"><h1>Offline</h1><p class="note">Keep texts on this device to read them with no connection. They stay in this browser; nothing is sent anywhere.</p></header>
-<section class="offline-section" aria-labelledby="offline-app"><h2 id="offline-app">As an app</h2>
-<p class="note" data-install-note>Śāstrālaya can be installed like an app: it opens in its own window, without the browser around it, and works offline. Use your browser’s “Install app” or “Add to Home Screen”.</p>
-<p class="note" data-install-browsers>Chrome, Edge, Samsung Internet and Opera offer an Install button. Firefox on Android: menu ⋮, then “Install” or “Add to Home screen”. Safari on iPhone and iPad: Share, then “Add to Home Screen”. Firefox on a computer cannot install sites as apps yet, but the library still works offline in a normal tab.</p>
-<p class="offline-whole" data-install-row hidden><button type="button" class="begin" data-install>Install Śāstrālaya</button></p></section>
 <p class="note" data-offline-unsupported hidden>This browser cannot keep pages for offline reading. Private windows and some older browsers do not allow it.</p>
 <section class="offline-section" data-offline-controls hidden aria-labelledby="offline-reading">
-<h2 id="offline-reading">Reading</h2>
+<h2 id="offline-reading">Read offline</h2>
 <p class="offline-whole"><button type="button" class="begin" data-offline-all data-bytes="{reading_total}">Keep the whole library</button><span class="offline-size">About {human_size(reading_total)} to download and keep: every page of all {len(books)} texts and their search</span></p>
 <p class="offline-whole" data-offline-pause-row hidden><button type="button" class="link-button" data-offline-cancel>Cancel the download</button></p>
 <p class="offline-status" data-offline-status role="status" aria-live="polite"></p>
 <p class="note offline-hint">You can pause at any time and resume later, even after closing the browser. Nothing already kept is downloaded again.</p>
 <div class="options-row offline-auto"><span>Keep each book I open</span><button type="button" data-offline-auto aria-pressed="true">On</button></div>
 <div class="options-row offline-auto"><span>Keep pages I read</span><button type="button" data-offline-read aria-pressed="true">On</button></div>
-<p class="note offline-hint">With both off, nothing is kept unless you choose it here or in a book’s ⋯ menu. Turning “Keep pages I read” off also removes pages kept that way.</p>
+<p class="note offline-hint">With both off, nothing is kept unless you choose it here, on a book’s page or in its Aa menu. Turning “Keep pages I read” off also removes pages kept that way.</p>
 <p class="offline-whole" data-offline-clear-row hidden><button type="button" class="link-button" data-offline-clear>Remove everything kept for reading</button></p>
+</section>
+<section class="offline-section" aria-labelledby="offline-app"><h2 id="offline-app">As an app</h2>
+<p class="offline-whole" data-install-row hidden><button type="button" class="begin" data-install>Install Śāstrālaya</button></p>
+<p class="note" data-install-note>Śāstrālaya can be installed like an app: it opens in its own window, without the browser around it, and works offline. Use your browser’s “Install app” or “Add to Home Screen”.</p>
+<p class="note" data-install-browsers>Chrome, Edge, Samsung Internet and Opera offer an Install button. Firefox on Android: menu ⋮, then “Install” or “Add to Home screen”. Safari on iPhone and iPad: Share, then “Add to Home Screen”. Firefox on a computer cannot install sites as apps yet, but the library still works offline in a normal tab.</p></section>
+<section class="offline-section" data-offline-controls hidden aria-labelledby="offline-books">
+<h2 id="offline-books">Single books</h2>
 {"".join(groups)}
 <p class="note">The Gītā can also be kept one chapter at a time. Other texts are kept whole: their reading pages are technical divisions, not chapters.</p>
 </section>
-<section class="offline-section" data-offline-controls hidden aria-labelledby="offline-sources">
-<h2 id="offline-sources">Original source files</h2>
+<details class="offline-section offline-fold" data-offline-controls hidden>
+<summary><h2>Original source files</h2><span aria-hidden="true">⌄</span></summary>
 <p class="note">Separate from the reading copies above: the exact source text of each book, byte for byte (for the vishvAsa translations, the exact lines taken from their files), for keeping or reuse under their <a href="/sources/">licences</a>. Keeping one here lets you open or download it offline.</p>
 <p class="offline-whole"><button type="button" class="begin" data-source-all data-bytes="{source_total}">Keep all source files</button><span class="offline-size">{human_size(source_total)}</span></p>
 <p class="offline-status" data-source-status role="status" aria-live="polite"></p>
 <p class="offline-whole" data-source-clear-row hidden><button type="button" class="link-button" data-source-clear>Remove all source files</button></p>
 <ul class="offline-list" role="list">{"".join(src_rows)}</ul>
-</section>
+</details>
 <p class="note offline-storage" data-offline-storage></p>
 <noscript><p class="note">Keeping texts offline needs JavaScript. Every source file can still be downloaded from its book page.</p></noscript>
 </div>'''
