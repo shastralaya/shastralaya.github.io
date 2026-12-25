@@ -1183,7 +1183,7 @@
     const channel=new MessageChannel();
     channel.port1.onmessage=event=>{
       const d=event.data||{};
-      if(d.type==='progress')onProgress?.(d.done,d.of);
+      if(d.type==='progress')onProgress?.(d.done,d.of,d.bytes);
       else if(d.type==='done'){channel.port1.close();d.ok?resolve(d):reject(new Error(d.error||'failed'));}
     };
     reg.active.postMessage(message,[channel.port2]);
@@ -1201,16 +1201,31 @@
   // every page already kept stays, and none is fetched twice. Several books
   // come at once whatever the connection reports, so mobile data is not held back.
   const DL='shastralaya-downloads';
-  const loadQ=()=>{try{const q=JSON.parse(storage.get(DL)||'null');return q&&Array.isArray(q.jobs)&&q.jobs.length?q:null;}catch{return null;}};
+  // The queue counts bytes, since pages differ a great deal in size: `size` is
+  // the whole download, `got` the books finished, `seen` the most shown so far.
+  // One left by an earlier release counted pages; about 9,400 bytes each.
+  const loadQ=()=>{try{
+    const q=JSON.parse(storage.get(DL)||'null');if(!q||!Array.isArray(q.jobs)||!q.jobs.length)return null;
+    if(!Number.isFinite(q.size)){
+      for(const j of q.jobs)j.bytes=j.pages*9400;
+      q.size=(q.pages||0)*9400;q.got=(q.done||0)*9400;q.seen=q.got;
+    }
+    return q;
+  }catch{return null;}};
   const saveQ=q=>storage.set(DL,q&&q.jobs.length?JSON.stringify(q):'');
   // Never slowed on purpose: the connection's own speed is the only limit.
-  const lanesNow=()=>4;
+  // Twelve books at once: many are tiny, and fewer would mostly be waiting for
+  // replies. The worker opens at most twelve files at a time over all of them.
+  const lanesNow=()=>12;
   const isPause=err=>/Paused/.test(String(err&&err.message));
   const isQuota=err=>/quota/i.test(String(err&&(err.name||'')+err.message));
-  const dl={running:false,done:0,pages:0,run:0,last:0,stop:null,watchers:new Set()};
+  const dl={running:false,done:0,run:0,last:0,stop:null,waiting:false,watchers:new Set()};
+  // "62 of 141 MB".
+  const amount=(done,of)=>{const y=fmt(of),u=y.slice(-3),x=done?fmt(done):`0${u}`;return `${x.endsWith(u)?x.slice(0,-3):x} of ${y}`;};
+  const shown=q=>Math.min(q.size,Math.max(q.seen,q.got,dl.running?dl.done:0));
   const tell=()=>{for(const f of dl.watchers)f();};
   const pauseDownloads=()=>{
-    const q=loadQ();if(q){q.state='paused';saveQ(q);}
+    const q=loadQ();if(q){q.seen=shown(q);q.state='paused';saveQ(q);}
     worker?.then(()=>ask({type:'pause'})).catch(()=>{});
     pill.say('Paused. Everything kept so far stays.',{action:'Resume',onAction:resumeDownloads});tell();
   };
@@ -1220,9 +1235,9 @@
   // whole library shows all of it (what is kept plus what is left), never
   // only the part still to come.
   const enqueue=(jobs,label,kept=0)=>{
-    const q=loadQ()||{state:'running',jobs:[],label,pages:kept,done:kept};
+    const q=loadQ()||{state:'running',jobs:[],label,size:kept,got:kept,seen:kept};
     if(q.jobs.length)q.label='your downloads';
-    for(const j of jobs)if(!q.jobs.some(x=>x.key===j.key)){q.jobs.push(j);q.pages+=j.pages;}
+    for(const j of jobs)if(!q.jobs.some(x=>x.key===j.key)){q.jobs.push(j);q.size+=j.bytes;}
     q.state='running';q.retries=0;saveQ(q);runDownloads();tell();
   };
   async function runDownloads(){
@@ -1236,14 +1251,14 @@
       await worker;
       const q=loadQ();if(!q||q.state!=='running'||dl.running)return;
       const mine=++dl.run;const live=()=>mine===dl.run;
-      dl.running=true;dl.last=Date.now();navigator.storage?.persist?.().catch(()=>{});
+      dl.running=true;dl.last=Date.now();dl.done=0;navigator.storage?.persist?.().catch(()=>{});
       const partial=new Map(),taken=new Set();let painted=false,failure=null;
       const paint=()=>{
         if(painted)return;painted=true;
         requestAnimationFrame(()=>{
           painted=false;const now=loadQ();if(!live()||!now||now.state!=='running')return;
-          dl.pages=now.pages;dl.done=Math.min(now.pages,now.done+[...partial.values()].reduce((a,b)=>a+b,0));
-          pill.progress(`Keeping ${now.label}`,dl.done,dl.pages,{action:'Pause',onAction:pauseDownloads});tell();
+          dl.done=Math.min(now.size,Math.max(now.seen,now.got+[...partial.values()].reduce((a,b)=>a+b,0)));
+          pill.progress(`Keeping ${now.label}`,dl.done,now.size,{action:'Pause',onAction:pauseDownloads});tell();
         });
       };
       paint();
@@ -1251,7 +1266,7 @@
         for(;;){
           const cur=loadQ();if(!live()||!cur||cur.state!=='running'||failure)return;
           const job=cur.jobs.find(j=>!taken.has(j.key));if(!job)return;taken.add(job.key);
-          const onPage=d=>{if(!live())return;dl.last=Date.now();partial.set(job.key,Math.min(job.pages,d));paint();};
+          const onPage=(d,of,bytes=job.bytes*d/job.pages)=>{if(!live())return;dl.last=Date.now();partial.set(job.key,Math.min(job.bytes,bytes));paint();};
           try{
             if(job.work){
               try{await ask({type:'save-work',work:job.work,books:job.books},onPage);}
@@ -1260,7 +1275,7 @@
             for(const b of job.books||[job])storage.set(keptKey(b.base),String(b.total));
             if(!live())return;
             const after=loadQ();
-            if(after){after.jobs=after.jobs.filter(j=>j.key!==job.key);after.done=Math.min(after.pages,after.done+job.pages);after.retries=0;saveQ(after);}
+            if(after){after.jobs=after.jobs.filter(j=>j.key!==job.key);after.got=Math.min(after.size,after.got+job.bytes);after.seen=Math.max(after.seen,Math.min(after.size,dl.done));after.retries=0;saveQ(after);}
           }catch(err){failure=failure||err;}
           finally{partial.delete(job.key);paint();}
         }
@@ -1278,22 +1293,30 @@
           if(q2.retries<=3){saveQ(q2);setTimeout(runDownloads,4000*q2.retries);}
           else{q2.state='paused';q2.why='Something kept interrupting the download. What was kept so far stays; press Resume to carry on.';saveQ(q2);pill.say(q2.why,{action:'Resume',onAction:resumeDownloads});}
         }
-      }else if(!failure&&q2&&q2.state==='running')setTimeout(runDownloads,0);  // more was added meanwhile
+      }else if(q2&&q2.state==='running')setTimeout(runDownloads,0);  // more was added meanwhile, or it was paused and resumed at once
       tell();
     };
     // One tab downloads at a time; the others just show it.
     // A run the phone froze in the background can be dropped (see below);
     // dropping it also lets go of the lock so a fresh run can start.
     const guarded=()=>Promise.race([go(),new Promise(resolve=>{dl.stop=resolve;})]);
-    if(navigator.locks?.request)navigator.locks.request('shastralaya-downloads',{ifAvailable:true},lock=>lock?guarded():null);
-    else guarded();
+    // Waiting for the lock, rather than giving up when it is taken, lets a run
+    // that is just ending hand over, and another tab carry on if this one closes.
+    if(!navigator.locks?.request){guarded();return;}
+    if(dl.waiting)return;
+    dl.waiting=true;
+    navigator.locks.request('shastralaya-downloads',()=>{dl.waiting=false;return guarded();}).catch(()=>{dl.waiting=false;});
   }
+  const restartDownloads=()=>{dl.run++;dl.running=false;dl.stop?.();dl.stop=null;runDownloads();};
+  // The browser may stop the worker in the middle of a download, and then no
+  // answer ever comes: after a silent minute the run starts afresh.
+  setInterval(()=>{if(dl.running&&loadQ()?.state==='running'&&navigator.onLine!==false&&Date.now()-dl.last>60000)restartDownloads();},10000);
   // Phones freeze a page and may stop its worker while the browser is in the
   // background. Coming back, a run that has gone quiet is started afresh: it
   // carries on from what is kept and the count stays on the whole download.
   document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState!=='visible')return;
-    if(dl.running&&Date.now()-dl.last>8000){dl.run++;dl.running=false;dl.stop?.();dl.stop=null;runDownloads();}
+    if(dl.running&&Date.now()-dl.last>8000)restartDownloads();
     else if(!dl.running&&loadQ()?.state==='running')runDownloads();
     tell();
   });
@@ -1381,7 +1404,7 @@
     const sourceClear=page.querySelector('[data-source-clear]');
     const pauseRow=page.querySelector('[data-offline-pause-row]');
     page.querySelector('[data-offline-cancel]')?.addEventListener('click',()=>{cancelDownloads();status.textContent='Download cancelled. What was kept so far stays.';refresh();});
-    const jobOf=it=>({key:it.base,base:it.base,total:it.total,title:it.title,pages:it.total+1});
+    const jobOf=it=>({key:it.base,base:it.base,total:it.total,title:it.title,pages:it.total+1,bytes:it.bytes});
     // Room on this device for a download, as the browser reports it.
     const roomFor=async need=>{
       try{const est=await navigator.storage?.estimate?.();if(!est||!est.quota)return {ok:true};
@@ -1493,18 +1516,18 @@
       const jobs=[];
       const gita=todo.filter(it=>it.base.startsWith('/gita/'));
       if(gita.length>1&&gita.every(it=>!it.have.length)&&gita.length===items.filter(it=>it.base.startsWith('/gita/')).length)
-        jobs.push({key:'work:gita',work:'gita',title:'Bhagavad Gītā',books:gita.map(it=>({base:it.base,total:it.total})),pages:gita.reduce((n,it)=>n+it.total+1,0)});
+        jobs.push({key:'work:gita',work:'gita',title:'Bhagavad Gītā',books:gita.map(it=>({base:it.base,total:it.total})),pages:gita.reduce((n,it)=>n+it.total+1,0),bytes:gita.reduce((n,it)=>n+it.bytes,0)});
       for(const it of todo)if(!jobs[0]?.books?.some(b=>b.base===it.base))jobs.push(jobOf(it));
       status.textContent=`About ${fmt(need)} to download${room.free?`; ${fmt(room.free)} free for Śāstrālaya on this device`:''}.`;
-      const kept=items.filter(it=>isWhole(it.have,it.total)).reduce((n,it)=>n+it.total+1,0);
+      const kept=items.filter(it=>isWhole(it.have,it.total)).reduce((n,it)=>n+it.bytes,0);
       enqueue(jobs,'the library',kept);
     });
     dl.watchers.add(()=>{
       if(!checked){if(!dl.running)refresh();return;}
       const q=loadQ();
       if(pauseRow)pauseRow.hidden=!q;
-      if(q?.state==='running'){allButton.disabled=false;allButton.textContent='Pause';status.textContent=`Keeping ${q.label} · ${Math.min(q.pages,Math.max(dl.done,q.done)).toLocaleString()} of ${q.pages.toLocaleString()} pages`;lock(true);}
-      else if(q){allButton.disabled=false;allButton.textContent='Resume';status.textContent=q.why||`Paused at ${Math.min(q.done,q.pages).toLocaleString()} of ${q.pages.toLocaleString()} pages. Resume whenever you like; nothing kept is lost.`;lock(false);}
+      if(q?.state==='running'){allButton.disabled=false;allButton.textContent='Pause';status.textContent=`Keeping ${q.label} · ${amount(shown(q),q.size)}`;lock(true);}
+      else if(q){allButton.disabled=false;allButton.textContent='Resume';status.textContent=q.why||`Paused at ${amount(shown(q),q.size)}. Resume whenever you like; nothing kept is lost.`;lock(false);}
       if(!dl.running){lock(Boolean(q&&q.state==='running'));refresh();}
     });
     page.addEventListener('click',async event=>{

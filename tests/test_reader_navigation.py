@@ -78,6 +78,20 @@ class ReadingNavigationTests(unittest.TestCase):
         self.assertIn('BOOK_BASE.test(data.base)', sw)
         self.assertIn('total > BOOK_LIMIT', sw)
 
+    def test_downloads_count_bytes_and_carry_on(self):
+        js = (ROOT / 'src/assets/app.js').read_text(encoding='utf-8')
+        sw = (ROOT / 'src/sw.js').read_text(encoding='utf-8')
+        # Progress is in bytes, and a queue saved by an older release converts.
+        self.assertIn('share.set(u, part.bytes / part.count)', sw)
+        self.assertIn('if(!Number.isFinite(q.size))', js)
+        # One limit on open files, whatever number of books is asked for.
+        self.assertIn('filesOpen >= FILE_LANES', sw)
+        # Pausing ends open requests, and forgets them first, so resuming at
+        # once starts afresh instead of joining a job that is ending.
+        self.assertIn('underway.clear(); stopping.abort();', sw)
+        # A run waits for the lock, so resuming never silently does nothing.
+        self.assertNotIn('ifAvailable', js)
+
     def test_kept_pages_open_from_device_and_announce_updates(self):
         js = (ROOT / 'src/assets/app.js').read_text(encoding='utf-8')
         sw = (ROOT / 'src/sw.js').read_text(encoding='utf-8')

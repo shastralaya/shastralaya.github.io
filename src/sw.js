@@ -16,7 +16,7 @@
  *   of their size) and unpacked when read; a page unpacks in well under a
  *   millisecond. Browsers without (De)CompressionStream store them as they are.
  * - Long downloads can be paused at any moment ('pause'); every page kept
- *   so far stays, and a resumed download skips them.
+ *   so far stays, and a resumed download carries on from them.
  * No analytics, no third-party requests, nothing leaves the browser.
  */
 'use strict';
@@ -53,31 +53,66 @@ function plain(hit) {
     {status: 200, headers: {'Content-Type': hit.headers.get('Content-Type') || 'text/html; charset=utf-8'}});
 }
 
-// Pausing: every long job notes the pause count when it starts and stops at
-// the next page once it changes. What was stored before that stays.
-let pauses = 0;
+// Pausing: every long job holds the stop signal that was current when it
+// started. Pausing fires it, which ends the job's open requests at once and
+// stops it before its next step. What was stored before that stays.
 const PAUSED = 'Paused';
+let stopping = new AbortController();
+function stopJobs() { underway.clear(); stopping.abort(); stopping = new AbortController(); }
 function guard() {
-  const mine = pauses;
-  return () => { if (pauses !== mine) throw new Error(PAUSED); };
+  const {signal} = stopping;
+  const alive = () => { if (signal.aborted) throw new Error(PAUSED); };
+  alive.signal = signal;
+  return alive;
+}
+const always = () => {};  // For work that pausing does not stop.
+
+// Whole books being kept now. A download carries on in the worker when the
+// reader moves to another page; the new page asks for the same books, and
+// joins what is under way instead of fetching it a second time.
+const underway = new Map();
+function join(key, progress, start) {
+  let job = underway.get(key);
+  if (!job) {
+    job = {told: new Set(), last: null};
+    const tell = (...args) => { job.last = args; for (const f of job.told) f(...args); };
+    const mine = job;
+    job.work = start(tell).finally(() => { if (underway.get(key) === mine) underway.delete(key); });
+    underway.set(key, job);
+  }
+  job.told.add(progress);
+  if (job.last) progress(...job.last);
+  return job.work;
+}
+
+// Book files come this many at a time over everything being kept, so many
+// small books fill the connection and big ones do not crowd it.
+const FILE_LANES = 12;
+let filesOpen = 0;
+const fileQueue = [];
+async function inLane(alive, job) {
+  if (filesOpen >= FILE_LANES) await new Promise(resolve => fileQueue.push(resolve));
+  else filesOpen++;
+  try { alive(); return await job(); }
+  finally { const next = fileQueue.shift(); next ? next() : filesOpen--; }
 }
 // A connection that goes quiet is given up after this long and tried again,
 // so one stuck request cannot hold a whole download still.
 const STALL_MS = 20000;
 const STALLED = 'The connection stalled';
-async function fetchLive(url, onChunk, init = {}) {
+async function fetchLive(url, onChunk, init = {}, alive = always) {
   const ctrl = new AbortController();
+  const stop = () => ctrl.abort();
+  alive.signal?.addEventListener('abort', stop);
   let timer = 0;
   const arm = () => { clearTimeout(timer); timer = setTimeout(() => ctrl.abort(), STALL_MS); };
   arm();
   try {
     const response = await fetch(url, {credentials: 'same-origin', ...init, signal: ctrl.signal});
     if (!response.ok) throw new Error(`${url}: ${response.status}`);
-    if (!onChunk) {
-      // Small files: read whole, still within the stall limit.
-      const blob = await response.blob();
-      return new Response(blob, {headers: {'Content-Type': response.headers.get('Content-Type') || 'application/octet-stream'}});
-    }
+    // Small files are gathered and handed back whole. The limit is on
+    // silence, not on the whole file: a slow file that still moves is fine.
+    const gathered = onChunk ? null : [];
     const reader = response.body.getReader();
     try {
       for (;;) {
@@ -85,14 +120,18 @@ async function fetchLive(url, onChunk, init = {}) {
         const {done, value} = await reader.read();
         clearTimeout(timer);
         if (done) break;
-        await onChunk(value);
+        if (gathered) gathered.push(value); else await onChunk(value);
       }
     } catch (err) { reader.cancel().catch(() => {}); throw err; }
-    return response;
+    return gathered ? new Response(new Blob(gathered), {headers: {'Content-Type': response.headers.get('Content-Type') || 'application/octet-stream'}}) : response;
   } catch (err) {
+    alive();
     if (ctrl.signal.aborted && !(err && err.message === PAUSED)) throw new Error(STALLED);
     throw err;
-  } finally { clearTimeout(timer); }
+  } finally {
+    clearTimeout(timer);
+    alive.signal?.removeEventListener('abort', stop);
+  }
 }
 const SOURCES = 'shastralaya-sources-v1';
 const SOURCE_URL = /^\/downloads\/[a-z0-9-]+\.(?:txt|json)$/;
@@ -316,12 +355,12 @@ async function searchFileFor(base) {
   return entry && SEARCH_FILE.test(entry.file) ? entry.file : null;
 }
 
-async function keep(cacheName, url) {
+async function keep(cacheName, url, alive = always) {
   const cache = await caches.open(cacheName);
   if (await cache.match(url)) return;
   const seen = await caches.match(url);
   if (seen) { await cache.put(url, seen); return; }
-  const response = await fetchLive(url);
+  const response = await inLane(alive, () => fetchLive(url, null, {}, alive));
   // Source files stay exactly as they are; pages and indexes are compressed.
   await (cacheName === SOURCES ? cache.put(url, response) : store(cache, url, response));
   if (cacheName === BOOKS) noteKept(url, true);
@@ -362,7 +401,7 @@ async function unpackPart(part, expected, cache, onPage, alive) {
   let pending = new Uint8Array(0), head = null, i = 0;
   const writes = [];
   const take = n => { const out = pending.slice(0, n); pending = pending.subarray(n); return out; };
-  await fetchLive(part.file, async chunk => {
+  await inLane(alive, () => fetchLive(part.file, async chunk => {
     alive();
     const joined = new Uint8Array(pending.length + chunk.length);
     joined.set(pending); joined.set(chunk, pending.length); pending = joined;
@@ -384,7 +423,7 @@ async function unpackPart(part, expected, cache, onPage, alive) {
     }
     // Hold no more than a few stores at once, so memory stays small.
     if (writes.length > 24) await Promise.all(writes.splice(0));
-  });
+  }, {}, alive));
   await Promise.all(writes);
   if (!head || i !== head.pages.length || pending.length) throw new Error('The download was cut short');
   alive();
@@ -445,8 +484,15 @@ async function savePacked(entry, urls, progress, alive) {
   const current = await keptParts();
   const kept = await keptSet();
   for (const u of staleUrls(entry, urls, current)) kept.delete(u);
-  let done = urls.filter(u => kept.has(u)).length;
-  progress?.(done, urls.length);
+  // Progress is told in pages and in bytes. Pages differ a great deal in
+  // size, so each counts for its share of the part it comes in.
+  let done = 0, bytes = 0;
+  const share = new Map();
+  for (const part of entry.parts)
+    for (const u of urls.slice(part.first, part.first + part.count)) share.set(u, part.bytes / part.count);
+  const count = u => { done++; bytes += share.get(u) || 0; };
+  for (const u of urls) if (kept.has(u)) count(u);
+  progress?.(done, urls.length, bytes);
   const todo = [];
   for (const part of entry.parts) {
     const slice = urls.slice(part.first, part.first + part.count);
@@ -461,7 +507,7 @@ async function savePacked(entry, urls, progress, alive) {
     while (next < todo.length) {
       alive();
       const [part, slice] = todo[next++];
-      await unpackRetrying(part, slice, cache, url => { if (!kept.has(url)) { kept.add(url); progress?.(++done, urls.length); } }, alive);
+      await unpackRetrying(part, slice, cache, url => { if (!kept.has(url)) { kept.add(url); count(url); progress?.(done, urls.length, bytes); } }, alive);
       await markPart(part.file);
     }
   };
@@ -470,13 +516,13 @@ async function savePacked(entry, urls, progress, alive) {
 
 // Pages not in a pack (single chapters, or an old pack list) are fetched
 // several at a time, never fewer because the connection looks slow.
-async function keepMany(urls, progress, alive = () => {}, lanes = 8) {
+async function keepMany(urls, progress, alive = always, lanes = 8) {
   let next = 0, done = 0;
   const lane = async () => {
     while (next < urls.length) {
       alive();
       const url = urls[next++];
-      await keep(BOOKS, url);
+      await keep(BOOKS, url, alive);
       progress?.(++done, urls.length);
     }
   };
@@ -495,9 +541,9 @@ function catchUpSearch() {
   })().catch(() => {}).finally(() => { catchingUp = null; }));
 }
 
-async function keepSearch(base) {
+async function keepSearch(base, alive) {
   const file = await searchFileFor(base);
-  if (file) await keep(SEARCH, file);
+  if (file) await keep(SEARCH, file, alive);
 }
 
 const fatal = err => err && (err.message === PAUSED || /quota/i.test(String((err.name || '') + err.message)));
@@ -505,6 +551,10 @@ const fatal = err => err && (err.message === PAUSED || /quota/i.test(String((err
 async function saveBook(base, total, pages, progress, lanes) {
   const alive = guard();
   const urls = bookUrls(base, total, pages);
+  // A whole book also brings its search index, alongside its pages: a small
+  // book then takes one wait on the connection, not two.
+  const search = pages ? null : keepSearch(base, alive);
+  search?.catch(() => {});  // Reported below, once the pages are in.
   let packed = false;
   if (!pages) {
     const index = await packIndex();
@@ -525,8 +575,7 @@ async function saveBook(base, total, pages, progress, lanes) {
       if (n && Number(n[1]) > total) { await cache.delete(path); noteKept(path, false); }
     }
   }
-  // A whole book also brings its search index.
-  if (!pages) await keepSearch(base);
+  await search;
 }
 
 // Every version of one work in one download (the Gītā and its explanations).
@@ -536,7 +585,7 @@ async function saveWork(work, totals, progress) {
   const entry = index?.works?.[work];
   if (!entry || !Array.isArray(entry.bases) || !entry.bases.every(b => typeof b === 'string' && BOOK_BASE.test(b) && Number.isSafeInteger(totals?.[b]))) throw new Error('No pack for this work');
   await savePacked(entry, entry.bases.flatMap(b => bookUrls(b, totals[b])), progress, alive);
-  for (const base of entry.bases) await keepSearch(base);
+  for (const base of entry.bases) await keepSearch(base, alive);
   return {bases: entry.bases};
 }
 
@@ -598,19 +647,22 @@ function validBook(data) {
 }
 
 async function handle(data, port) {
-  const progress = (done, of) => port?.postMessage({type: 'progress', done, of});
+  const progress = (done, of, bytes) => port?.postMessage({type: 'progress', done, of, bytes});
   if (data.type === 'save-book' || data.type === 'remove-book') {
     const book = validBook(data);
     if (!book) throw new Error('Not a book in this library');
-    if (data.type === 'save-book') await saveBook(book.base, book.total, book.pages, progress, Number(data.lanes) || 8);
+    if (data.type === 'save-book') {
+      const start = tell => saveBook(book.base, book.total, book.pages, tell, Number(data.lanes) || 8);
+      await (book.pages ? start(progress) : join(`${book.base} ${book.total}`, progress, start));
+    }
     else await removeBook(book.base, book.total, book.pages);
   } else if (data.type === 'save-work') {
     if (typeof data.work !== 'string' || !/^[a-z-]+$/.test(data.work)) throw new Error('Not a work in this library');
     const totals = {};
     for (const b of Array.isArray(data.books) ? data.books.map(validBook).filter(Boolean) : []) totals[b.base] = b.total;
-    return saveWork(data.work, totals, progress);
+    return join(`work ${data.work}`, progress, tell => saveWork(data.work, totals, tell));
   } else if (data.type === 'pause') {
-    pauses++;
+    stopJobs();
   } else if (data.type === 'save-source' || data.type === 'remove-source') {
     if (typeof data.url !== 'string' || !SOURCE_URL.test(data.url)) throw new Error('Not a source file');
     if (data.type === 'save-source') await keep(SOURCES, data.url);
