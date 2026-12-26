@@ -88,6 +88,3503 @@
       "base": "/gita/swarupananda/"
     },
     {
+      "slug": "gita-mahadeva-sastri",
+      "title": "Bhagavad Gītā, with Śaṅkara’s commentary",
+      "work": "Bhagavad Gītā",
+      "translator": "A. Mahadeva Sastri",
+      "version": "A. Mahadeva Sastri",
+      "version_detail": "English · each verse, with Śaṅkara’s commentary",
+      "byline": "with the commentary of Śaṅkara, in the English of A. Mahadeva Sastri",
+      "description": "Every verse in Sanskrit, then A. Mahadeva Sastri’s English of it, then his English of Śaṅkara’s Gītā-bhāṣya. Śaṅkara begins his comments at 2.10. The translator’s footnotes, many from Ānandagiri (marked A), follow each verse.",
+      "kind": "Translation and commentary",
+      "source_type": "git",
+      "edition": "A. Mahadeva Sastri (tr.), The Bhagavad-Gita, with the Commentary of Sri Sankaracharya, Mysore: G. T. A. Printing Works, 1901.",
+      "page_note": "The English was typed from a scan of the printed book by a machine and may hold typing errors; it is shown as the digital text has it. Where only a verse’s translation stands, the digital text has no comment on it.",
+      "repo": "vishvAsa/mahAbhAratam",
+      "upstream_commit": "33bd9c89150d43b3293b5a59112b11d6da6843a6",
+      "files": [
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/_index.md",
+          "git_blob_sha1": "28c1b3273f75b4f70dea9ed6eed4b7759758ddea",
+          "bytes": 2095498
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/01_dharmaxetre.md",
+          "git_blob_sha1": "a720b9c14574d8a5c50f058d02a366b1ac91152b",
+          "bytes": 219143
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/02_dRShTvA_tu.md",
+          "git_blob_sha1": "b5a6271ea6930af5a8e89751ce36f17cd63842e0",
+          "bytes": 115006
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/03_pashyaitAm.md",
+          "git_blob_sha1": "3100d04c25a69da00666ccf0f837cf4b320ba49f",
+          "bytes": 100816
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/04_atra_shUrA.md",
+          "git_blob_sha1": "eb54e2b256cc8e6d2589f0716c53dea78a32f5c8",
+          "bytes": 86998
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/05_dhRShTaketushchek.md",
+          "git_blob_sha1": "731d4ae04819678a532f46d4d8c8cf4a6305710b",
+          "bytes": 43548
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/06_yudhAmanyushcha_v.md",
+          "git_blob_sha1": "c0eb6eb37009aed5db52cb6a5058d129deff54fe",
+          "bytes": 45555
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/07_asmAkan_tu.md",
+          "git_blob_sha1": "b2aa64e56d9ac0cb57f14b6d8a99a3103ae6bdf9",
+          "bytes": 88844
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/08_bhavAnbhIShmashch.md",
+          "git_blob_sha1": "56eb7a98304303333e77d470c74b7a8c4cf6fee6",
+          "bytes": 57181
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/09_anye_cha.md",
+          "git_blob_sha1": "6fb02b0fbca36a9bfa5de6f1f6b69ee7ee9291bc",
+          "bytes": 59110
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/10_aparyAptan_tadasm.md",
+          "git_blob_sha1": "cad0e2456725a2281020e715b1bdd1450bbe861a",
+          "bytes": 94994
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/11_ayaneShu_cha.md",
+          "git_blob_sha1": "d0ca2b9fd8d87dd83bc9c8c189a4bad19fe73295",
+          "bytes": 91796
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/12_tasya_sanjanayanh.md",
+          "git_blob_sha1": "b7dc650e374dd113c8899c83a39908721587e455",
+          "bytes": 95324
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/13_tataH_shankhAshch.md",
+          "git_blob_sha1": "5294095ad77f8fac4a977858bc389f3e4233346e",
+          "bytes": 54149
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/14_tataH_shvetairhay.md",
+          "git_blob_sha1": "29db44a42a938ff59898db8109822bacbc0f741a",
+          "bytes": 82052
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/15_pAnchajanyaM_hRSh.md",
+          "git_blob_sha1": "1b71d4492507ebcaf7b0572c80f3571fd3a2a288",
+          "bytes": 70173
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/16_anantavijayaM_rAj.md",
+          "git_blob_sha1": "f46808c3f81069f648700efafe58bbd93ce093bf",
+          "bytes": 49616
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/17_kAshyashcha_param.md",
+          "git_blob_sha1": "efa927e850ec953ee11f5f37eb2b7c15c69fb425",
+          "bytes": 74946
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/18_drupado_draupadey.md",
+          "git_blob_sha1": "4353c3013b760b8cbf3df5b47f90c3dee5c4761b",
+          "bytes": 37181
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/19_sa_ghoSho.md",
+          "git_blob_sha1": "52347c486fe72b169e93a0a3f02281fb7b12139e",
+          "bytes": 138713
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/20_atha_vyavasthitAn.md",
+          "git_blob_sha1": "4c60ff0f1af61456a86165df0d768f3e3349c212",
+          "bytes": 101361
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/23_yotsyamAnAnavexe-.md",
+          "git_blob_sha1": "f0944bbdaf47e7231378814a91c9b8a6e5717202",
+          "bytes": 51704
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/24_evamukto_hRShIkes.md",
+          "git_blob_sha1": "271ddb6725fa15d4e892840623efb61bfad0942f",
+          "bytes": 82685
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/26_tatrApashyatsthit.md",
+          "git_blob_sha1": "2c721d2688d65600a35009eb30aaad7c370303b6",
+          "bytes": 80403
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/28_kRpayA_parayA-.av.md",
+          "git_blob_sha1": "c3d4d63b12330aec93155c8ee38c7e5940cc4026",
+          "bytes": 97233
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/29_sIdanti_mama.md",
+          "git_blob_sha1": "ab1379beda6ca1bf10368106fc38ec2c74154d49",
+          "bytes": 28035
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/30_gANDIvaM_sraMsate.md",
+          "git_blob_sha1": "09b92822a7c3e79c801b50f9258fd06dd75707a5",
+          "bytes": 46791
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/31_nimittAni_cha.md",
+          "git_blob_sha1": "ba8a3956dcc8b0a004579d8094fb2f9860b24fd6",
+          "bytes": 81113
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/32_na_kAnxe.md",
+          "git_blob_sha1": "a7da1268bf473d4db491ab777a1e1afc12bfa284",
+          "bytes": 81961
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/33_yeShAmarthe_kAnxi.md",
+          "git_blob_sha1": "7486327800b0b0acd2731669169caee99fd0fcd7",
+          "bytes": 46310
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/35_etAnna_hantumichC.md",
+          "git_blob_sha1": "2e047d211d7bdf12767b1f6cb67854868ea95305",
+          "bytes": 47015
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/36_nihatya_dhArtarAS.md",
+          "git_blob_sha1": "df0734db29101815ad621365ba437e73e671a664",
+          "bytes": 100033
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/37_tasmAnnArhA_vayam.md",
+          "git_blob_sha1": "67fa4e7e8a52713ea585216ac86f0b549848d263",
+          "bytes": 57534
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/38_yadyapyete_na.md",
+          "git_blob_sha1": "5e62475aee07834f52c5d1f3acf73b5fc260a0d6",
+          "bytes": 65573
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/40_kulaxaye_praNashy.md",
+          "git_blob_sha1": "ebe85ded4675d802354b1800d7405291a57b4530",
+          "bytes": 52154
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/41_adharmAbhibhavAtk.md",
+          "git_blob_sha1": "01a6babd05ba0f5501a51adfff192e30e4ac69ba",
+          "bytes": 51800
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/42_sankaro_narakAyai.md",
+          "git_blob_sha1": "9c314dcfc40f3c2fc8337f4bfb151225dad94825",
+          "bytes": 56608
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/43_doShairetaiH_kula.md",
+          "git_blob_sha1": "c19c00089d6f6d63022b47f3495d89ef429bafa6",
+          "bytes": 41711
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/44_utsannakuladharmA.md",
+          "git_blob_sha1": "cff46172da61482f047e883eb159683b3e1a8ba7",
+          "bytes": 45572
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/45_aho_bata.md",
+          "git_blob_sha1": "5220c1158d0fb91e1e5eee97ed0724c95ce47705",
+          "bytes": 69078
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/46_yadi_mAmapratIkAr.md",
+          "git_blob_sha1": "7a2e28ed31f20505c3b90374a18a35ed488454c3",
+          "bytes": 67011
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/01_arjuna-viShAda-yogaH/47_evamuktvA-rjunaH.md",
+          "git_blob_sha1": "0418764eb1ba0585801ceae5f2f59e0c011f3f79",
+          "bytes": 103289
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/01_tan_tathA.md",
+          "git_blob_sha1": "e93e99fb1cbd2ab33801a2d99d221d5ae0b823f1",
+          "bytes": 198526
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/02_shrI_bhagavAnuvAc.md",
+          "git_blob_sha1": "f02baced06129d40e5e2fdee79fd3a740e7b770b",
+          "bytes": 114496
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/03_klaibyam_mA.md",
+          "git_blob_sha1": "6cd0c05e02dafa86865bc43fac810a2bfcd267fa",
+          "bytes": 128330
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/04_katham_bhIShmamah.md",
+          "git_blob_sha1": "e361938c1d807f3da9ff055eb48c629ee2a2ee77",
+          "bytes": 127603
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/05_gurUnahatvA_hi.md",
+          "git_blob_sha1": "f484434ebba0fa43237dcc84e8707af1ea61c1c0",
+          "bytes": 141218
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/06_na_chaitadvidmaH.md",
+          "git_blob_sha1": "1532e39f8a50abd1e3bb01c69a4c739d8e155ab2",
+          "bytes": 124973
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/07_kArpaNyadoShopaha.md",
+          "git_blob_sha1": "61a7a08d5bd47e2a0ee4c012930b96346529ae0c",
+          "bytes": 249470
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/08_na_hi.md",
+          "git_blob_sha1": "82156b64eb82376347aded02e1c73fb689b10202",
+          "bytes": 171454
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/09_evamuktvA_hRShIke.md",
+          "git_blob_sha1": "20d9cfba82ae782bbcfa214c72c13b36a8f0001d",
+          "bytes": 92431
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/10_tamuvAcha_hRShIke.md",
+          "git_blob_sha1": "a3eb3b67b8eb266e40df875d48b36bbc7a5fce1f",
+          "bytes": 546161
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/11_shrI_bhagavAnuvAc.md",
+          "git_blob_sha1": "9bfcc8ade338109198a9c1b3330e9f304691675b",
+          "bytes": 428095
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/12_na_tvevAham.md",
+          "git_blob_sha1": "7c95f131c83b01db6e63af5a6363cdfee69602b2",
+          "bytes": 764279
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/13_dehino-sminyathA_.md",
+          "git_blob_sha1": "ac68fdbeca4ac277a2d512170d9d453a8cabab7c",
+          "bytes": 495656
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/14_mAtrAsparshAstu.md",
+          "git_blob_sha1": "def01d605f49e457b51a24734e4af5e0641eafea",
+          "bytes": 412747
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/15_yaM_hi.md",
+          "git_blob_sha1": "a9c382f8ad64ff5cdb1c417be93d07480843c377",
+          "bytes": 309616
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/16_nAsato_vidyate.md",
+          "git_blob_sha1": "d03b54f840c39534e097ff29da3e96bb118df55a",
+          "bytes": 640075
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/17_avinAshi_tu.md",
+          "git_blob_sha1": "35f6f0c5a32cc221769e4a51dd5c814920742f0f",
+          "bytes": 396329
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/18_antavanta_ime.md",
+          "git_blob_sha1": "4a97919586b648728d582544e629149f6b1eb8f7",
+          "bytes": 779600
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/19_ya_enam.md",
+          "git_blob_sha1": "64918316524364fae027c3b8360f5f2ec9b521dc",
+          "bytes": 228172
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/20_na_jAyate.md",
+          "git_blob_sha1": "ac60090428c5364e808c11dd9fa704936b32329a",
+          "bytes": 360545
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/21_vedAvinAshinan_ni.md",
+          "git_blob_sha1": "7ff83149246def333e09927361728ad1e0999027",
+          "bytes": 402222
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/22_vAsAMsi_jIrNAni.md",
+          "git_blob_sha1": "5e5548b63f50a75051bc8fe49c31a194bdf41113",
+          "bytes": 177078
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/23_naina~n_Chindanti.md",
+          "git_blob_sha1": "8d503ef262678ba8afe4da0d877d1ec1018bd6e7",
+          "bytes": 152078
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/24_achChedyo-yamadAh.md",
+          "git_blob_sha1": "cfb201b3a472267923cf198e4ba6ad9dadae1dcc",
+          "bytes": 484442
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/25_avyakto-yamachint.md",
+          "git_blob_sha1": "8b8a98795f0c37141f79142989c1e0eb3420ca54",
+          "bytes": 250339
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/26_atha_chainam.md",
+          "git_blob_sha1": "a03d035f4c81ffadf3275d179bb2197ce558aa28",
+          "bytes": 173512
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/27_jAtasya_hi.md",
+          "git_blob_sha1": "74d30998f231cc1b30e8db63801d76397e6b15e5",
+          "bytes": 263192
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/28_avyaktAdIni_bhUtA.md",
+          "git_blob_sha1": "440e0de11e8308702b924e82c75ea9b95d5714c0",
+          "bytes": 260451
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/29_Ashcharyavatpashy.md",
+          "git_blob_sha1": "b1f8cc5e6340743581eb5529eadcdf84a1d8e951",
+          "bytes": 381533
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/30_dehI_nityamavadhy.md",
+          "git_blob_sha1": "67d137735ad288695323701e57b40d5652741723",
+          "bytes": 180090
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/31_svadharmamapi_chA.md",
+          "git_blob_sha1": "97cac62036293d5962ad31440633f5009393e8e7",
+          "bytes": 173556
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/32_yadRchChayA_chopa.md",
+          "git_blob_sha1": "6eca19d4652d129ef38ef5557367f4be9519445c",
+          "bytes": 121915
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/33_atha_chaittvamima.md",
+          "git_blob_sha1": "6bd087d52b0de2f58490c3c4b7a333aa29750c55",
+          "bytes": 105987
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/34_akIrti~n_chApi.md",
+          "git_blob_sha1": "46dace94ab6e8879bf30c457fcdd6367872a74dc",
+          "bytes": 116495
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/35_bhayAdraNAduparat.md",
+          "git_blob_sha1": "9e1028397f4e4c892a01168c7e7860a2f36488d7",
+          "bytes": 96186
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/36_avAchyavAdAMshcha.md",
+          "git_blob_sha1": "b7cbe68133fea561bb26c2c793f125f33bb44678",
+          "bytes": 98029
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/37_hato_vA.md",
+          "git_blob_sha1": "9a0da6706fe4252550ca16a020b966ef6355a788",
+          "bytes": 145437
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/38_sukhaduHkhe_same.md",
+          "git_blob_sha1": "f1c42e120722cc85be4c7a6f6f0d6018c2454d16",
+          "bytes": 291234
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/39_eShA_te-bhihitA.md",
+          "git_blob_sha1": "91106ff30deda1c3d5cbe4e9c1609ed89ba7496b",
+          "bytes": 301062
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/40_nehAbhikramanAsho.md",
+          "git_blob_sha1": "8f2b5f1c015068093f605bde53c38c851f4fb57a",
+          "bytes": 238961
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/41_vyavasAyAtmikA.md",
+          "git_blob_sha1": "7924d5ea281bdab38aae7f3842bafca9edd36902",
+          "bytes": 240394
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/42_yAmimAm_puShpitAm.md",
+          "git_blob_sha1": "176c3f9ac87480710ff64f0aed273b67b40b393a",
+          "bytes": 212019
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/45_traiguNyaviShayA_.md",
+          "git_blob_sha1": "8827b2c9ba15664cbea9c861a9739d0dcfb92223",
+          "bytes": 294022
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/46_yAvAnartha_udapAn.md",
+          "git_blob_sha1": "47444ea1a0c7102884341f3de6172e0e03ce4d6e",
+          "bytes": 342829
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/47_karmaNyevAdhikAra.md",
+          "git_blob_sha1": "148f65f5d1333b8a909411f322d66cdb34bd89cb",
+          "bytes": 431761
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/48_yogasthaH_kuru.md",
+          "git_blob_sha1": "e8fa2e4e242516303ff3600f5487f3988c6ad23c",
+          "bytes": 261179
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/49_dUreNa_hyavaram.md",
+          "git_blob_sha1": "989b172be2dde14cc0b7e9f2a391d47617ced6ce",
+          "bytes": 204157
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/50_buddhiyukto_jahAt.md",
+          "git_blob_sha1": "86d0fa9c0a392392ad3a15f8fbf87717b1dd2bcd",
+          "bytes": 527330
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/51_karmajam_buddhiyu.md",
+          "git_blob_sha1": "f90c9a340bc417817bf3fa886b02575efb818dbd",
+          "bytes": 149780
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/52_yadA_te.md",
+          "git_blob_sha1": "aac56a810a619bf9d79545cc6de680f5ff1b85e8",
+          "bytes": 299416
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/53_shrutivipratipann.md",
+          "git_blob_sha1": "ec38e7df240ba9e7c9330d4b54d7ded0006d6acd",
+          "bytes": 201702
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/54_sthitaprajnasya_k.md",
+          "git_blob_sha1": "ed9bfbe0c9256ef536d1a66fe737eb1068974014",
+          "bytes": 224091
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/55_shrI_bhagavAnuvAc.md",
+          "git_blob_sha1": "5bdd1f593a0a21a561692183034c4d76140a2acf",
+          "bytes": 306219
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/56_duHkheShvanudvign.md",
+          "git_blob_sha1": "10381cf761ce08cf7629f47ba7567cb0363929c0",
+          "bytes": 180528
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/57_yaH.md",
+          "git_blob_sha1": "cdb23cab84b32accd704f43266628dbc5826253d",
+          "bytes": 137299
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/58_yadA_saMharate.md",
+          "git_blob_sha1": "ed0859799ac16828d9fd63e705e3f018a508208e",
+          "bytes": 113797
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/59_viShayA_vinivarta.md",
+          "git_blob_sha1": "c910e20828491c3843ada8da74f1b03fa5d2dbc4",
+          "bytes": 204109
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/60_yatato_hyapi.md",
+          "git_blob_sha1": "0843c1a1b5553d5b0919e1fc9aa16594afeb2820",
+          "bytes": 146988
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/61_tAni_sarvANi.md",
+          "git_blob_sha1": "cf6f17e553cc9d944dd2b9045e46b4f775410f8b",
+          "bytes": 188067
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/62_dhyAyato_viShayAn.md",
+          "git_blob_sha1": "26d237ea09f13901dc45075bc56f965e42afdd01",
+          "bytes": 156422
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/63_krodhAdbhavati_sa.md",
+          "git_blob_sha1": "58e8b4942f5e7202a36ec7556cef1cc1bfed0e61",
+          "bytes": 134667
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/64_rAgadveShaviyukta.md",
+          "git_blob_sha1": "f827e2128c43ddb6e1baf0df2ce0b0fea9fbdb81",
+          "bytes": 154092
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/65_prasAde_sarvaduHk.md",
+          "git_blob_sha1": "3cfba711316c1a594fd97ba3c48efb265336114d",
+          "bytes": 99255
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/66_nAsti_buddhirayuk.md",
+          "git_blob_sha1": "a84216f164519acb94ea86f74b6b218d8989e4c0",
+          "bytes": 170353
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/67_indriyANAM_hi.md",
+          "git_blob_sha1": "ebb7ab339f076e9e69ed11aa6a1e0adb94c43420",
+          "bytes": 137741
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/68_tasmAdyasya_mahAb.md",
+          "git_blob_sha1": "411490f64ff920ef58d0d1b85165423479143f35",
+          "bytes": 131607
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/69_yA_nishA.md",
+          "git_blob_sha1": "f06b131bf6004e4370f210e1d8ddfc6d304c2e08",
+          "bytes": 308401
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/70_ApUryamANamachala.md",
+          "git_blob_sha1": "c1d7568e314809ef9c9ffa384b7fb7494958af44",
+          "bytes": 213806
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/71_vihAya_kAmAnyaH.md",
+          "git_blob_sha1": "4b59ac30f13fb7a004308c183f3b7018c892caad",
+          "bytes": 142479
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/02_sAnkhya-yogaH_sarva-/72_eShA_brAhmI.md",
+          "git_blob_sha1": "e0805d2ae252b8007ecc12a003b01045989595f1",
+          "bytes": 453494
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/_index.md",
+          "git_blob_sha1": "c2faf75dd3bfc7fcc50daca536ef66e217842bfe",
+          "bytes": 266160
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/01_jyAyasI_chetkarma.md",
+          "git_blob_sha1": "afd96b7829836e3cb0800292e738419cfc3c318f",
+          "bytes": 362708
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/02_vyAmishreNeva_vAk.md",
+          "git_blob_sha1": "42958e56f8bebf311054ad0decc566d349376dce",
+          "bytes": 180742
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/03_shrI_bhagavAnuvAc.md",
+          "git_blob_sha1": "7dc34d5aa8bb11f0460cb4d465e0c49e725e7e26",
+          "bytes": 306712
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/04_na.md",
+          "git_blob_sha1": "7fc7a46026145fc734d17a780befecafdb606e49",
+          "bytes": 369839
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/05_na_hi.md",
+          "git_blob_sha1": "94afd20068452aafa88281c3a784ecce1261fc89",
+          "bytes": 160412
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/06_karmendriyANi_saM.md",
+          "git_blob_sha1": "538882074f1e8d39c3ba78456234a3ed6e9519ee",
+          "bytes": 116991
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/07_yastvindriyANi_ma.md",
+          "git_blob_sha1": "e901d4e336a10b96e7cd9b5713daff5b0d7af149",
+          "bytes": 131752
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/08_niyata~N_kuru.md",
+          "git_blob_sha1": "da7c09d3aff54d01a8c2f24f1b83aa7e96bf28c4",
+          "bytes": 223615
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/09_yajnArthAtkarmaNo.md",
+          "git_blob_sha1": "7a53ca754f1f49e68cfacbddf802d8376b7d9b46",
+          "bytes": 187535
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/10_sahayajnAH_prajAH.md",
+          "git_blob_sha1": "048c31514edf582cfb710253be2c555adb0b0bf3",
+          "bytes": 252457
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/11_devAnbhAvayatAnen.md",
+          "git_blob_sha1": "39a958d9df5b1dc33666b7a5a3452cb55cc5ba65",
+          "bytes": 135052
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/12_iShTAnbhogAnhi_vo.md",
+          "git_blob_sha1": "e0e3078ad8aeb2aa6a0cd7b10d74fbdbf05c25cc",
+          "bytes": 149414
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/13_yajnashiShTAshina.md",
+          "git_blob_sha1": "9a0f5f40267ec4d365548f1ec19499f6614c8760",
+          "bytes": 186399
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/14_annAdbhavanti_bhU.md",
+          "git_blob_sha1": "68590a5bb8dc58edc03f1e3bdd795cf348567380",
+          "bytes": 166759
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/16_evam_pravartitam.md",
+          "git_blob_sha1": "19d74fc75e008a5c13b19c63b2918c37c455e552",
+          "bytes": 207727
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/17_yastvAtmaratireva.md",
+          "git_blob_sha1": "16ea53f8ea1a20cc023994275821822e6c659fad",
+          "bytes": 374996
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/18_naiva_tasya.md",
+          "git_blob_sha1": "1c436cefb8803ad1cccc7a4ccb984cf0007e7657",
+          "bytes": 238821
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/19_tasmAdasaktaH_sat.md",
+          "git_blob_sha1": "e1a725f2385c4d679a6e83939187630f079c2fc4",
+          "bytes": 152600
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/20_karmaNaiva_hi.md",
+          "git_blob_sha1": "61be58fc5c23c2a0f481b0effc401a592adb53b0",
+          "bytes": 291874
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/21_yadyadAcharati.md",
+          "git_blob_sha1": "8434731e692afce844950db7dbacc3eabfa45b8f",
+          "bytes": 132154
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/22_na_me.md",
+          "git_blob_sha1": "4e67f779272d1674bda19a316048277765b0d1e4",
+          "bytes": 141313
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/23_yadi_hyaham.md",
+          "git_blob_sha1": "bafb4939952f166f437bbfe04652e079bf42d676",
+          "bytes": 157634
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/24_utsIdeyurime_lokA.md",
+          "git_blob_sha1": "bfcb3b34669cff1e34c22a57eb944380f216641c",
+          "bytes": 112022
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/25_saktAH_karmaNyavi.md",
+          "git_blob_sha1": "152b45bc9bff36f0dbfd31ff4b3ecc5dcd5f6f58",
+          "bytes": 96001
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/26_na_buddhibhedam.md",
+          "git_blob_sha1": "008bf1719814054115a4e9c29efad999a09dabdf",
+          "bytes": 207485
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/27_prakRteH_kriyamAN.md",
+          "git_blob_sha1": "af20543ae0a03b68503a301db719e666b445577f",
+          "bytes": 170065
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/28_tattvavittu_mahAb.md",
+          "git_blob_sha1": "87afba3455e754530736532c4ae04ab150eb1328",
+          "bytes": 126929
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/29_prakRterguNasammU.md",
+          "git_blob_sha1": "914d279c03a8681bf9bb5cd0f53c387ce3477a8b",
+          "bytes": 185288
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/30_mayi_sarvANi.md",
+          "git_blob_sha1": "8272df16e6e740d8c47b8dcd8e39462b1bfddb89",
+          "bytes": 250182
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/31_ye_me.md",
+          "git_blob_sha1": "73dd2a9483aa49eba7d0f07580d6b278a0a66ff5",
+          "bytes": 143772
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/32_ye_tvetadabhyasUy.md",
+          "git_blob_sha1": "7b4f77876c2cadb47d54f793601113ffadc77afb",
+          "bytes": 152700
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/33_sadRsha~n_cheShTa.md",
+          "git_blob_sha1": "1b260f9026b43d6936b9cb33d0c5d2347193ba33",
+          "bytes": 198990
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/34_indriyasyendriyas.md",
+          "git_blob_sha1": "85c2e367a6206dd40f43ac8780dfe1ec23193c2e",
+          "bytes": 217122
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/35_shreyAnsvadharmo_.md",
+          "git_blob_sha1": "ce4c73a0d45549913e18eed8a295e0fb2e0aca26",
+          "bytes": 221425
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/36_atha_kena.md",
+          "git_blob_sha1": "3c10fe4a963259c1733bb1b27dfff6842e7620e2",
+          "bytes": 171798
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/37_shrI_bhagavAnuvAc.md",
+          "git_blob_sha1": "d626717420c482f80aacf9e490277337c74b981a",
+          "bytes": 233901
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/38_dhUmenAvriyate.md",
+          "git_blob_sha1": "70ab147606280fab23437d84dd2fb3c5fdfe727c",
+          "bytes": 116324
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/39_AvRta~n_jnAnamete.md",
+          "git_blob_sha1": "d43d6a9cdd89124f31e183ada39984c54ffc00cd",
+          "bytes": 166844
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/40_indriyANi_mano.md",
+          "git_blob_sha1": "d4d890fea61f08f572bed2e0d3b3a2d47d6ca1bd",
+          "bytes": 102349
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/41_tasmAttvamindriyA.md",
+          "git_blob_sha1": "ed93e2de1e5058ea52cddf98081baedd8a69e6ea",
+          "bytes": 141485
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/42_indriyANi.md",
+          "git_blob_sha1": "cfac6609145bd7023ca6e55ca97041215a34714c",
+          "bytes": 300772
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/03_karma-yogaH/43_evam_buddheH.md",
+          "git_blob_sha1": "0ad4c1673c27f745ec756bd6bf4cf891ca1a547b",
+          "bytes": 162540
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/_index.md",
+          "git_blob_sha1": "b8c754a201bc7d8a4bf0957a3cc164c03f6059e4",
+          "bytes": 99599
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/01_shrI_bhagavAnuvAc.md",
+          "git_blob_sha1": "b5a2ce81ed4f224d0f307750bc315640fc684816",
+          "bytes": 182910
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/02_evam_paramparAprA.md",
+          "git_blob_sha1": "fa9ea27e7aaaabbeafcca438659c341e462ff2dd",
+          "bytes": 73095
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/03_sa_evAyam.md",
+          "git_blob_sha1": "29649b626ce4d2e9830970f1b1ff8241514a0ea0",
+          "bytes": 97470
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/04_aparam_bhavato.md",
+          "git_blob_sha1": "1da5ec72d0a9abf7b3ee21673f4a042d7fc95795",
+          "bytes": 222937
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/05_shrI_bhagavAnuvAc.md",
+          "git_blob_sha1": "35db1e82c3a4d4bf8f3019e056aaa308872a6ec5",
+          "bytes": 106113
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/06_ajo-pi_sannavyayA.md",
+          "git_blob_sha1": "cc29a900dece3441307725ad04bfec887927c80c",
+          "bytes": 484651
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/07_yadA_yadA.md",
+          "git_blob_sha1": "b8316f7c765cfa8e4f387c915033b81b18584a16",
+          "bytes": 105277
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/08_paritrANAya_sAdhU.md",
+          "git_blob_sha1": "466eb2f7ba069db7f62da2a6fbae1b8d91202bed",
+          "bytes": 199813
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/09_janma_karma.md",
+          "git_blob_sha1": "ddc948e07d613740ca8dc330d37f25c7a50e1fb8",
+          "bytes": 188291
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/10_vItarAgabhayakrod.md",
+          "git_blob_sha1": "8ee3c7f0213b6a05c00e47c691fcf9ac241b21dc",
+          "bytes": 191712
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/11_ye_yathA.md",
+          "git_blob_sha1": "ae9e56d72f112f6478e95a1b6b4523605b510ffb",
+          "bytes": 289922
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/12_kAnxantaH_karmaNA.md",
+          "git_blob_sha1": "44048070fc88fbea634538c86068907e844350f9",
+          "bytes": 209650
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/13_chAturvarNyam_may.md",
+          "git_blob_sha1": "f29bf6e6e9185284958138282266d48354c83da3",
+          "bytes": 270599
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/14_na_mAm.md",
+          "git_blob_sha1": "00627a0fe819c17364348f38cf2a41a8ec2a8009",
+          "bytes": 242956
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/15_eva~n_jnAtvA.md",
+          "git_blob_sha1": "3bd95b4fd88ba104e6feb4bf748413e3cd222305",
+          "bytes": 133554
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/16_ki~N_karma.md",
+          "git_blob_sha1": "6a286f29748bea07a61349205a3fc14123e5829b",
+          "bytes": 165491
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/17_karmaNo_hyapi.md",
+          "git_blob_sha1": "f4ab12c5ca945e5ccabe155a7faf74ed2872cf47",
+          "bytes": 180772
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/18_karmaNyakarma_yaH.md",
+          "git_blob_sha1": "9f723063e026b9913fab539584a882dfcc2328e5",
+          "bytes": 538842
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/19_yasya_sarve.md",
+          "git_blob_sha1": "d45d71952f723fd38da62422dcb27e7a3fee5b3e",
+          "bytes": 196628
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/20_tyaktvA_karmaphal.md",
+          "git_blob_sha1": "ab31f7d3e3cbde5884351a07429ab27d525c5358",
+          "bytes": 159046
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/21_nirAshIryatachitt.md",
+          "git_blob_sha1": "20f41600b7fed7dbe726b618f74184892c455963",
+          "bytes": 261590
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/22_yadRchChAlAbhasan.md",
+          "git_blob_sha1": "f49fc95a622ad4c7bb24333cdbe87d97a6c4539b",
+          "bytes": 157737
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/23_gatasangasya_mukt.md",
+          "git_blob_sha1": "49e51c2bd5d95e5d7fada3d3dd2cba95ae3a4db1",
+          "bytes": 169331
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/24_brahmArpaNam.md",
+          "git_blob_sha1": "7a00a17efc213f27211479ec531e65cc339224a4",
+          "bytes": 388619
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/25_daivamevApare_yaj.md",
+          "git_blob_sha1": "6067c354d60cd15641be99444a93e37488ca3ae3",
+          "bytes": 204459
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/26_shrotrAdInIndriyA.md",
+          "git_blob_sha1": "9adc70bd710fbb392042c107914f57b9353dde36",
+          "bytes": 136559
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/27_sarvANIndriyakarm.md",
+          "git_blob_sha1": "4094a7245cf62bdf5039aaefa26d97653d3b5259",
+          "bytes": 130055
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/28_dravyayajnAstapoy.md",
+          "git_blob_sha1": "a364ed457c13dba3ab4cafa411ffe1151d8be82a",
+          "bytes": 185204
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/29_apAne_juhvati.md",
+          "git_blob_sha1": "9b49fc1638d4aa5fe61479cefed413852e182ef1",
+          "bytes": 179848
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/30_apare_niyatAhArAH.md",
+          "git_blob_sha1": "56946290cc1242249f315f67d59a0e52ee9fd0ac",
+          "bytes": 126284
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/31_yajnashiShTAmRtab.md",
+          "git_blob_sha1": "675a651a16c030fc96cc834e9d52a6393dd94d9f",
+          "bytes": 104922
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/32_evam_bahuvidhA.md",
+          "git_blob_sha1": "8faab2e89f52ea0786a0d9fb0eab703378f4aebc",
+          "bytes": 148788
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/33_shreyAndravyamayA.md",
+          "git_blob_sha1": "69c7f003256e189dcf28bfe3581422df8e1b45c4",
+          "bytes": 186434
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/34_tadviddhi_praNipA.md",
+          "git_blob_sha1": "32ae768dc865d2d7c8cb99e7acab08cb44fb725f",
+          "bytes": 185476
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/35_yajjnAtvA_na.md",
+          "git_blob_sha1": "a5ceb6bd90847e485cd42af7690ce10760a95bc5",
+          "bytes": 195498
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/36_api_chedasi.md",
+          "git_blob_sha1": "38339610215017a0458f300e9e7e3128222d5010",
+          "bytes": 84978
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/37_yathaidhAMsi.md",
+          "git_blob_sha1": "563c7626cda9afe4bd7fd0186e381260b9571d75",
+          "bytes": 128919
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/38_na_hi.md",
+          "git_blob_sha1": "10e5592f6cd8d53821f3986a7e91b1b916b913b3",
+          "bytes": 141876
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/39_shraddhAvA.Nllabh.md",
+          "git_blob_sha1": "2aa7e96ceb551a37827674d22004d34172a1d03a",
+          "bytes": 144247
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/40_ajnashchAshraddad.md",
+          "git_blob_sha1": "dcc42da39c3b6a3289771edabf3bd41a8ff970b1",
+          "bytes": 142055
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/41_yogasannyastakarm.md",
+          "git_blob_sha1": "9e3cbe40fa32e270d3a33e175ee52a442bcfdbc0",
+          "bytes": 127588
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/04_jnAna-yogaH_brahmArp/42_tasmAdajnAnasambh.md",
+          "git_blob_sha1": "15c0a9176f32882ae8c1f6af37dda1d5d301ce32",
+          "bytes": 140490
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/05_karma-saMnyAsa-yogaH/_index.md",
+          "git_blob_sha1": "9edee28aedbb307e1a080fd1e12f5039a60aa188",
+          "bytes": 148945
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/05_karma-saMnyAsa-yogaH/01_sannyAsa~N_karmaN.md",
+          "git_blob_sha1": "67bafcfbaa0f81e9e22ee43963092331828bcdbc",
+          "bytes": 297191
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/05_karma-saMnyAsa-yogaH/02_shrI_bhagavAnuvAc.md",
+          "git_blob_sha1": "a4512d77b5d19cd5b998612ef033926c81446a6e",
+          "bytes": 158735
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/05_karma-saMnyAsa-yogaH/03_jneyaH_sa.md",
+          "git_blob_sha1": "e1d1545f57c6823520fb91302fc9f3892a9ca42c",
+          "bytes": 146212
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/05_karma-saMnyAsa-yogaH/04_sAnkhyayogau_pRth.md",
+          "git_blob_sha1": "627d207659f380651df04a2b8425394aae565003",
+          "bytes": 193957
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/05_karma-saMnyAsa-yogaH/05_yatsAnkhyaiH_prAp.md",
+          "git_blob_sha1": "c87f14698614e58b9010497812bb7c1bfad8d0cc",
+          "bytes": 154983
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/05_karma-saMnyAsa-yogaH/06_sannyAsastu_mahAb.md",
+          "git_blob_sha1": "7ac041622896c5af81287c8848eed074e9c9d82f",
+          "bytes": 170374
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/05_karma-saMnyAsa-yogaH/07_yogayukto_vishudd.md",
+          "git_blob_sha1": "3d90afcb915603c82542d452036922a71b78f977",
+          "bytes": 197378
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/05_karma-saMnyAsa-yogaH/08_naiva_kinchitkaro.md",
+          "git_blob_sha1": "3836b8216a4b1012313fdce290a823ec298e0e62",
+          "bytes": 129867
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/05_karma-saMnyAsa-yogaH/10_brahmaNyAdhAya_ka.md",
+          "git_blob_sha1": "4fd34eed47c7b19b6744c3637a359fedaf04caea",
+          "bytes": 139300
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/05_karma-saMnyAsa-yogaH/11_kAyena_manasA.md",
+          "git_blob_sha1": "b7a5c5147c2fe0ed56519c8881edda8a66cc1c43",
+          "bytes": 102398
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/05_karma-saMnyAsa-yogaH/12_yuktaH_karmaphala.md",
+          "git_blob_sha1": "a8b092cf65e3e64a0a3b9a863a992a4fa38b64af",
+          "bytes": 130550
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/05_karma-saMnyAsa-yogaH/13_sarvakarmANi_mana.md",
+          "git_blob_sha1": "c8913a4d18711bb93233b59e827479e06db4686c",
+          "bytes": 277148
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/05_karma-saMnyAsa-yogaH/14_na_kartRtvam.md",
+          "git_blob_sha1": "2e34372cd78d2b83014b5baec46f1ae72ececfb5",
+          "bytes": 254172
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/05_karma-saMnyAsa-yogaH/15_nAdatte_kasyachit.md",
+          "git_blob_sha1": "61fec0659e7ec9835cb310cdb5588fa248601321",
+          "bytes": 189674
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/05_karma-saMnyAsa-yogaH/16_jnAnena_tu.md",
+          "git_blob_sha1": "696090bc32c9c4715d3facf3e015823ad21d8cbb",
+          "bytes": 218614
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/05_karma-saMnyAsa-yogaH/17_tadbuddhayastadAt.md",
+          "git_blob_sha1": "c1aa718d504b53e573eacc28c6cf37d57d14ec0b",
+          "bytes": 150885
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/05_karma-saMnyAsa-yogaH/18_vidyAvinayasampan.md",
+          "git_blob_sha1": "a4b9d2c7a1d0e1c3945240d7bb0512295a78f6e1",
+          "bytes": 189854
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/05_karma-saMnyAsa-yogaH/19_ihaiva_tairjitaH.md",
+          "git_blob_sha1": "ccbf34da2d20e0fa8b78e013d4d40e877e3ea531",
+          "bytes": 204088
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/05_karma-saMnyAsa-yogaH/20_na_prahRShyetpriy.md",
+          "git_blob_sha1": "90c6f32c4d989dbd634a1f6e0ce81b53bf754e44",
+          "bytes": 177253
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/05_karma-saMnyAsa-yogaH/21_bAhyasparsheShvas.md",
+          "git_blob_sha1": "4e2f9fc6597c3af5cd9f8fb929a2654b58431a5b",
+          "bytes": 130478
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/05_karma-saMnyAsa-yogaH/22_ye_hi.md",
+          "git_blob_sha1": "bdf04585eaa3cb6e6f5d25e084a58cf778f39642",
+          "bytes": 200690
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/05_karma-saMnyAsa-yogaH/23_shaknotIhaiva_yaH.md",
+          "git_blob_sha1": "7068f6e0acde7a31273f851f277735e2d7a03887",
+          "bytes": 173720
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/05_karma-saMnyAsa-yogaH/24_yo-ntaHsukho-ntar.md",
+          "git_blob_sha1": "7b6a11fc859a14d095cfde060c3422b50db08ec3",
+          "bytes": 193845
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/05_karma-saMnyAsa-yogaH/25_labhante.md",
+          "git_blob_sha1": "285c3e1d49359a75eb930ed040ee20cb296352cf",
+          "bytes": 114131
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/05_karma-saMnyAsa-yogaH/26_kAmakrodhaviyuktA.md",
+          "git_blob_sha1": "c9aa4fd839844d8e8830ce610fcc4fe775724cdf",
+          "bytes": 128402
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/05_karma-saMnyAsa-yogaH/27_sparshAnkRtvA.md",
+          "git_blob_sha1": "559b89a3fbc886738e8c716bf47a2b2965b724a6",
+          "bytes": 159737
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/05_karma-saMnyAsa-yogaH/29_bhoktAraM_yajnata.md",
+          "git_blob_sha1": "660375d447b70187260f0d8b1ef9f68c2d2d6522",
+          "bytes": 180653
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/_index.md",
+          "git_blob_sha1": "646187795a439887508cf532a94c201bc43a5a8b",
+          "bytes": 93066
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/01_shrI_bhagavAnuvAc.md",
+          "git_blob_sha1": "8a22da545337b0e487fb5de85fe3869652277334",
+          "bytes": 323110
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/02_yaM_sannyAsamiti.md",
+          "git_blob_sha1": "0ac09b8ea2dee39d2aa036143f5872d9009c8030",
+          "bytes": 190931
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/03_Aruruxormuneryoga.md",
+          "git_blob_sha1": "cadd2232b390d4f7999e00c1acef2dee735abc45",
+          "bytes": 235991
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/04_yadA_hi.md",
+          "git_blob_sha1": "a9e9990b73a6932e2ed9a7b82d9b522a44171c69",
+          "bytes": 193092
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/05_uddharedAtmanA-.a.md",
+          "git_blob_sha1": "c33f9112438c231f09c48332e579ecaa59a344c3",
+          "bytes": 171773
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/06_bandhurAtmA-.atma.md",
+          "git_blob_sha1": "60c413705078cc429f526673c14850e8284bcd46",
+          "bytes": 145391
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/07_jitAtmanaH_prashA.md",
+          "git_blob_sha1": "b6927ca99c4078355b33c68de90b5ab09200c9ab",
+          "bytes": 152316
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/08_jnAnavijnAnatRptA.md",
+          "git_blob_sha1": "0d1d39a0044202afda137e110d6afdba8eabc34d",
+          "bytes": 104216
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/09_suhRnmitrAryudAsI.md",
+          "git_blob_sha1": "bda59f38eb25e1ee1c25e1f794e771120c224833",
+          "bytes": 222361
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/10_yogI_yunjIta.md",
+          "git_blob_sha1": "e8cb69b7c092d6e944dbdf5b117d47381f5fcb4a",
+          "bytes": 134856
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/11_shuchau_deshe.md",
+          "git_blob_sha1": "3a247e9f915f7922104c5e14e631466575264d3d",
+          "bytes": 132099
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/12_tatraikAgram_mana.md",
+          "git_blob_sha1": "1672bedfe6b149ae890fb0a440e227e29850dae3",
+          "bytes": 79147
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/13_sama~N_kAyashirog.md",
+          "git_blob_sha1": "bd153890d84a8e97be8db647d403a6148442a5e2",
+          "bytes": 107820
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/14_prashAntAtmA.md",
+          "git_blob_sha1": "779f4a05c11c5eefc10599279cea6db8dbe55b2a",
+          "bytes": 125713
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/15_yunjannevaM_sadA-.md",
+          "git_blob_sha1": "b6876fd8955f3cd223af33e40f2bcc77422157e9",
+          "bytes": 270811
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/16_nAtyashnatastu_yo.md",
+          "git_blob_sha1": "df7938be29e2c967136e68331e151c4863edc2e7",
+          "bytes": 107933
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/17_yuktAhAravihArasy.md",
+          "git_blob_sha1": "37f4c0b13715ea1dd7909841ace005008bc3ab89",
+          "bytes": 126826
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/18_yadA_viniyatam.md",
+          "git_blob_sha1": "0062f19118297f1330f50db53bfdff71e612f4fc",
+          "bytes": 98477
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/19_yathA_dIpo.md",
+          "git_blob_sha1": "e3fe724d86a9882628311f6eaa04c924193827a7",
+          "bytes": 133923
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/20_yatroparamate_chi.md",
+          "git_blob_sha1": "624690e530c9ca2a6541502bf796c80101b6527e",
+          "bytes": 116244
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/21_sukhamAtyantikaM.md",
+          "git_blob_sha1": "145a39a22f154c3ebf69201490f31cc8f7039090",
+          "bytes": 79353
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/22_yaM_labdhvA.md",
+          "git_blob_sha1": "15a8d6bfecd0ecbf3d5fd1c4d08912a29d5804ba",
+          "bytes": 99330
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/23_taM_vidyAd.md",
+          "git_blob_sha1": "5e5bc5b452d5a3759ee75f9baa70be62590aee25",
+          "bytes": 167787
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/24_sankalpaprabhavAn.md",
+          "git_blob_sha1": "8ecd3e17f103b87b94e4d8d4d87cfabded143e8a",
+          "bytes": 140948
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/25_shanaiH_shanairup.md",
+          "git_blob_sha1": "74026f014bf645ce616151fd9cc8434e27daf2cd",
+          "bytes": 140117
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/26_yato_yato.md",
+          "git_blob_sha1": "b98d4029341e1195b155ddc1c78fe0596a26b727",
+          "bytes": 131955
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/27_prashAntamanasaM_.md",
+          "git_blob_sha1": "67bf5879aed560c59223c2859794878989c7813c",
+          "bytes": 112982
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/28_yunjannevaM_sadA-.md",
+          "git_blob_sha1": "a24bdd881239da6693d2728d677844b520a96300",
+          "bytes": 153953
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/29_sarvabhUtasthamAt.md",
+          "git_blob_sha1": "1474c744af2f601ab09ba6eb7bcf259a9a2d6dce",
+          "bytes": 226583
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/30_yo_mAm.md",
+          "git_blob_sha1": "afb1b6caabe2110a836eb9f353ff83f6bbb8e7a4",
+          "bytes": 165491
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/31_sarvabhUtasthitaM.md",
+          "git_blob_sha1": "727e8a89f044e184d95865018a4f1d680c440836",
+          "bytes": 170182
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/32_Atmaupamyena_sarv.md",
+          "git_blob_sha1": "aad6ef202cac41de658c8cae2f5d44d8caef2334",
+          "bytes": 244332
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/33_yo-yaM_yogastvayA.md",
+          "git_blob_sha1": "5943ed912a01eadc97fb47bfa0561f7338825a44",
+          "bytes": 109222
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/34_chanchalaM_hi.md",
+          "git_blob_sha1": "94081040661f718e2a32d3ce640880b9e1f74cc1",
+          "bytes": 127464
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/35_shrI_bhagavAnuvAc.md",
+          "git_blob_sha1": "88c86c0b7910a92a1dfe0654a3add50d372ef279",
+          "bytes": 181457
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/36_asaMyatAtmanA_yog.md",
+          "git_blob_sha1": "bc5eb5a52f4925127ef1fed0ecb45a761ef5e07c",
+          "bytes": 144687
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/37_ayatiH_shraddhayo.md",
+          "git_blob_sha1": "cce76e243eefb2da9a7d20f6921b383511e8a3eb",
+          "bytes": 158085
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/38_kachchinnobhayavi.md",
+          "git_blob_sha1": "d6e639886d01f05f0bf4f7496bd5232c0b934181",
+          "bytes": 103066
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/39_etanme_saMshayam.md",
+          "git_blob_sha1": "56ee445d04d58dbd97a56d6b4910d240774dfcad",
+          "bytes": 95115
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/40_shrI_bhagavAnuvAc.md",
+          "git_blob_sha1": "94adbc1018c48d72740722ab06e1b48622f36ae1",
+          "bytes": 139344
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/42_athavA_yoginAmeva.md",
+          "git_blob_sha1": "3f1c9c9554aacb251e5cdf369dd4714ec99f5b49",
+          "bytes": 127766
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/43_tatra_tam.md",
+          "git_blob_sha1": "5fda9f1ab8a51ff40352ffc81d31d6a69beebb47",
+          "bytes": 112576
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/44_pUrvAbhyAsena_ten.md",
+          "git_blob_sha1": "180181b4f2ac852e8d2cae2893b3f46d85e03778",
+          "bytes": 209964
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/45_prayatnAdyatamAna.md",
+          "git_blob_sha1": "1176a0a04b66d79340cbaf093dd6df5854383dde",
+          "bytes": 119940
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/46_tapasvibhyo-dhiko.md",
+          "git_blob_sha1": "2158b6db44c9e1a0d8941d2c896f6969bd34472f",
+          "bytes": 137054
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/06_Atma-saMyama-yogaH_a/47_yoginAmapi_sarveS.md",
+          "git_blob_sha1": "25ab0dcb2486135187deb9ba0b2c47167f6e5da1",
+          "bytes": 342507
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/07_jnAna-vijnAna-yogaH/01_shrI_bhagavAnuvAc.md",
+          "git_blob_sha1": "a80dd6167123eb826747a6093fd4ea17be68bd60",
+          "bytes": 232277
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/07_jnAna-vijnAna-yogaH/02_jnAnan_te-ham.md",
+          "git_blob_sha1": "99eb78c5139c04972bf9641791f265634801d281",
+          "bytes": 146804
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/07_jnAna-vijnAna-yogaH/03_manuShyANAM_sahas.md",
+          "git_blob_sha1": "b317a229a5dd083fa70fc911a4eab8cdea0d9452",
+          "bytes": 194190
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/07_jnAna-vijnAna-yogaH/04_bhUmirApo-nalo_vA.md",
+          "git_blob_sha1": "73f348af77a0546916c0308f0975181161256c5d",
+          "bytes": 209078
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/07_jnAna-vijnAna-yogaH/05_apareyamitastvany.md",
+          "git_blob_sha1": "2c3f140e22ce916165a30ccbdd1ae522e7f4e4d0",
+          "bytes": 191691
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/07_jnAna-vijnAna-yogaH/06_etadyonIni_bhUtAn.md",
+          "git_blob_sha1": "089bc8bc67c7ae39c12d824cd5243bd665afc179",
+          "bytes": 246173
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/07_jnAna-vijnAna-yogaH/07_mattaH_parataram.md",
+          "git_blob_sha1": "57b3299261510a3a705f9b02b5c620bf23246b05",
+          "bytes": 258848
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/07_jnAna-vijnAna-yogaH/08_raso-hamapsu_kaun.md",
+          "git_blob_sha1": "bf8980fc5d2d7482f1da3155141bf8a2acdd4c9e",
+          "bytes": 207153
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/07_jnAna-vijnAna-yogaH/09_puNyo_gandhaH.md",
+          "git_blob_sha1": "ca56368790701de3dd0efc1aefe5a156f3739702",
+          "bytes": 97512
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/07_jnAna-vijnAna-yogaH/10_bIjam_mAm.md",
+          "git_blob_sha1": "59a2b60dcde4ac4b4c753218c7aa051dcb044abb",
+          "bytes": 96436
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/07_jnAna-vijnAna-yogaH/11_balam_balavatAm.md",
+          "git_blob_sha1": "aef8852427097738bcc4de3b0487f0dc84ab14d9",
+          "bytes": 105491
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/07_jnAna-vijnAna-yogaH/12_ye_chaiva.md",
+          "git_blob_sha1": "9625f643ed9b81aa99edbd00a712f447c6e1f98f",
+          "bytes": 183729
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/07_jnAna-vijnAna-yogaH/13_tribhirguNamayair.md",
+          "git_blob_sha1": "e693054c40955dcc190723645c0ebb4ee1050bd2",
+          "bytes": 184375
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/07_jnAna-vijnAna-yogaH/14_daivI_hyeShA.md",
+          "git_blob_sha1": "0a9ae1930751d515729e53ca032528113e7d99d2",
+          "bytes": 422871
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/07_jnAna-vijnAna-yogaH/15_na_mAm.md",
+          "git_blob_sha1": "cadbdf46d040c0bb54847e2fa20012c602b0e271",
+          "bytes": 168473
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/07_jnAna-vijnAna-yogaH/16_chaturvidhA_bhaja.md",
+          "git_blob_sha1": "a7cc27eb76c6ee04d42eea2e515b5a7a44ae1cf2",
+          "bytes": 248961
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/07_jnAna-vijnAna-yogaH/17_teShA~n_jnAnI.md",
+          "git_blob_sha1": "37e052e43373721fed21db1afca933cfe92d8f14",
+          "bytes": 222558
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/07_jnAna-vijnAna-yogaH/18_udArAH_sarva.md",
+          "git_blob_sha1": "cf1a175b67b071607c3d7a1571666a7973be6752",
+          "bytes": 208850
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/07_jnAna-vijnAna-yogaH/19_bahUnA~n_janmanAm.md",
+          "git_blob_sha1": "b072c14f0b30f015e0876ed1d4db2b2ab74e558c",
+          "bytes": 312965
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/07_jnAna-vijnAna-yogaH/20_kAmaistaistairhRt.md",
+          "git_blob_sha1": "2ae9f8b0d4a49b6781501dcc33879ab9a4104479",
+          "bytes": 150479
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/07_jnAna-vijnAna-yogaH/21_yo_yo.md",
+          "git_blob_sha1": "2452f92c5d26c3641a7871da80f0ad7eed088acf",
+          "bytes": 140323
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/07_jnAna-vijnAna-yogaH/22_sa_tayA.md",
+          "git_blob_sha1": "0432bfa4c4697789c65cc3ac24835930ee53ac2f",
+          "bytes": 118018
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/07_jnAna-vijnAna-yogaH/23_antavattu_phalam.md",
+          "git_blob_sha1": "792d9a9f11ecb1c22bf7671e10962e12106e161a",
+          "bytes": 185017
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/07_jnAna-vijnAna-yogaH/24_avyaktaM_vyakitam.md",
+          "git_blob_sha1": "1b69f9260bda610903cbd1220af61e69224881c5",
+          "bytes": 197615
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/07_jnAna-vijnAna-yogaH/25_nAham_prakAshaH.md",
+          "git_blob_sha1": "d7ac10fce655c654c4e27d03758ee86afcb78860",
+          "bytes": 186699
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/07_jnAna-vijnAna-yogaH/26_vedAhaM_samatItAn.md",
+          "git_blob_sha1": "f556083d30dff3e19616807aa33569e542c3d48e",
+          "bytes": 171543
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/07_jnAna-vijnAna-yogaH/27_ichChAdveShasamut.md",
+          "git_blob_sha1": "4f3c280e009cabdd70d7625a48ac5d645a32f512",
+          "bytes": 209624
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/07_jnAna-vijnAna-yogaH/28_yeShAn_tvantagata.md",
+          "git_blob_sha1": "b082b88dab50eec980158f84f218a9bb9d9dbd8a",
+          "bytes": 152350
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/07_jnAna-vijnAna-yogaH/29_jarAmaraNamoxAya.md",
+          "git_blob_sha1": "65a194561616b6f1469dcdb468f1b4c163f5090e",
+          "bytes": 166092
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/07_jnAna-vijnAna-yogaH/30_sAdhibhUtAdhidaiv.md",
+          "git_blob_sha1": "597a6e26b125ce1bcd3b99ed5c3a388e4abe86f1",
+          "bytes": 161626
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/08_axara-para-brahma-yo/01_kin_tadbrahma.md",
+          "git_blob_sha1": "9f984e563db2be96a899178fdcf015bb2348c898",
+          "bytes": 121649
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/08_axara-para-brahma-yo/03_shrI_bhagavAnuvAc.md",
+          "git_blob_sha1": "da23bc98b986c2983e83f1fb81c12b7fcc72412d",
+          "bytes": 335323
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/08_axara-para-brahma-yo/04_adhibhUta~N_xaro.md",
+          "git_blob_sha1": "e706998ae1187e4d98c43136958ef7e544aff3f1",
+          "bytes": 404231
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/08_axara-para-brahma-yo/05_antakAle_cha.md",
+          "git_blob_sha1": "79129fe8734e4cea38ae4af8fed4ab213fe346c7",
+          "bytes": 222478
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/08_axara-para-brahma-yo/06_yaM_yam.md",
+          "git_blob_sha1": "2c2d503d5defe8f4a9c2d07a121c02b6c1c61fb9",
+          "bytes": 122702
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/08_axara-para-brahma-yo/07_tasmAtsarveShu_kA.md",
+          "git_blob_sha1": "d8fb0a56747969a19699cc829a7faac15677130e",
+          "bytes": 245715
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/08_axara-para-brahma-yo/08_abhyAsayogayukten.md",
+          "git_blob_sha1": "15466d0e5d970f5d6c0fb0aee764ebeb42a8e049",
+          "bytes": 144710
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/08_axara-para-brahma-yo/09_kavim_purANamanus.md",
+          "git_blob_sha1": "92d2faf26b4010f38b4d16b059bf7f7d90fcd5da",
+          "bytes": 234098
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/08_axara-para-brahma-yo/11_yadaxaraM_vedavid.md",
+          "git_blob_sha1": "2436e3c2aa272adcebc9629777dc1c9c620dad94",
+          "bytes": 187956
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/08_axara-para-brahma-yo/12_sarvadvArANi_saMy.md",
+          "git_blob_sha1": "757bdb86ff29aef74b0c98d2ffd90337f7c99c71",
+          "bytes": 203994
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/08_axara-para-brahma-yo/14_ananyachetAH_sata.md",
+          "git_blob_sha1": "1feffca4396f934da76eb5a182ded0caf789beb4",
+          "bytes": 189519
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/08_axara-para-brahma-yo/15_mAmupetya_punarja.md",
+          "git_blob_sha1": "9e18544eb2e50bebfa6401aa97a1a3329408732a",
+          "bytes": 134750
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/08_axara-para-brahma-yo/16_AbrahmabhuvanAllo.md",
+          "git_blob_sha1": "d61ece7af8a5b16e74ea44dcc39d1736b95ed2f2",
+          "bytes": 231735
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/08_axara-para-brahma-yo/17_sahasrayugaparyan.md",
+          "git_blob_sha1": "710d29e44383a0759cb081f8610b8b606fc4be7f",
+          "bytes": 211342
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/08_axara-para-brahma-yo/18_avyaktAdvyaktayaH.md",
+          "git_blob_sha1": "6e2562ab07352645f435a19f60a4a5c0d8a0c58e",
+          "bytes": 121517
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/08_axara-para-brahma-yo/19_bhUtagrAmaH_sa.md",
+          "git_blob_sha1": "fbbb8c2d1b757880b03a86dfad3473937f5506cb",
+          "bytes": 155500
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/08_axara-para-brahma-yo/20_parastasmAttu.md",
+          "git_blob_sha1": "54e5fc1e333c2ce38ae0724b7757eebeb4caf7bf",
+          "bytes": 139851
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/08_axara-para-brahma-yo/21_avyakto-xara.md",
+          "git_blob_sha1": "3a3f67b3164301d81cb48f036118aa203f855ada",
+          "bytes": 161073
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/08_axara-para-brahma-yo/22_puruShaH_sa.md",
+          "git_blob_sha1": "0654ef0896ad3d21cd65100dabeaea3cc5527418",
+          "bytes": 195031
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/08_axara-para-brahma-yo/23_yatra_kAle.md",
+          "git_blob_sha1": "462ddc0fef7528e86a7186b670d2762acfb3b7d5",
+          "bytes": 206949
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/08_axara-para-brahma-yo/24_agnirjyotirahaH_s.md",
+          "git_blob_sha1": "06c0260249ec43af401d8d601c64e523bf4248eb",
+          "bytes": 283172
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/08_axara-para-brahma-yo/25_dhUmo_rAtristathA.md",
+          "git_blob_sha1": "e12b5d65f9807ecbb0035a8d70deb7905615292d",
+          "bytes": 127279
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/08_axara-para-brahma-yo/26_shuklakRShNe_gatI.md",
+          "git_blob_sha1": "f881adf923c8813ea7e5a8ad530f191534630ca7",
+          "bytes": 119536
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/08_axara-para-brahma-yo/27_naite_sRtI.md",
+          "git_blob_sha1": "b5970e90b0e0964efd0c6289892a32c43eba3c45",
+          "bytes": 101246
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/08_axara-para-brahma-yo/28_vedeShu_yajneShu.md",
+          "git_blob_sha1": "78814909144a5a96eb282fac60e9765674742767",
+          "bytes": 185297
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/09_rAja-vidyA-rAja-guhy/_index.md",
+          "git_blob_sha1": "d78d67d03b33494749ac9073fe7d8de2352a9130",
+          "bytes": 55194
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/09_rAja-vidyA-rAja-guhy/01_shrI_bhagavAnuvAc.md",
+          "git_blob_sha1": "f184ca664f0e5d42d4f156da131db26c3b4f9fcb",
+          "bytes": 217497
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/09_rAja-vidyA-rAja-guhy/02_rAjavidyA_rAjaguh.md",
+          "git_blob_sha1": "8827d1ea41cf56dac39785cc973bdc0241d54457",
+          "bytes": 259731
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/09_rAja-vidyA-rAja-guhy/03_ashraddadhAnAH_pu.md",
+          "git_blob_sha1": "b9665c244ef4bb4b84fc8e75c4261872176f686b",
+          "bytes": 123447
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/09_rAja-vidyA-rAja-guhy/04_mayA_tatamidam.md",
+          "git_blob_sha1": "47dbbf04f280ee6e882209b6283985605ff97b71",
+          "bytes": 280226
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/09_rAja-vidyA-rAja-guhy/05_na_cha.md",
+          "git_blob_sha1": "902db3e4baffcdf709d97f535c8a58e15583f5f2",
+          "bytes": 185034
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/09_rAja-vidyA-rAja-guhy/06_yathA-.akAshasthi.md",
+          "git_blob_sha1": "92dc01ed2212baa342fcf2cc4f726f86ac9c141c",
+          "bytes": 162237
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/09_rAja-vidyA-rAja-guhy/07_sarvabhUtAni_kaun.md",
+          "git_blob_sha1": "d666891b62fb784dc6df1b09345585b45eceebc1",
+          "bytes": 138658
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/09_rAja-vidyA-rAja-guhy/08_prakRtiM_svAmavaS.md",
+          "git_blob_sha1": "8890d9f570ec316ee350b56cdeb285bdaaf4949c",
+          "bytes": 142723
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/09_rAja-vidyA-rAja-guhy/09_na_cha.md",
+          "git_blob_sha1": "c74af9c6a6e889811e8924c48909e07064dd9f1d",
+          "bytes": 171177
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/09_rAja-vidyA-rAja-guhy/10_mayA-dhyaxeNa_pra.md",
+          "git_blob_sha1": "09a4c259a5df74aaf4d710de7b1e7b7c3953ad4e",
+          "bytes": 240004
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/09_rAja-vidyA-rAja-guhy/11_avajAnanti_mAm.md",
+          "git_blob_sha1": "caefe5c79b03af42632dbcf581a8ecd22659c928",
+          "bytes": 197839
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/09_rAja-vidyA-rAja-guhy/12_moghAshA_moghakar.md",
+          "git_blob_sha1": "9053afc7e782cab50fa3a1b7852a11cd518ac7a9",
+          "bytes": 235908
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/09_rAja-vidyA-rAja-guhy/13_mahAtmAnastu_mAm.md",
+          "git_blob_sha1": "81568b25293d2cf88d27e116f51ffa8b52b307d3",
+          "bytes": 126109
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/09_rAja-vidyA-rAja-guhy/14_satata~N_kIrtayan.md",
+          "git_blob_sha1": "a33f85aa158cd4218dd27a567924b9b27bb5e5f6",
+          "bytes": 166523
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/09_rAja-vidyA-rAja-guhy/15_jnAnayajnena_chAp.md",
+          "git_blob_sha1": "3af1f9128728a29bbaa96cc00a8babaccfea9b88",
+          "bytes": 190436
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/09_rAja-vidyA-rAja-guhy/16_aha~N_kraturaham.md",
+          "git_blob_sha1": "80c0bbb6d1fc20ae23972bc4a646efa6a99f28e0",
+          "bytes": 153491
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/09_rAja-vidyA-rAja-guhy/17_pitA-hamasya_jaga.md",
+          "git_blob_sha1": "4dbe7414f289a2a351ffcd5e85ded38e9d901ce8",
+          "bytes": 110971
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/09_rAja-vidyA-rAja-guhy/18_gatirbhartA_prabh.md",
+          "git_blob_sha1": "d105bce8c6f6c347370e81503a8fd1e8aa5b8f77",
+          "bytes": 138369
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/09_rAja-vidyA-rAja-guhy/19_tapAmyahamahaM_va.md",
+          "git_blob_sha1": "da064fdd21ab2043f75036be91bbbeadcadf401e",
+          "bytes": 138538
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/09_rAja-vidyA-rAja-guhy/20_traividyA_mAm.md",
+          "git_blob_sha1": "13834502e075fe88e348d3197a56779765a5ce67",
+          "bytes": 205691
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/09_rAja-vidyA-rAja-guhy/21_te_tam.md",
+          "git_blob_sha1": "a477a5abbc5a5f694a88e7a36867354c8a3e1f45",
+          "bytes": 118857
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/09_rAja-vidyA-rAja-guhy/22_ananyAshchintayan.md",
+          "git_blob_sha1": "4c6a2575fe60a7b0f6c3fe9dee44b7c0f0ef536b",
+          "bytes": 258178
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/09_rAja-vidyA-rAja-guhy/23_ye-pyanyadevatA_b.md",
+          "git_blob_sha1": "92b730f56193b6d7b2be9bff10a861e24f0a5e41",
+          "bytes": 165497
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/09_rAja-vidyA-rAja-guhy/24_ahaM_hi.md",
+          "git_blob_sha1": "e9b14ac8f01757ed7c3fdf1ccbeb3eee9b8f4b7f",
+          "bytes": 136704
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/09_rAja-vidyA-rAja-guhy/25_yAnti_devavratA.md",
+          "git_blob_sha1": "1fb0cfaeced65cf3fd2ddfb55e0954253e4b2e74",
+          "bytes": 184995
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/09_rAja-vidyA-rAja-guhy/26_patram_puShpam.md",
+          "git_blob_sha1": "a05e985603b9b60fb6e44c2813624aa49618f106",
+          "bytes": 207866
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/09_rAja-vidyA-rAja-guhy/27_yatkaroShi_yadash.md",
+          "git_blob_sha1": "713803a08a588228f43fbe07eff458677fd73160",
+          "bytes": 149724
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/09_rAja-vidyA-rAja-guhy/28_shubhAshubhaphala.md",
+          "git_blob_sha1": "01dbc0828ba1792645a6b30576647d5dd34c36e2",
+          "bytes": 138626
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/09_rAja-vidyA-rAja-guhy/29_samo-haM_sarvabhU.md",
+          "git_blob_sha1": "b6de17bd5ac842d73c05fe74a389e1a97a3620d2",
+          "bytes": 209711
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/09_rAja-vidyA-rAja-guhy/30_api_chetsudurAchA.md",
+          "git_blob_sha1": "f0d57c6caf92ad9a146468d18a428c3fb75477e5",
+          "bytes": 183186
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/09_rAja-vidyA-rAja-guhy/31_xipram_bhavati.md",
+          "git_blob_sha1": "965780411597c7225523e0eba4a754327d840b38",
+          "bytes": 208923
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/09_rAja-vidyA-rAja-guhy/32_mAM_hi.md",
+          "git_blob_sha1": "0bb54a26bf1fe05e9363c230dbf380c3a1530ad0",
+          "bytes": 127949
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/09_rAja-vidyA-rAja-guhy/33_kim_punarbrAhmaNA.md",
+          "git_blob_sha1": "10340ac8335646a2afeedad614e3576b8c0dfb2c",
+          "bytes": 138376
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/09_rAja-vidyA-rAja-guhy/34_manmanA_bhava.md",
+          "git_blob_sha1": "4942e9472ae26da98933f6fc684c6f0db14154a1",
+          "bytes": 310484
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/01_shrI_bhagavAnuvAc.md",
+          "git_blob_sha1": "228af216d9dc583428065b457019fef2f333b2ee",
+          "bytes": 156411
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/02_na_me.md",
+          "git_blob_sha1": "893bcd3e62682f13e104c3856661959f4bbb1d38",
+          "bytes": 142003
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/03_yo_mAmajamanAdim.md",
+          "git_blob_sha1": "98dbe4ec7d2566e3d922b860209f04f8ae75d4f4",
+          "bytes": 242094
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/04_buddhirjnAnamasam.md",
+          "git_blob_sha1": "d01b8867c0673443868322bb1a4f1a509c81b4df",
+          "bytes": 209240
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/06_maharShayaH_sapta.md",
+          "git_blob_sha1": "48c663323367e221269db776f16bd74f37f8bbf9",
+          "bytes": 215895
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/07_etAM_vibhUtim.md",
+          "git_blob_sha1": "81e6655cf0fe4d4aa996c6f34ea7c7b0a5cce140",
+          "bytes": 126424
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/08_ahaM_sarvasya.md",
+          "git_blob_sha1": "a73bdcface7a3a56ed46dbd53250f17eb9cd7fd6",
+          "bytes": 138329
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/09_machchittA_madgat.md",
+          "git_blob_sha1": "31dd692813716e13d1a2e43cb53c466ef1576543",
+          "bytes": 118071
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/10_teShAM_satatayukt.md",
+          "git_blob_sha1": "d53b53b8350d3ba7a4d99c126891309274d1b744",
+          "bytes": 140252
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/11_teShAmevAnukampAr.md",
+          "git_blob_sha1": "ed6da92ed570bb0651a8b8cd83ebab2ae97580a5",
+          "bytes": 184086
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/12_param_brahma.md",
+          "git_blob_sha1": "49c7ff43a08711bc52d796a7278659c8eb1d8c29",
+          "bytes": 291645
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/14_sarvametadRtam_ma.md",
+          "git_blob_sha1": "4fbe101e7754d393d6399633967373e3f3a2fff1",
+          "bytes": 90294
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/15_svayamevAtmanA-tm.md",
+          "git_blob_sha1": "e3e5b8d78bc58318dd9e2afaf4c4ca6973ad0fcf",
+          "bytes": 107579
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/16_vaktumarhasyasheS.md",
+          "git_blob_sha1": "c870443aad8ef490a8abfa9e5e02b5d847058846",
+          "bytes": 88983
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/17_kathaM_vidyAmaham.md",
+          "git_blob_sha1": "29c99a0c593c0002fc2b580c5074eaf0f9c89a1f",
+          "bytes": 76680
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/18_vistareNAtmano_yo.md",
+          "git_blob_sha1": "54b99795b39afac8dd548dd897d68eba53dca9e2",
+          "bytes": 119189
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/19_shrI_bhagavAnuvAc.md",
+          "git_blob_sha1": "c77e59d0f0c8dbda5ba25c5baaf63424dc6f4668",
+          "bytes": 134585
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/20_ahamAtmA_guDAkesh.md",
+          "git_blob_sha1": "c58835c3473d7a1987f571c3e03127ed177fe166",
+          "bytes": 191098
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/21_AdityAnAmahaM.md",
+          "git_blob_sha1": "acfb8ecfcca20797a840b523e7c8cb62990be25a",
+          "bytes": 225052
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/22_vedAnAM_sAmavedo-.md",
+          "git_blob_sha1": "a4700dc097eb9733a6bf91b83f274ac774cd1c5a",
+          "bytes": 91351
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/23_rudrANAM_shankara.md",
+          "git_blob_sha1": "147ca23bfc69bc9896cc55edd962c5458f7d9230",
+          "bytes": 78318
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/24_purodhasA~n_cha.md",
+          "git_blob_sha1": "e691cc0e4a5b4da4a8f2ae07eed50d87399574b6",
+          "bytes": 59886
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/25_maharShINAm_bhRgu.md",
+          "git_blob_sha1": "764ce355b24f821a0f167b673147a330262b6673",
+          "bytes": 105006
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/26_ashvatthaH_sarvav.md",
+          "git_blob_sha1": "8c442ded1e31bac9a9f7a41b1e702d92ff80a331",
+          "bytes": 80604
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/27_uchchaiHshravasam.md",
+          "git_blob_sha1": "ab7fc593c552e5349d1e0f723f7cb76260213c57",
+          "bytes": 59386
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/28_AyudhAnAmahaM_vaj.md",
+          "git_blob_sha1": "91dade93c6f63a8944b9f6e831cc32e9e1421170",
+          "bytes": 73421
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/29_anantashchAsmi_nA.md",
+          "git_blob_sha1": "5a22f4402312f13677b2deba2f1bffaf79b0b196",
+          "bytes": 54807
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/30_prahlAdashchAsmi.md",
+          "git_blob_sha1": "01d7f91cfdae7752b49a7797d696ef4aae5042a5",
+          "bytes": 64462
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/31_pavanaH_pavatAmas.md",
+          "git_blob_sha1": "c8b1cdfa450effaaab82b743da21ac99e4ab6f66",
+          "bytes": 122361
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/32_sargANAmAdirantas.md",
+          "git_blob_sha1": "c1074ca78d854075ba8ba4335f381bdc833da19a",
+          "bytes": 142174
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/33_axarANAmakAro-smi.md",
+          "git_blob_sha1": "531ddb5e3d1f9c41bc0ffc7f71eca0923e07d67c",
+          "bytes": 115538
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/34_mRtyuH.md",
+          "git_blob_sha1": "f38fad44ab4d95dac98cea2993d8574cc3923532",
+          "bytes": 128831
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/35_bRhatsAma_tathA.md",
+          "git_blob_sha1": "24c0ecedf05729af289efb30c5e87600882762e5",
+          "bytes": 95927
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/36_dyUta~n_ChalayatA.md",
+          "git_blob_sha1": "85448092b2fa6bfd29a043117bf107b3af132cf6",
+          "bytes": 74227
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/37_vRShNInAM_vAsudev.md",
+          "git_blob_sha1": "05e6d0c25e876910795aabad9d2df171c700c9b6",
+          "bytes": 108754
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/38_daNDo_damayatAmas.md",
+          "git_blob_sha1": "decf8f7eb381a75889969bee90f7f653a3b4733c",
+          "bytes": 86558
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/39_yachchApi_sarvabh.md",
+          "git_blob_sha1": "d8e7fc3376f49098e8f2c7347db9a1e1b07d8332",
+          "bytes": 104072
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/40_nAnto-sti_mama.md",
+          "git_blob_sha1": "03de6e65428df129d2ed6e7fb1e56d2d668ca2d3",
+          "bytes": 77545
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/10_vibhUti-vistAra-yoga/42_athavA_bahunaiten.md",
+          "git_blob_sha1": "2b7fbe1bbcff511862d0d7c323e6ffbf0d7dd22b",
+          "bytes": 160012
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/01_madanugrahAya_par.md",
+          "git_blob_sha1": "23b9060088aa52ce9f46308200d98895c7119d4e",
+          "bytes": 284481
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/02_bhavApyayau_hi.md",
+          "git_blob_sha1": "ee29d4121a7bc06c36ad77a1b35526eee22d1a8e",
+          "bytes": 108928
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/03_evametadyathAttha.md",
+          "git_blob_sha1": "867f230bd7180224efd190538875bcdb52cd8b78",
+          "bytes": 102589
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/04_manyase_yadi.md",
+          "git_blob_sha1": "4507a77465028198ae4490378f4dd93d5d4b30f3",
+          "bytes": 98476
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/05_shrI_bhagavAnuvAc.md",
+          "git_blob_sha1": "539283f503b3fb8930f19535037d759cdc9adc63",
+          "bytes": 78645
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/06_pashyAdityAnvasUn.md",
+          "git_blob_sha1": "302560afd21fc3009f0f730cae02245855876566",
+          "bytes": 72659
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/07_ihaikastha~n_jaga.md",
+          "git_blob_sha1": "31f5e7dca945903c4d220473e5b2800bf4e76205",
+          "bytes": 74888
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/08_na_tu.md",
+          "git_blob_sha1": "5feffc2039ed36fd39943c47049c05beec2a59f0",
+          "bytes": 103437
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/09_evamuktvA_tato.md",
+          "git_blob_sha1": "a60e7e62f9d5168c75d3b6914505ab2ece184a9d",
+          "bytes": 99672
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/10_anekavaktranayana.md",
+          "git_blob_sha1": "6fecc81c198be8c6f863cf16131e6c2e4026206d",
+          "bytes": 114074
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/11_divyamAlyAmbaradh.md",
+          "git_blob_sha1": "c36f89d9722fcc2f35e1bf4d2ed64ad4c733e327",
+          "bytes": 57222
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/12_divi_sUryasahasra.md",
+          "git_blob_sha1": "ec9b715c26cf5c0581d9e58ce78db6d34feb2fa6",
+          "bytes": 82888
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/13_tatraikastha~n.md",
+          "git_blob_sha1": "0961a91d5714cb9ce1e191945fa513d5815a2dbc",
+          "bytes": 81608
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/14_tataH_sa.md",
+          "git_blob_sha1": "6678c6bb3c7574a7dc1bf46112e27721d838b0f9",
+          "bytes": 84823
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/15_pashyAmi_devAMsta.md",
+          "git_blob_sha1": "562e9accaa171ec0d8cfc331f199cc25109ee3bc",
+          "bytes": 90592
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/16_anekabAhUdaravakt.md",
+          "git_blob_sha1": "b7393396252fd43dc54d285638d37b6ced6499df",
+          "bytes": 159231
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/17_kirITina~N_gadina.md",
+          "git_blob_sha1": "4306479949a228467ae18b01f7f0592f65c9de36",
+          "bytes": 96610
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/18_tvamaxaram_parama.md",
+          "git_blob_sha1": "9d2dfb65b5c3a077e85655066029a422893275e4",
+          "bytes": 132156
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/19_anAdimadhyAntaman.md",
+          "git_blob_sha1": "f884374c8be8a12cb7b2f662bc5f706c9df9ed0b",
+          "bytes": 166334
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/20_dyAvApRthivyorida.md",
+          "git_blob_sha1": "14655465f90915ae41d3d3fbea17cb2147ded176",
+          "bytes": 149108
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/21_amI_hi.md",
+          "git_blob_sha1": "e00eba83f939e574ab9881b82f0e9e507b8ea19b",
+          "bytes": 109660
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/22_rudrAdityA_vasavo.md",
+          "git_blob_sha1": "d606ad126ea3c0694f956cb2d1435bc21e66878b",
+          "bytes": 62391
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/23_rUpam_mahatte.md",
+          "git_blob_sha1": "21193f9fae6d586c14a55f09fd38e8873893328e",
+          "bytes": 67770
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/24_nabhaHspRshan.md",
+          "git_blob_sha1": "5c233637821938f629bd93989b23b5cc85ed94c5",
+          "bytes": 100152
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/25_daMShTrAkarAlAni_.md",
+          "git_blob_sha1": "4df036fad9c208152ce862945776ca85efd2a61e",
+          "bytes": 95615
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/26_amI_cha.md",
+          "git_blob_sha1": "ae33f0c6036712f0dab73c53f02b876884b90cf6",
+          "bytes": 128971
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/28_yathA_nadInAm.md",
+          "git_blob_sha1": "8aabdced2f1b2f52c5ae77874a5b35e5eb316dbc",
+          "bytes": 93167
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/29_yathA_pradIptam.md",
+          "git_blob_sha1": "abd193145adfc1f63ea0c82b924ac84bc6079447",
+          "bytes": 53602
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/30_lelihyase_grasamA.md",
+          "git_blob_sha1": "77924faff565350fe6d5d157a55cd838c43322fe",
+          "bytes": 93236
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/31_AkhyAhi_me.md",
+          "git_blob_sha1": "14a2d858eb5da1f23ef5fbc73e9f3c62970c2727",
+          "bytes": 114406
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/32_shrI_bhagavAnuvAc.md",
+          "git_blob_sha1": "971973c7b63c8698eb8aab1a8b8bcb3664f35320",
+          "bytes": 145829
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/33_tasmAttvamuttiShT.md",
+          "git_blob_sha1": "8389cacd0958378f5f106d029542a7176af4dadb",
+          "bytes": 157064
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/34_droNa~n_cha.md",
+          "git_blob_sha1": "6514f96fd21b14d5c192dcb6b1a144819cba5882",
+          "bytes": 168904
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/35_etachChrutvA_vach.md",
+          "git_blob_sha1": "421663564b115cca458748550a34fd8cd6a5fe49",
+          "bytes": 103361
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/36_sthAne_hRShIkesha.md",
+          "git_blob_sha1": "bbfb33c5fea5888626d0288e02834144a959fc63",
+          "bytes": 140622
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/37_kasmAchcha_te.md",
+          "git_blob_sha1": "e5f37f9dd2b2c1e51e7b09c6597f4ebe5d1e12ce",
+          "bytes": 135574
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/38_tvamAdidevaH_puru.md",
+          "git_blob_sha1": "e769053fc17252c859d8f5557686e9d8fd34c7cc",
+          "bytes": 160449
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/39_vAyuryamo-gnirvar.md",
+          "git_blob_sha1": "224e1699e726523d69ec507e5add8fdcd561a2e3",
+          "bytes": 106563
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/40_namaH_purastAdath.md",
+          "git_blob_sha1": "bd3d96544af6fcff669b51666c49fefb7bb00ffa",
+          "bytes": 135095
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/41_sakheti_matvA.md",
+          "git_blob_sha1": "d35dca80e73f38397a79e7f442e8d2b9171bba12",
+          "bytes": 127918
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/43_pitAsi_lokasya.md",
+          "git_blob_sha1": "bd7d2451ba0f56d8eb3c549abb9bd4adda43d49b",
+          "bytes": 145122
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/44_tasmAtpraNamya_pr.md",
+          "git_blob_sha1": "d4bcc3473d74a9d2efa1141a585867ad2164f58d",
+          "bytes": 118098
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/45_adRShTapUrvaM_hRS.md",
+          "git_blob_sha1": "4998a49af1fc9400758f22dcea7ff20747e89217",
+          "bytes": 81271
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/46_kirITina~N_gadina.md",
+          "git_blob_sha1": "1cd5d3566525c52134a6c22c68f7bd860d2ed1a3",
+          "bytes": 125122
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/47_shrI_bhagavAnuvAc.md",
+          "git_blob_sha1": "a9d4a89bf337b3d4b9a1375cef6c1baea7c4c96b",
+          "bytes": 118128
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/48_na_vedayajnAdhyay.md",
+          "git_blob_sha1": "293f9ce3ac8e6d4aa1d1c68f249ecbe913af7f0a",
+          "bytes": 120763
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/49_mA_te.md",
+          "git_blob_sha1": "1a39ef50c042c34a4102e086aa127a3c2da6f908",
+          "bytes": 87625
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/50_ityarjunaM.md",
+          "git_blob_sha1": "a8f5d1a3d574ce93b193f6250d74314c93afd640",
+          "bytes": 126470
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/51_dRShTvedam_mAnuSh.md",
+          "git_blob_sha1": "ff28fe0ea2030c2825e3a2bcd3d111396923dc8c",
+          "bytes": 65911
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/52_shrI_bhagavAnuvAc.md",
+          "git_blob_sha1": "8849c9260d8851ecfb3c6ba19ecec8755a3cb28b",
+          "bytes": 82739
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/53_nAhaM_vedairna.md",
+          "git_blob_sha1": "d8a50607c9a9f448755299788f20930ab113e85c",
+          "bytes": 110749
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/54_bhaktyA_tvananyay.md",
+          "git_blob_sha1": "5db90649dc30795d9b2127d68f5173391c4c6104",
+          "bytes": 88531
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/11_vishva-rUpa-darshana/55_matkarmakRnmatpar.md",
+          "git_blob_sha1": "880f612e055d011b0263e9296aac20bad0cd97bb",
+          "bytes": 187896
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/12_bhakti-yogaH/_index.md",
+          "git_blob_sha1": "c776c9956b817cf030635ecf6e1281485f75fc5a",
+          "bytes": 86687
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/12_bhakti-yogaH/01_evaM_satatayuktA.md",
+          "git_blob_sha1": "7e0d6e9a1dadc6b61dea3a7ce3433d272b7c932d",
+          "bytes": 405484
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/12_bhakti-yogaH/02_shrI_bhagavAnuvAc.md",
+          "git_blob_sha1": "22cf804713acff4e85b04d272fd96bf94756ce05",
+          "bytes": 160366
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/12_bhakti-yogaH/03_ye.md",
+          "git_blob_sha1": "82571190a6194fe830448707e4a629af971552e7",
+          "bytes": 309521
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/12_bhakti-yogaH/05_klesho-dhikataras.md",
+          "git_blob_sha1": "7d670d866543831267374df9596556324651167b",
+          "bytes": 154183
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/12_bhakti-yogaH/06_ye_tu.md",
+          "git_blob_sha1": "c809d237c4aa668dce3a9477af10a96b7beb2ccd",
+          "bytes": 99895
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/12_bhakti-yogaH/08_mayyeva_mana.md",
+          "git_blob_sha1": "e97e62d2503e52d9911b5e3397578d9a473daa20",
+          "bytes": 127970
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/12_bhakti-yogaH/09_atha_chittam.md",
+          "git_blob_sha1": "85d1f974a17644f7310f7296512e6da759605d21",
+          "bytes": 114604
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/12_bhakti-yogaH/10_abhyAse-pyasamart.md",
+          "git_blob_sha1": "2644fb90e2d14040377e8a09f553aea7e7fc767b",
+          "bytes": 126382
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/12_bhakti-yogaH/11_athaitadapyashakt.md",
+          "git_blob_sha1": "fe48732eb2c4ea0c7554f9c39498a5a4cef0af86",
+          "bytes": 218436
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/12_bhakti-yogaH/12_shreyo_hi.md",
+          "git_blob_sha1": "2f05c6d8c710ed53dc44f268f6a95bae205bfbba",
+          "bytes": 383654
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/12_bhakti-yogaH/13_adveShTA_sarvabhU.md",
+          "git_blob_sha1": "9ca29d03364ba363cc5b0db0b767f693adb5e30f",
+          "bytes": 224604
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/12_bhakti-yogaH/15_yasmAnnodvijate_l.md",
+          "git_blob_sha1": "178bbd776b6e5a6cb6f074a38f72ebe1ada9d9c5",
+          "bytes": 128204
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/12_bhakti-yogaH/16_anapexaH_shuchird.md",
+          "git_blob_sha1": "6d1fca808bdd625838da9eb069acc9da6ede22bd",
+          "bytes": 151956
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/12_bhakti-yogaH/17_yo_na.md",
+          "git_blob_sha1": "9c79c13ea8642dc0fff6580d8d142c227a9a4975",
+          "bytes": 130987
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/12_bhakti-yogaH/18_samaH_shatrau.md",
+          "git_blob_sha1": "8a8601a7b7ef2d91bfb13733a31ca9ef7b278b87",
+          "bytes": 149079
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/12_bhakti-yogaH/20_ye_tu.md",
+          "git_blob_sha1": "0471959961d5bb422b5c59a03deef033ae989d9b",
+          "bytes": 214394
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/13_xetra-xetrajna-yogaH/_index.md",
+          "git_blob_sha1": "7f423d97d6f2ee28e9140833f85faf8c9e385e05",
+          "bytes": 141766
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/13_xetra-xetrajna-yogaH/02_shrI_bhagavAnuvAc.md",
+          "git_blob_sha1": "b0c10e712ce7e0be1f19f5850ae4645572575bfe",
+          "bytes": 326770
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/13_xetra-xetrajna-yogaH/03_xetrajna~n_chApi.md",
+          "git_blob_sha1": "dc42c1edaed37a5b122334cf2173b679dd1f16ad",
+          "bytes": 1694557
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/13_xetra-xetrajna-yogaH/04_tatxetraM_yachcha.md",
+          "git_blob_sha1": "27f21c81a6b16114a3c7abfafecf99a86fab6c6b",
+          "bytes": 218656
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/13_xetra-xetrajna-yogaH/05_RShibhirbahudhA_g.md",
+          "git_blob_sha1": "edbe1a249a5efc3a16785cb42ad68e3f5e5b6e37",
+          "bytes": 238341
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/13_xetra-xetrajna-yogaH/06_mahAbhUtAnyahankA.md",
+          "git_blob_sha1": "e16a12467c9735824c35a09c320d056c9ada968c",
+          "bytes": 161830
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/13_xetra-xetrajna-yogaH/07_ichChA_dveShaH.md",
+          "git_blob_sha1": "310803c504e33e090a1216b6e2e2e5741f8f8275",
+          "bytes": 199608
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/13_xetra-xetrajna-yogaH/08_amAnitvamadambhit.md",
+          "git_blob_sha1": "3f1d04a59a59ef1fb87ead8f3fe7fe6be40b7c22",
+          "bytes": 202423
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/13_xetra-xetrajna-yogaH/09_indriyArtheShu.md",
+          "git_blob_sha1": "61ee12287c090f198ddccf1d6f23a7e1faa76751",
+          "bytes": 157454
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/13_xetra-xetrajna-yogaH/10_asakitaranabhiShv.md",
+          "git_blob_sha1": "8c3e3dbb3c0cac89f782ea0784946e6d303d1656",
+          "bytes": 104202
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/13_xetra-xetrajna-yogaH/11_mayi_chAnanyayoge.md",
+          "git_blob_sha1": "d5773bcc165aa611571d7c66b38d8106b98f6073",
+          "bytes": 115847
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/13_xetra-xetrajna-yogaH/12_adhyAtmajnAnanity.md",
+          "git_blob_sha1": "fadc0b9f4b47242f064cc763001ed5f5304160f9",
+          "bytes": 169849
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/13_xetra-xetrajna-yogaH/13_jneyaM.md",
+          "git_blob_sha1": "8e0425270aaaa3a995a0cdfdbce87b0afc8a1132",
+          "bytes": 462593
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/13_xetra-xetrajna-yogaH/14_sarvataH_pANipAda.md",
+          "git_blob_sha1": "7cebe15532615368a11e64c0d46f9f196aa9e74c",
+          "bytes": 225046
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/13_xetra-xetrajna-yogaH/15_sarvendriyaguNAbh.md",
+          "git_blob_sha1": "14d53e1f311d5a155f82dc788e6d915c1d29a47e",
+          "bytes": 216682
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/13_xetra-xetrajna-yogaH/16_bahirantashcha_bh.md",
+          "git_blob_sha1": "9d30cc31351581c5373bdc068f1039008a01f1c2",
+          "bytes": 179586
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/13_xetra-xetrajna-yogaH/17_avibhakta~n_cha.md",
+          "git_blob_sha1": "116810dcb88aa288fe11ffc6ed9d2256984a7732",
+          "bytes": 152262
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/13_xetra-xetrajna-yogaH/18_jyotiShAmapi.md",
+          "git_blob_sha1": "53fc45810492da41c54e6aa7f8eeb6d7f80104a6",
+          "bytes": 214358
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/13_xetra-xetrajna-yogaH/19_iti_xetram.md",
+          "git_blob_sha1": "70b1fe592c7851918ded3ef476e0e24a05a82c78",
+          "bytes": 141812
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/13_xetra-xetrajna-yogaH/20_prakRtim_puruSham.md",
+          "git_blob_sha1": "e207c3569b333bbb84cf45bbad9b64680efe8f05",
+          "bytes": 266612
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/13_xetra-xetrajna-yogaH/21_kAryakAraNakartRt.md",
+          "git_blob_sha1": "d71f1c1e442ee3e2a80c8a5bb3a2221f2b984968",
+          "bytes": 258596
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/13_xetra-xetrajna-yogaH/22_puruShaH_prakRtis.md",
+          "git_blob_sha1": "19c7382f3748837304af8e60b6c2c10de78199f4",
+          "bytes": 302666
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/13_xetra-xetrajna-yogaH/23_upadraShTA-numant.md",
+          "git_blob_sha1": "484ec14cdcf7f2de4b83bff39703ee802c9a1476",
+          "bytes": 397631
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/13_xetra-xetrajna-yogaH/24_ya_evam.md",
+          "git_blob_sha1": "8a5a0828449a90fc5cb7b48d2d4b7d19ee70e3d6",
+          "bytes": 235032
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/13_xetra-xetrajna-yogaH/25_dhyAnenAtmani_pas.md",
+          "git_blob_sha1": "e8d4d8d2d34f55d6f0808ac934a54c8164d32641",
+          "bytes": 203640
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/13_xetra-xetrajna-yogaH/26_anye_tvevamajAnan.md",
+          "git_blob_sha1": "b13d866b6187c62786edf19e4a5749e29a273fe0",
+          "bytes": 128507
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/13_xetra-xetrajna-yogaH/27_yAvatsanjAyate.md",
+          "git_blob_sha1": "3eb50b8b63f8f55689aeb9d8fe67e3967ee70d6b",
+          "bytes": 249347
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/13_xetra-xetrajna-yogaH/28_samaM_sarveShu.md",
+          "git_blob_sha1": "2cbc38c1f4282471c481e0cd344a0e033eeda1ff",
+          "bytes": 219041
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/13_xetra-xetrajna-yogaH/29_samam_pashyanhi.md",
+          "git_blob_sha1": "d7463d8e8f936c180a30a4cb0934d6fcd2d7b6bb",
+          "bytes": 174382
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/13_xetra-xetrajna-yogaH/30_prakRtyaiva_cha.md",
+          "git_blob_sha1": "5f2167bfce98eef9a7788e1d405fcb9127eefc61",
+          "bytes": 143203
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/13_xetra-xetrajna-yogaH/31_yadA.md",
+          "git_blob_sha1": "7af358fe5104e15d8073d97d14dfa9edf94619bd",
+          "bytes": 149321
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/13_xetra-xetrajna-yogaH/32_anAditvAnnirguNat.md",
+          "git_blob_sha1": "6737673eea2b2da5e543ebf2d8eba34eff7bc9e8",
+          "bytes": 276930
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/13_xetra-xetrajna-yogaH/34_yathA_prakAshayat.md",
+          "git_blob_sha1": "f2430b154395ff25859676e178bce08de28a6f2a",
+          "bytes": 106927
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/13_xetra-xetrajna-yogaH/35_xetra-xetraJNayor.md",
+          "git_blob_sha1": "d633a8051ce092289f146de73061ddec5789b379",
+          "bytes": 163585
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/14_guNa-traya-vibhAga-y/_index.md",
+          "git_blob_sha1": "d5e66372bbc4cb2b3cf8278d983875a060b2ff42",
+          "bytes": 75282
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/14_guNa-traya-vibhAga-y/01_shrI_bhagavAnuvAc.md",
+          "git_blob_sha1": "8e27e36ec97d2e26aa39db3ccf7d6c9d628be704",
+          "bytes": 170090
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/14_guNa-traya-vibhAga-y/02_ida~n_jnAnamupAsh.md",
+          "git_blob_sha1": "d2cb56f7e717173c9d3291ce242fb1b0f142d62a",
+          "bytes": 173410
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/14_guNa-traya-vibhAga-y/03_mama_yonirmahadbr.md",
+          "git_blob_sha1": "4ed43f36fd389063dfb2697d6ba7d3b7907e0f1e",
+          "bytes": 190886
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/14_guNa-traya-vibhAga-y/04_sarvayoniShu_kaun.md",
+          "git_blob_sha1": "d301184f2b016e85cd83ef997c3aa9214f5dc78e",
+          "bytes": 129822
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/14_guNa-traya-vibhAga-y/05_sattvaM_rajastama.md",
+          "git_blob_sha1": "7c4dd9edaee41301d604344a8dbc5bd5e6719551",
+          "bytes": 244171
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/14_guNa-traya-vibhAga-y/06_tatra_sattvam.md",
+          "git_blob_sha1": "02bc6f97d4232fad1193dcb1778b648562abdf07",
+          "bytes": 176493
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/14_guNa-traya-vibhAga-y/07_rajo_rAgAtmakam.md",
+          "git_blob_sha1": "68c270157d5662e495d56c2f4a698c89be3e4d50",
+          "bytes": 152933
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/14_guNa-traya-vibhAga-y/08_tamastvajnAnajaM_.md",
+          "git_blob_sha1": "93b18d9c565b096e42774c0db0773c83b7b63423",
+          "bytes": 139496
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/14_guNa-traya-vibhAga-y/09_sattvaM_sukhe.md",
+          "git_blob_sha1": "e0fd40fd2e318a023ad55d3913f425d66cb5180b",
+          "bytes": 84416
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/14_guNa-traya-vibhAga-y/10_rajastamashchAbhi.md",
+          "git_blob_sha1": "4b17b36f4b4d9fe563b46454ec7accffe779e45c",
+          "bytes": 116945
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/14_guNa-traya-vibhAga-y/11_sarvadvAreShu.md",
+          "git_blob_sha1": "09309ea99b61fe801ad0c7f7ea82b6146121ea01",
+          "bytes": 104611
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/14_guNa-traya-vibhAga-y/12_lobhaH_pravRttirA.md",
+          "git_blob_sha1": "838f7b04e59ee9684fd37b6f1c0846e48799cfd5",
+          "bytes": 85732
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/14_guNa-traya-vibhAga-y/13_aprakAsho-pravRtt.md",
+          "git_blob_sha1": "140243a74d290c4e22604deab212811d6241f013",
+          "bytes": 86977
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/14_guNa-traya-vibhAga-y/14_yadA_sattve.md",
+          "git_blob_sha1": "cd2f088999e63c3520826d0415f44d13f7610988",
+          "bytes": 98573
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/14_guNa-traya-vibhAga-y/15_rajasi_pralayam.md",
+          "git_blob_sha1": "8daa656fa740e3d005a360597317768c155209ff",
+          "bytes": 87042
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/14_guNa-traya-vibhAga-y/16_karmaNaH_sukRtasy.md",
+          "git_blob_sha1": "e4a4ae721325256827a64f3a49d04f6c327bc99a",
+          "bytes": 128404
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/14_guNa-traya-vibhAga-y/17_sattvAtsanjAyate.md",
+          "git_blob_sha1": "7e18884b9de6a8bbe61cef2936f1e923bb20ebcd",
+          "bytes": 75401
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/14_guNa-traya-vibhAga-y/18_Urdhva~N_gachChan.md",
+          "git_blob_sha1": "dff90efbbdb4e32c2e036a72f29ee70120b01537",
+          "bytes": 143816
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/14_guNa-traya-vibhAga-y/19_nAnya~N_guNebhyaH.md",
+          "git_blob_sha1": "133bdaaf89d7645948da82a28af4a4600b342c72",
+          "bytes": 172912
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/14_guNa-traya-vibhAga-y/20_guNAnetAnatItya.md",
+          "git_blob_sha1": "8a744a53110b98fb144f7f1cad27a5e4c90e4d98",
+          "bytes": 131038
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/14_guNa-traya-vibhAga-y/21_kairlingaistrIngu.md",
+          "git_blob_sha1": "24dcd3c6441acc304e161743e4cc9b1b6ab75ff7",
+          "bytes": 87293
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/14_guNa-traya-vibhAga-y/22_shrI_bhagavAnuvAc.md",
+          "git_blob_sha1": "ae88afae52eac39e168999df21643af9248b3c1c",
+          "bytes": 193480
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/14_guNa-traya-vibhAga-y/23_udAsInavadAsIno_g.md",
+          "git_blob_sha1": "ca867ee23daf20259770ec1b2c65d9c1e4480f2f",
+          "bytes": 121344
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/14_guNa-traya-vibhAga-y/24_samaduHkhasukhaH_.md",
+          "git_blob_sha1": "14d460a77ec0c2657adeb87345e3cf54b0d73bcc",
+          "bytes": 143712
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/14_guNa-traya-vibhAga-y/25_mAnApamAnayostuly.md",
+          "git_blob_sha1": "1fc955e6a5684abafdd2cdd83c1a2cfe58902d24",
+          "bytes": 116356
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/14_guNa-traya-vibhAga-y/26_mA~n_cha.md",
+          "git_blob_sha1": "03ee1218794a6bd32ab650d7d91bfa1c60b4e6b6",
+          "bytes": 206719
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/14_guNa-traya-vibhAga-y/27_brahmaNo_hi.md",
+          "git_blob_sha1": "f7ab12f9a5e178f46d095553218241f13ca4b60e",
+          "bytes": 245724
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/15_puruShottama-yogaH/_index.md",
+          "git_blob_sha1": "29bbe83f5184cb1cc55d961fc9a5541c98988927",
+          "bytes": 81761
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/15_puruShottama-yogaH/01_shrI_bhagavAnuvAc.md",
+          "git_blob_sha1": "60aa477d45bcb1f8af9407cc411d66249df29f64",
+          "bytes": 407618
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/15_puruShottama-yogaH/02_adhashchordhvam.md",
+          "git_blob_sha1": "edf7ac5061853faddd45b7f4fdc0b924111e58e1",
+          "bytes": 235080
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/15_puruShottama-yogaH/03_na_rUpamasyeha.md",
+          "git_blob_sha1": "e8e707c8f7161555fe459a867c693f99cbaccdb4",
+          "bytes": 278302
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/15_puruShottama-yogaH/04_tataH_padam.md",
+          "git_blob_sha1": "bb29c1ea21b845f2604ff426426feb1e463823f3",
+          "bytes": 224551
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/15_puruShottama-yogaH/05_nirmAnamohA_jitas.md",
+          "git_blob_sha1": "a9e9c693cdf2cf715180df9fb979f62219270250",
+          "bytes": 181343
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/15_puruShottama-yogaH/06_na_tadbhAsayate.md",
+          "git_blob_sha1": "8e18559d1e52ac19eebc6f1885eb7ece6f9b63b3",
+          "bytes": 175792
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/15_puruShottama-yogaH/07_mamaivAMsho_jIval.md",
+          "git_blob_sha1": "ff25043f1d119a38e0f2b109448d9a21693f32d2",
+          "bytes": 286824
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/15_puruShottama-yogaH/08_sharIraM_yadavApn.md",
+          "git_blob_sha1": "0310fd482bc61f4a4daac9beceb5fc6642fd41ff",
+          "bytes": 140447
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/15_puruShottama-yogaH/09_shrotra~n_chaxuH.md",
+          "git_blob_sha1": "cd56a440a0d6b7d983cc73e7e295312e51b41ecf",
+          "bytes": 104551
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/15_puruShottama-yogaH/10_utkrAmantaM_sthit.md",
+          "git_blob_sha1": "3ea657aac6701b90d41f83d6e27f9c7563832279",
+          "bytes": 143076
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/15_puruShottama-yogaH/11_yatanto_yoginashc.md",
+          "git_blob_sha1": "891586de9a36e726828552e17988c1ac4d917203",
+          "bytes": 160634
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/15_puruShottama-yogaH/12_yadAdityagatan_te.md",
+          "git_blob_sha1": "8b9517bf3036c3d8e0cb9f188d8b4ddfc2495fc1",
+          "bytes": 158032
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/15_puruShottama-yogaH/13_gAmAvishya_cha.md",
+          "git_blob_sha1": "fe3f54218ab2bbfaeab245181e36b8401f42b5e3",
+          "bytes": 98910
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/15_puruShottama-yogaH/14_ahaM_vaishvAnaro.md",
+          "git_blob_sha1": "96c80e35f50385352f3a3b0a5b5a9dffe952c65a",
+          "bytes": 120407
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/15_puruShottama-yogaH/15_sarvasya_chAham.md",
+          "git_blob_sha1": "3378dee59b08b5f5eb153dc442744b29c14682d6",
+          "bytes": 322051
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/15_puruShottama-yogaH/16_dvAvimau_puruShau.md",
+          "git_blob_sha1": "9e7df3a619066e5b8927029cc0c3f71e03e29901",
+          "bytes": 206043
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/15_puruShottama-yogaH/17_uttamaH_puruShast.md",
+          "git_blob_sha1": "bfe2e6b92f5206dabebde48e71fbf45c00e56e82",
+          "bytes": 212887
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/15_puruShottama-yogaH/18_yasmAtxaramatIto-.md",
+          "git_blob_sha1": "a68602f9575dee261d862e4f7f8fd8e0b5d20bff",
+          "bytes": 158400
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/15_puruShottama-yogaH/19_yo_mAmevamasammUD.md",
+          "git_blob_sha1": "8a52683ae66bf5840c0878630c45cf5cf54316f9",
+          "bytes": 126562
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/15_puruShottama-yogaH/20_iti_guhyatamam.md",
+          "git_blob_sha1": "2e178c23bc86bdd94f7696d85f5c26969b1d45f6",
+          "bytes": 203258
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/16_daivAsura-sampad-vib/_index.md",
+          "git_blob_sha1": "f22d6cf4d2beffc92b3e6ef6fe430d8c31e1af52",
+          "bytes": 86326
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/16_daivAsura-sampad-vib/01_shrI_bhagavAnuvAc.md",
+          "git_blob_sha1": "cb4a190a306f335e950da79d76b31129f047fc99",
+          "bytes": 400205
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/16_daivAsura-sampad-vib/02_ahiMsA.md",
+          "git_blob_sha1": "878a631f857727efa57d35b19049cce82b4ab166",
+          "bytes": 157930
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/16_daivAsura-sampad-vib/03_tejaH_xamA.md",
+          "git_blob_sha1": "bf786451f2456a960c506ba16a0bd75d7355373a",
+          "bytes": 179053
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/16_daivAsura-sampad-vib/04_dambho_darpo-bhim.md",
+          "git_blob_sha1": "0df090cd441837c2cc22df4b6ffb1165d281aff4",
+          "bytes": 145925
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/16_daivAsura-sampad-vib/05_daivI_sampadvimox.md",
+          "git_blob_sha1": "f5e067fa6b2841ad4227b2fd5e64c10c5a35145e",
+          "bytes": 203417
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/16_daivAsura-sampad-vib/07_pravRtti~n_cha.md",
+          "git_blob_sha1": "7e73711ef0fd76dfa96f827077d2303afce93356",
+          "bytes": 133313
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/16_daivAsura-sampad-vib/08_asatyamapratiShTh.md",
+          "git_blob_sha1": "5093c6f763d31590d22b856c2de594a20b1e3667",
+          "bytes": 219877
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/16_daivAsura-sampad-vib/09_etAn_dRShTimavaSh.md",
+          "git_blob_sha1": "3fd149b46f34d55fc8425c27b52468043a5f9b85",
+          "bytes": 105828
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/16_daivAsura-sampad-vib/10_kAmamAshritya_duS.md",
+          "git_blob_sha1": "a7f6c3ad93a43af9b7e6b21e0afe05d14324999c",
+          "bytes": 111011
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/16_daivAsura-sampad-vib/11_chintAmaparimeyA~.md",
+          "git_blob_sha1": "e83a9605829472f9e2fc79504ca55297fe6ab24a",
+          "bytes": 105774
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/16_daivAsura-sampad-vib/12_AshApAshashatairb.md",
+          "git_blob_sha1": "211dd168444d0374f550b88019ae8654aa168b0c",
+          "bytes": 87345
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/16_daivAsura-sampad-vib/13_idamadya_mayA.md",
+          "git_blob_sha1": "ef0f1c16546f3c413a991ea28dab91bfaf21f05e",
+          "bytes": 83369
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/16_daivAsura-sampad-vib/14_asau_mayA.md",
+          "git_blob_sha1": "57052e26e70ae041e2a4856acf18637b009ad460",
+          "bytes": 80734
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/16_daivAsura-sampad-vib/15_ADhyo-bhijanavAna.md",
+          "git_blob_sha1": "13512bb8a67e585311262bc597387dfa63f22b7b",
+          "bytes": 94511
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/16_daivAsura-sampad-vib/16_anekachittavibhrA.md",
+          "git_blob_sha1": "5d9858f5b904772ccdb2acdc27eda1715181b27e",
+          "bytes": 91131
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/16_daivAsura-sampad-vib/17_AtmasambhAvitAH_s.md",
+          "git_blob_sha1": "a8a8dc0b304cbbd7f39bf9d2f116e3d7f5fd2d08",
+          "bytes": 115022
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/16_daivAsura-sampad-vib/18_ahankAram_balam.md",
+          "git_blob_sha1": "5ad9d9b8e33d2f68c08abf82f8731e299240df58",
+          "bytes": 155377
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/16_daivAsura-sampad-vib/19_tAnahan_dviShataH.md",
+          "git_blob_sha1": "5b57a03ffdafec19bdffb7b8e7444b6ed401b3b9",
+          "bytes": 128572
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/16_daivAsura-sampad-vib/20_asurIM_yonimApann.md",
+          "git_blob_sha1": "0b99aab69104d115559c83fc8ab1fbf5eab482d8",
+          "bytes": 118389
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/16_daivAsura-sampad-vib/21_trividhan_narakas.md",
+          "git_blob_sha1": "c3856ba0a457749af9dffc262451c8ff39fcff59",
+          "bytes": 99423
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/16_daivAsura-sampad-vib/22_etairvimuktaH_kau.md",
+          "git_blob_sha1": "dc637b18c5a8b2f483fdf37f8a14162acf390cb4",
+          "bytes": 86041
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/16_daivAsura-sampad-vib/23_yaH_shAstravidhim.md",
+          "git_blob_sha1": "8717d6e447e74b605f63ac758dda0ef3302462c9",
+          "bytes": 112972
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/16_daivAsura-sampad-vib/24_tasmAchChAstram.md",
+          "git_blob_sha1": "50da06c76c4ff3c37f517518b828b13b23f535f8",
+          "bytes": 156951
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/17_shraddhA-traya-vibhA/01_ye_shAstravidhimu.md",
+          "git_blob_sha1": "de00de5ff5c22b133f9c6b457a0c7c881c9071f0",
+          "bytes": 212069
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/17_shraddhA-traya-vibhA/02_shrI_bhagavAnuvAc.md",
+          "git_blob_sha1": "01c13892303bd30b27663ff2358f8b82fbb15f3e",
+          "bytes": 158852
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/17_shraddhA-traya-vibhA/03_sattvAnurUpA_sarv.md",
+          "git_blob_sha1": "697104663daa920c9a5fc757ac5b90edf716b390",
+          "bytes": 179460
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/17_shraddhA-traya-vibhA/04_yajante_sAttvikA.md",
+          "git_blob_sha1": "57c7aed2773ec4ffd7f7584c9261b634910fcbfd",
+          "bytes": 131150
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/17_shraddhA-traya-vibhA/05_ashAstravihita~N_.md",
+          "git_blob_sha1": "6e5c5326b1c7efb2719843ace21169aae5705461",
+          "bytes": 98424
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/17_shraddhA-traya-vibhA/06_karShayantaH_shar.md",
+          "git_blob_sha1": "0b5526e1186dee19b0ded89f0beec3d0a0eba94e",
+          "bytes": 150641
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/17_shraddhA-traya-vibhA/07_AhArastvapi_sarva.md",
+          "git_blob_sha1": "d7b1dc33b2e9c3c8633439b5a2eeda51ea3c5c32",
+          "bytes": 104484
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/17_shraddhA-traya-vibhA/08_AyuHsattvabalArog.md",
+          "git_blob_sha1": "ce72d4deee9ef67807d95d8f377dd6893a05aaae",
+          "bytes": 145217
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/17_shraddhA-traya-vibhA/09_kaTvamlalavaNAtyu.md",
+          "git_blob_sha1": "15bd5e67d6960d01305a10b80f585f57c0e43e58",
+          "bytes": 94131
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/17_shraddhA-traya-vibhA/10_yAtayAma~N_gatara.md",
+          "git_blob_sha1": "dabe99588a7aba26127ac1f1b76090b58ba50394",
+          "bytes": 192507
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/17_shraddhA-traya-vibhA/11_aphalAkAnxibhirya.md",
+          "git_blob_sha1": "2981af1a40bc96a311242dfef80dbcd97d425b6b",
+          "bytes": 93036
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/17_shraddhA-traya-vibhA/12_abhisandhAya_tu.md",
+          "git_blob_sha1": "edb6f224affc5b153feb537bc4c4b7088b35faa1",
+          "bytes": 65933
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/17_shraddhA-traya-vibhA/13_vidhihInamasRShTA.md",
+          "git_blob_sha1": "bdd9b1f3bd43d400dafb0ddddbe22dae9e6e6f94",
+          "bytes": 95265
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/17_shraddhA-traya-vibhA/14_devadvijaguruprAj.md",
+          "git_blob_sha1": "1cffc6d17b57afe145207524e455317db305ff39",
+          "bytes": 132424
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/17_shraddhA-traya-vibhA/15_anudvegakaraM_vAk.md",
+          "git_blob_sha1": "d5c631c6bc851badfbcddaa516f53a3cec810ce4",
+          "bytes": 113474
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/17_shraddhA-traya-vibhA/16_manaHprasAdaH_sau.md",
+          "git_blob_sha1": "cda082eb61cf2bb60a033d7d8886294300733cc4",
+          "bytes": 130613
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/17_shraddhA-traya-vibhA/17_shraddhayA_parayA.md",
+          "git_blob_sha1": "2b0b61a1a4a8635bd2b017e65add40476390a820",
+          "bytes": 68670
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/17_shraddhA-traya-vibhA/18_satkAramAnapUjArt.md",
+          "git_blob_sha1": "9edc24e2ec19a31b5b7251a086c9f9597d6b1f1d",
+          "bytes": 76644
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/17_shraddhA-traya-vibhA/19_mUDhagrAheNAtmano.md",
+          "git_blob_sha1": "1c9f1d2c26ee86df4eb96c2687192180e5d05add",
+          "bytes": 61255
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/17_shraddhA-traya-vibhA/20_dAtavyamiti_yaddA.md",
+          "git_blob_sha1": "604a137eac38616e74e65804b48b75276b2df72a",
+          "bytes": 97850
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/17_shraddhA-traya-vibhA/21_yattu_pratyupakAr.md",
+          "git_blob_sha1": "80c3c236550dc3c90adc85e810765722ff08dfbb",
+          "bytes": 57708
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/17_shraddhA-traya-vibhA/22_adeshakAle.md",
+          "git_blob_sha1": "a1a1a886503e66a3a303838a2af16b9fab1dfbf9",
+          "bytes": 100803
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/17_shraddhA-traya-vibhA/23_tatsaditi_nirdesh.md",
+          "git_blob_sha1": "092509c7a950c6ecc95a33f4d77802994012213d",
+          "bytes": 219501
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/17_shraddhA-traya-vibhA/24_tasmAdomityudAhRt.md",
+          "git_blob_sha1": "8c62eac7fca17fb01110b00ac196eeff4ee29519",
+          "bytes": 102706
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/17_shraddhA-traya-vibhA/25_tadityanabhisandh.md",
+          "git_blob_sha1": "343c522198ffc2e0758b1f0e92e7149b480ed4df",
+          "bytes": 111857
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/17_shraddhA-traya-vibhA/26_sadbhAve_sAdhubhA.md",
+          "git_blob_sha1": "881e3e4cc5450bb3c6726260e76125fee3643004",
+          "bytes": 142933
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/17_shraddhA-traya-vibhA/27_yajne_tapasi.md",
+          "git_blob_sha1": "9af0733afb8b0cf425e5f3d6eaefefe4752f5892",
+          "bytes": 147437
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/17_shraddhA-traya-vibhA/28_ashraddhayA_hutam.md",
+          "git_blob_sha1": "41926d1915a8f4ea16f0554c6b5c839319737aa2",
+          "bytes": 163657
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/_index.md",
+          "git_blob_sha1": "4cff7f288d35df898014850fa9d9e964431b56f2",
+          "bytes": 251149
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/01_sannyAsasya_mahAb.md",
+          "git_blob_sha1": "83bec77f1af0831c03c5df48f7b0256e77d9e4a5",
+          "bytes": 212514
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/02_shrI_bhagavAnuvAc.md",
+          "git_blob_sha1": "cfb2fb89227af6fa31b2d52d9187390d11012c98",
+          "bytes": 291864
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/03_tyAjyan_doShavadi.md",
+          "git_blob_sha1": "9366facb74da8341f4f4edb7c2ca2b50d8e817b1",
+          "bytes": 228681
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/04_nishchayaM_shrRNu.md",
+          "git_blob_sha1": "29e9eb10b3ec814b7e35d22774bc9080c1ce390a",
+          "bytes": 166777
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/05_yajnadAnatapaHkar.md",
+          "git_blob_sha1": "ff0cbe457b1bf5bffd369c69753ce8e07e32ea3a",
+          "bytes": 139977
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/06_etAnyapi_tu.md",
+          "git_blob_sha1": "e7a4c606516db6bd910cfc635fd5389617b49100",
+          "bytes": 164180
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/07_niyatasya_tu.md",
+          "git_blob_sha1": "4977b6a5a0add573751f22bb8a0c0528d8b1cfc7",
+          "bytes": 235955
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/08_duHkhamityeva_yat.md",
+          "git_blob_sha1": "d55535a0deb0cee0012f62f887cd79e48dfba9a3",
+          "bytes": 133924
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/09_kAryamityeva_yatk.md",
+          "git_blob_sha1": "ac96c922d455f96a9a96418064fe8a1c031e63cb",
+          "bytes": 153230
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/10_na_dveShTyakushal.md",
+          "git_blob_sha1": "b83854b01dce62883c0a7327b726a84a2ea69d94",
+          "bytes": 213008
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/11_na_hi.md",
+          "git_blob_sha1": "18415c95cf0496e740655e284b5419e3dad08dc2",
+          "bytes": 176007
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/12_aniShTamiShTam_mi.md",
+          "git_blob_sha1": "39c3371c1004cbc5725af646e6da6d74f1e7ea4e",
+          "bytes": 383040
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/13_panchaitAni_mahAb.md",
+          "git_blob_sha1": "3c7dda9bcccdbd592023ab4fd96d44d62039ba44",
+          "bytes": 214943
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/14_adhiShThAnan_tath.md",
+          "git_blob_sha1": "0ffc0a4ae419b8288434839db926d9af64321cea",
+          "bytes": 349857
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/15_sharIravA~Nmanobh.md",
+          "git_blob_sha1": "b736e27ae4f606042783186babe337131dcccc27",
+          "bytes": 155302
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/16_tatraivaM_sati.md",
+          "git_blob_sha1": "712453fd34a0704edb48bc56d70fde8ddb40366e",
+          "bytes": 195329
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/17_yasya_nAhankRto.md",
+          "git_blob_sha1": "1c54920b92e90e05fb9d984213ee875ecf21bccb",
+          "bytes": 352712
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/18_jnAna~n_jneyam.md",
+          "git_blob_sha1": "fd4388ab56f1518ef70eec08c16269f0af2d56a3",
+          "bytes": 478154
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/19_jnAna~N_karma.md",
+          "git_blob_sha1": "b105f1263be973046894de929e987b9cdaecc54a",
+          "bytes": 159607
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/20_sarvabhUteShu_yen.md",
+          "git_blob_sha1": "b039d7593a44d0bdec51736a49e04de0120b30de",
+          "bytes": 146054
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/21_pRthaktvena_tu.md",
+          "git_blob_sha1": "b13abde752c66694088f2e47624236b7b0f1a284",
+          "bytes": 109719
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/22_yattu.md",
+          "git_blob_sha1": "521d3a4fd608e4c665881a7c6db6f58a0c5c567a",
+          "bytes": 135193
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/23_niyataM.md",
+          "git_blob_sha1": "9149a37e13f581c47e61b15fb4a7d9205249ffaf",
+          "bytes": 112588
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/24_yattu_kAmepsunA.md",
+          "git_blob_sha1": "0b91ca5a471507f83da7e65556ebcee5759be9ba",
+          "bytes": 89946
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/25_anubandha~N_xayam.md",
+          "git_blob_sha1": "b36e25307a3643c2da727f1cad39d2d9b8a0a5ad",
+          "bytes": 83860
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/26_muktasango-nahaMv.md",
+          "git_blob_sha1": "c9ef22edfb8832c81780aeb1051eef2e5401cee6",
+          "bytes": 102807
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/27_rAgI.md",
+          "git_blob_sha1": "596a8935eaa4e539e8b9f3c3c3a1e8cbbc443670",
+          "bytes": 86396
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/28_ayuktaH_prAkRtaH.md",
+          "git_blob_sha1": "dcdc35c25d2a86b0d768d14022d7f903b2edb110",
+          "bytes": 141531
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/29_buddherbhedan_dhR.md",
+          "git_blob_sha1": "68a85d71e7097a86fccf8abc181b21294e348661",
+          "bytes": 92342
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/30_pravRtti~n_cha.md",
+          "git_blob_sha1": "66d884ed8ef050100e07de26b600143d6cb5ea4b",
+          "bytes": 158227
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/31_yayA_dharmamadhar.md",
+          "git_blob_sha1": "a5d18f1f335c7baab138e0cd6e633e4d881df17b",
+          "bytes": 80289
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/32_adharman_dharmami.md",
+          "git_blob_sha1": "4b7945d0ad769fc8f0c4c66937f947a28e9069dc",
+          "bytes": 92363
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/33_dhRtyA_yayA.md",
+          "git_blob_sha1": "4926d2919ae23d87f5b6e492c70efe9f7916760a",
+          "bytes": 105706
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/34_yayA_tu.md",
+          "git_blob_sha1": "99c0fe7ffe4b0c43e28c9105624c650284a17997",
+          "bytes": 68616
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/35_yayA_svapnam.md",
+          "git_blob_sha1": "77cf288ec7c71e9c6e1477ef6e5ec95591487b01",
+          "bytes": 103329
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/36_sukhan_tvidAnIm.md",
+          "git_blob_sha1": "44ca146220a5d407928e1342cf99e91d6cad04a4",
+          "bytes": 103619
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/37_yattadagre_viSham.md",
+          "git_blob_sha1": "493bf328f242d1e52437a930a946c40d9fa6d79c",
+          "bytes": 125389
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/38_viShayendriyasaMy.md",
+          "git_blob_sha1": "d78021cf89c88cc08d350d151392db741810ec12",
+          "bytes": 98162
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/39_yadagre_chAnuband.md",
+          "git_blob_sha1": "02a78a7552496e92edcc0f42a00b676c6184f141",
+          "bytes": 126821
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/40_na_tadasti.md",
+          "git_blob_sha1": "d6ef4832bb742eb3025dd0fcc860223e4cc774ae",
+          "bytes": 184382
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/41_brAhmaNaxatriyavi.md",
+          "git_blob_sha1": "ba5538d8fa9267ba4bba7e5c12841774bde047ff",
+          "bytes": 276732
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/42_shamo_damastapaH.md",
+          "git_blob_sha1": "282470d5ebd3f1db79686e3517d55e4bcd9c98af",
+          "bytes": 173826
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/43_shauryan_tejo.md",
+          "git_blob_sha1": "879c085aecf9791ba844c346bf6e9061f54280ea",
+          "bytes": 87519
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/44_kRShigauraxyavANi.md",
+          "git_blob_sha1": "625f1761438eb6dc7d7fa3d87b4312fd4ddd3081",
+          "bytes": 325260
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/45_sve_sve.md",
+          "git_blob_sha1": "38ed875d873f3fc070565e758d76f235ce85770c",
+          "bytes": 136416
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/46_yataH_pravRttirbh.md",
+          "git_blob_sha1": "4280d3701c51b9798fb32d29661297e58e97f7ae",
+          "bytes": 139664
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/47_shreyAnsvadharmo_.md",
+          "git_blob_sha1": "4dc11a0a0463d5b509b1b1463874ea9bba5e2c06",
+          "bytes": 160638
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/48_sahaja~N_karma.md",
+          "git_blob_sha1": "e739ab3d5aa8a4da04de2437638549eef8467f72",
+          "bytes": 320183
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/49_asaktabuddhiH_sar.md",
+          "git_blob_sha1": "11bebb65f12904c10cf0b71e11a9c9cf79ca1b85",
+          "bytes": 179786
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/50_siddhim_prApto.md",
+          "git_blob_sha1": "f52c0cc4d42bb6b2f042bad00cee9a0aeb0b96f5",
+          "bytes": 365383
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/51_buddhyA_vishuddha.md",
+          "git_blob_sha1": "7e6a5b842bdf01309319d9aeb558a488dba8e3a0",
+          "bytes": 159726
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/52_viviktasevI_laghv.md",
+          "git_blob_sha1": "52f976154fa7d9b2bb5b17a1c377386667db7f8a",
+          "bytes": 71594
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/53_ahankAram_balam.md",
+          "git_blob_sha1": "565522e7a0a165879ab8c85615bfdf67ee3c0f8a",
+          "bytes": 92853
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/54_brahmabhUtaH_pras.md",
+          "git_blob_sha1": "f40f6c0e11c92bc34bad77cf5c602dab66d902bc",
+          "bytes": 188383
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/55_bhaktyA_mAmabhijA.md",
+          "git_blob_sha1": "0b17c7ceb392c6bc00c5d286aa09be7eda5c1d8f",
+          "bytes": 346016
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/56_sarvakarmANyapi_s.md",
+          "git_blob_sha1": "49138ffaade349ebb0ec068c550df518ed23be8f",
+          "bytes": 151707
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/57_chetasA_sarvakarm.md",
+          "git_blob_sha1": "5e264a0971afab450c40a6a45957893aed0abd60",
+          "bytes": 138173
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/58_machchittaH_sarva.md",
+          "git_blob_sha1": "35a07efce88d660256a25897d22a359081912b19",
+          "bytes": 134495
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/59_yadahankAramAshri.md",
+          "git_blob_sha1": "3590e7d2cbfd5141dd3401360974a24cfb442cde",
+          "bytes": 100516
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/60_svabhAvajena_kaun.md",
+          "git_blob_sha1": "89a3dc1cc03927c0218abe72fcfb809552e5b084",
+          "bytes": 108320
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/61_IshvaraH_sarvabhU.md",
+          "git_blob_sha1": "87d1794b1b337876242db86807c34f56432eabf4",
+          "bytes": 229246
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/62_tameva_sharaNam.md",
+          "git_blob_sha1": "18ee6a2b0da42c0b717115893c6b136fd6ddbb5a",
+          "bytes": 223499
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/63_iti_te.md",
+          "git_blob_sha1": "d482e20bc65c66729c5ff2fc965ba6ebc98d0064",
+          "bytes": 184763
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/64_sarvaguhyatamam_b.md",
+          "git_blob_sha1": "59f9f5a07706fee00a2e885a1fd0f24feee6e11f",
+          "bytes": 138796
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/65_manmanA_bhava.md",
+          "git_blob_sha1": "468b2bc3811f8d71cd5030d405293812a70610e8",
+          "bytes": 223397
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/66_sarvadharmAnparit.md",
+          "git_blob_sha1": "4472dffc0ff1fa9a932f9146118d18d53c6f6622",
+          "bytes": 1649917
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/67_idan_te.md",
+          "git_blob_sha1": "9f901d3c0c4895d53afb03657bf9c062f1d7da02",
+          "bytes": 201072
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/68_ya_imam.md",
+          "git_blob_sha1": "ef54d066949b2317de3013fb9f880b60a9041890",
+          "bytes": 131437
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/69_na_cha.md",
+          "git_blob_sha1": "527757b4bc7c350d50db8f8e40e95aaefdb37072",
+          "bytes": 92210
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/70_adhyeShyate_cha.md",
+          "git_blob_sha1": "8488ba2f1b4e33594608c404b36fa8230eaf048c",
+          "bytes": 115862
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/71_shraddhAvAnanasUy.md",
+          "git_blob_sha1": "eb8d5d03926081aff05e390ffc81156c4a548b74",
+          "bytes": 101768
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/72_kachchidetachChru.md",
+          "git_blob_sha1": "32ddc9143c5d715702139bb6d33aabf6f9b188a5",
+          "bytes": 96151
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/73_naShTo_mohaH.md",
+          "git_blob_sha1": "32275c11bdf2e9f519230bf7a2bc90a793d5a7b7",
+          "bytes": 254063
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/74_ityahaM_vAsudevas.md",
+          "git_blob_sha1": "37e0ece9bc03227774cca9e7994a2b932e534fd4",
+          "bytes": 93307
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/75_vyAsaprasAdAchChr.md",
+          "git_blob_sha1": "0274d75027e2109369f49635e88ab9d6309ee752",
+          "bytes": 96316
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/76_rAjansaMsmRtya_sa.md",
+          "git_blob_sha1": "e5bd63e7d3f97905be29abb1eec4c04c7b267cff",
+          "bytes": 63326
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/77_tachcha_saMsmRtya.md",
+          "git_blob_sha1": "4059baf360302f59803e5235c6c6f49c630bbd06",
+          "bytes": 72539
+        },
+        {
+          "path": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH/18_moxa-saMnyAsa-yogaH/78_yatra_yogeshvaraH.md",
+          "git_blob_sha1": "78681e3cad57818d6f3a3dea511aaad1a919d83a",
+          "bytes": 282031
+        }
+      ],
+      "source": "https://github.com/vishvAsa/mahAbhAratam/tree/33bd9c89150d43b3293b5a59112b11d6da6843a6/vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH",
+      "license": "Public domain",
+      "license_note": "Published in 1901, before 1931; the translator died in 1926. Digital text from the vishvAsa project, which read a scan on archive.org by machine (AI) and says so; the words are the translator’s. Only his blocks are taken from its files.",
+      "segments": "blocks",
+      "extract": {
+        "root": "vyAsaH/shlokashaH/bhagavad-gItA-parva/sarva-prastutiH",
+        "keep": [
+          "^Mahadeva Sastri$"
+        ]
+      },
+      "verses": {
+        "with": {
+          "1.21": "1.20",
+          "1.22": "1.20",
+          "1.25": "1.24",
+          "1.27": "1.26",
+          "1.34": "1.33",
+          "1.39": "1.38",
+          "2.43": "2.42",
+          "2.44": "2.42",
+          "3.15": "3.14",
+          "5.9": "5.8",
+          "5.28": "5.27",
+          "6.41": "6.40",
+          "8.2": "8.1",
+          "8.10": "8.9",
+          "8.13": "8.12",
+          "10.5": "10.4",
+          "10.13": "10.12",
+          "10.41": "10.42",
+          "11.27": "11.26",
+          "11.42": "11.41",
+          "12.4": "12.3",
+          "12.7": "12.6",
+          "12.14": "12.13",
+          "12.19": "12.18"
+        },
+        "missing": {
+          "13.1": "This verse is not in the text Śaṅkara comments on, so the book does not translate it. References inside this chapter’s English count from the next verse as xiii. 1.",
+          "13.33": "The digital text has lost the translation of this verse: it repeats the next verse’s here instead.",
+          "16.6": "The digital text has lost the translation of this verse. Part of the comment on it stands under verse 16.5."
+        },
+        "lead": {
+          "1.20": 2,
+          "6.40": 2
+        }
+      },
+      "work_id": "gita",
+      "base": "/gita/mahadeva-sastri/"
+    },
+    {
       "id": 3283,
       "slug": "upanishads-paramananda",
       "title": "The Upanishads",

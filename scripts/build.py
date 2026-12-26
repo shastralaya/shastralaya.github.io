@@ -408,12 +408,24 @@ def version_picker(label: str, options: list[tuple[str, str, str, bool]], *, rem
             f'<span class="versions-change">Change</span></summary><ul class="versions-list" role="list">{items}</ul></details>')
 
 
-def gita_versions(current: str, chapter: int | None, english: dict | None) -> tuple[str, list]:
+def gita_key(book: dict) -> str:
+    """'/gita/swarupananda/' -> 'swarupananda': one English Gītā in its address."""
+    return english_base(book).strip('/').split('/')[-1]
+
+
+def by_verse(book: dict) -> bool:
+    """An English Gītā whose source gives each verse its own translation, so
+    it is read under the verses like the Sanskrit commentaries."""
+    return bool(book.get('verses'))
+
+
+def gita_versions(current: str, chapter: int | None, english: list[dict]) -> tuple[str, list]:
     """Every way to read the Gītā, pointing at the same chapter where there is one."""
     at = lambda base: f'{base}{chapter}/' if chapter else base
     opts = [('Sanskrit verses only', 'Devanagari and IAST', at('/gita/'), current == '')]
-    if english:
-        opts.append((english['translator'], 'English translation and commentary', at(english['base']), current == 'swarupananda'))
+    for book in english:
+        opts.append((book.get('version') or book['translator'], book.get('version_detail') or 'English translation and commentary',
+                     at(english_base(book)), current == gita_key(book)))
     for key, _, name, work in GITA_COMMENTARIES:
         opts.append((name, f'Sanskrit commentary · {work}', at(f'/gita/{key}/'), current == key))
     if not chapter:
@@ -549,13 +561,19 @@ def begin_block(first: str, book_id: str) -> str:
             f'<p class="continue-note center" data-continue-book="{e(book_id)}" hidden></p>')
 
 
-def render_gita_index(meta: dict[int, dict], verses: list[dict], gita: dict, english: dict | None = None) -> str:
+def render_gita_index(meta: dict[int, dict], verses: list[dict], gita: dict, english: list[dict] = ()) -> str:
     items = ''.join(
         f'<li><a href="/gita/{n}/" data-gita-chapter="{n}"><span class="num" lang="sa" aria-hidden="true">{deva_num(n)}</span>'
         f'<span class="name" lang="sa-Latn"><span class="visually-hidden">Chapter {n}: </span>{e(title_case(to_iast(meta[n]["sanskrit"])))}</span>'
         f'<span class="gloss">{e(meta[n]["english"])} · {gita["verse_counts"][n-1]} verses</span></a></li>'
         for n in range(1, 19))
     _, opts = gita_versions('', None, english)
+    chapterwise = ' and '.join(b['translator'] for b in english if not by_verse(b))
+    versewise = ' and '.join(b['translator'] for b in english if by_verse(b))
+    if versewise and chapterwise:
+        how = f' In English, {versewise} is read under each verse; {chapterwise} follows the Gītā chapter by chapter.'
+    else:
+        how = ' The English translation follows the Gītā chapter by chapter, not verse by verse.' if chapterwise else ''
     ways = ''.join(
         f'<li><a href="{e(href)}" data-version-choice><span class="version-name">{e(name)}</span><small>{e(detail)}</small></a></li>'
         for name, detail, href, _ in opts)
@@ -565,7 +583,7 @@ def render_gita_index(meta: dict[int, dict], verses: list[dict], gita: dict, eng
 {begin_block('/gita/1/', 'gita')}
 <h2 class="contents-title smallcaps">Chapters</h2><ol class="chapter-list">{items}</ol>
 <h2 class="contents-title smallcaps" id="ways">Ways to read</h2>
-<p class="note contents-note">Choose once; every chapter opens that way until you choose again. Commentaries sit under the verse their source gives them to. The English translation follows the Gītā chapter by chapter, not verse by verse.</p>
+<p class="note contents-note">Choose once; every chapter opens that way until you choose again. Commentaries sit under the verse their source gives them to.{e(how)}</p>
 <ul class="versions-list versions-open" role="list">{ways}</ul>
 <div class="provenance"><p>All {len(verses)} verse records and the Sanskrit commentaries from the <em>gita/gita</em> digital transcription. {e(gita['disclaimer'])} {e(gita['commentary_note'])}</p>
 <p><a href="/sources/#gita">Edition and licence</a> · <a href="/downloads/gita-verses.json" download>Download the Sanskrit verses</a></p><p class="offline-note" data-offline-note hidden></p></div></div>'''
@@ -574,7 +592,7 @@ def render_gita_index(meta: dict[int, dict], verses: list[dict], gita: dict, eng
                     structured=book_ld('Bhagavad Gītā', '/gita/', 'sa', desc, license_url=gita['license_url'], alt=['श्रीमद्भगवद्गीता', everyday_name('gita'), *NAMES['gita'].get('also', [])]))
 
 
-def render_gita_explanation_index(key: str, name: str, work: str, meta: dict[int, dict], english: dict | None) -> str:
+def render_gita_explanation_index(key: str, name: str, work: str, meta: dict[int, dict], english: list[dict]) -> str:
     """The landing page of one way of reading the Gītā (also the offline book's base)."""
     base = f'/gita/{key}/'
     items = ''.join(
@@ -649,10 +667,13 @@ def commentary_html(text: str) -> str:
 
 
 def render_gita_chapter(chapter: int, entries: list[dict], meta: dict[int, dict], *,
-                        explanation: tuple[str, str, dict] | None = None, english: dict | None = None) -> str:
-    """A Gītā chapter: the verses, and under each, the chosen commentary if any."""
+                        explanation: tuple[str, str, dict] | None = None, english: list[dict] = (),
+                        translation: tuple[dict, dict] | None = None) -> str:
+    """A Gītā chapter: the verses, and under each, the chosen commentary, or
+    the chosen English (translation = its book and its page), if any."""
     item = meta[chapter]
-    key = explanation[0] if explanation else ''
+    key = explanation[0] if explanation else gita_key(translation[0]) if translation else ''
+    under = verse_english(*translation) if translation else {}
     base = f'/gita/{key}/' if key else '/gita/'
     verse_html = []
     for v in entries:
@@ -662,24 +683,179 @@ def render_gita_chapter(chapter: int, entries: list[dict], meta: dict[int, dict]
             text = explanation[2].get((chapter, v['verse']))
             note = (f'<div class="commentary" lang="sa">{commentary_html(text)}</div>' if text
                     else '<p class="commentary commentary-none">No comment on this verse in the source.</p>')
+        elif translation:
+            note = under[v['verse']]
         # The number opens the verse and is its door to the other explanations;
         # the first verse carries a one-line hint until the reader has used it.
         hint = '<p class="verse-hint" data-verse-hint hidden>Tap a verse number to read it with other explanations</p>' if not verse_html else ''
         verse_html.append(f'''<article class="verse" id="v{v['verse']}"><a class="verse-number" href="#v{v['verse']}" lang="sa" aria-label="Verse {e(ref)}: other explanations" data-ref="{e(ref)}">{deva_num(chapter)}·{deva_num(v['verse'])}</a>{hint}<p class="verse-devanagari" lang="sa">{e(verse_lines(v['text']))}</p><p class="verse-iast" lang="sa-Latn" data-iast>{e(to_iast(verse_lines(v['text'])))}</p>{note}</article>''')
     label, opts = gita_versions(key, chapter, english)
-    options = reader_controls(False, iast=True, leaf=True, chapters=True, links=book_links(base, 'All chapters', 'gita', download=False))
-    who = f'<p class="quiet">with the commentary of {e(explanation[1])}</p>' if explanation else ''
-    body=f'''<div class="page" data-reading-page data-book-id="gita" data-part="{chapter}" data-part-total="{len(meta)}" data-reading-base="{base}">
+    options = reader_controls(False, iast=True, leaf=True, chapters=True, links=book_links(base, 'All chapters', translation[0]['slug'] if translation else 'gita', download=bool(translation)))
+    who = f'<p class="quiet">with the commentary of {e(explanation[1])}</p>' if explanation else f'<p class="quiet">{e(translation[0]["byline"])}</p>' if translation else ''
+    compare = [[gita_key(b), b['version'], b['version_detail']] for b in english if by_verse(b)] + [[k, n, w] for k, _, n, w in GITA_COMMENTARIES]
+    chapterwise = next((english_base(b) + str(chapter) + '/' for b in english if not by_verse(b)), '')
+    edition = translation[0]['slug'] if translation else 'gita'
+    body=f'''<div class="page" data-reading-page data-book-id="{e(edition)}" data-part="{chapter}" data-part-total="{len(meta)}" data-reading-base="{base}">
 <header class="chapter-head"><p class="chapter-numeral" lang="sa" aria-hidden="true">{deva_num(chapter)}</p><h1 lang="sa-Latn"><span class="visually-hidden">Chapter {chapter}: </span>{e(title_case(to_iast(item['sanskrit'])))}</h1><p class="deva-sub" lang="sa">{e(item['sanskrit'])}</p><p class="gloss">{e(item['english'])}</p>{who}
 {version_picker(label, opts, remember=True)}</header>
-{ORNAMENT}<div class="verses" data-reader-text data-leaf-book data-chapter="{chapter}" data-compare="{e(json.dumps([[k, n, w] for k, _, n, w in GITA_COMMENTARIES], ensure_ascii=False))}" data-compare-english="{e(english_base(english) + str(chapter) + '/' if english else '')}">{''.join(verse_html)}</div>
+{ORNAMENT}<div class="verses" data-reader-text data-leaf-book data-chapter="{chapter}" data-compare="{e(json.dumps(compare, ensure_ascii=False))}" data-compare-english="{e(chapterwise)}">{under.get(0, '')}{''.join(verse_html)}</div>
 <nav class="leaf-bar" data-leaf-bar aria-label="Turn the leaf" hidden><button type="button" data-leaf-step="-1">← Previous</button><span class="leaf-count" data-leaf-count role="status" aria-live="polite"></span><button type="button" data-leaf-step="1">Next →</button><button type="button" data-leaf-exit>Whole chapter</button></nav>
 {pager(base, chapter, 18, 'Chapter', last_label='All chapters')}
-<p class="end-note">Devanagari from a named digital transcription. The IAST line is a machine transliteration of the same Devanagari, not a separate edition. <a href="/sources/#gita">Edition</a></p></div>'''
+<p class="end-note">Devanagari from a named digital transcription. The IAST line is a machine transliteration of the same Devanagari, not a separate edition. {e(translation[0]['page_note']) + ' ' if translation else ''}<a href="/sources/#{e(edition)}">Edition</a></p></div>'''
+    if translation:
+        return document(f'Chapter {chapter}: {item["english"]} · {translation[0]["version"]}',
+                        f'Bhagavad Gītā Chapter {chapter}: each Sanskrit verse with its English by {translation[0]["translator"]}.',
+                        body, f'{base}{chapter}/', crumb=('Bhagavad Gītā', '/gita/'), options=options,
+                        offline_book=(base, 18), offline_chapter=chapter)
     title = f'Chapter {chapter}: {item["english"]}' + (f' · {explanation[1]}' if explanation else '')
     desc = f'Bhagavad Gītā Chapter {chapter}, Sanskrit verses' + (f' with the commentary of {explanation[1]}.' if explanation else ' from a documented digital edition.')
     return document(title, desc, body, f'{base}{chapter}/', crumb=('Bhagavad Gītā', '/gita/'), options=options,
                     offline_book=(base, 18), offline_chapter=chapter)
+
+
+FOOTNOTE = re.compile(r'\[\^([^\]\s]+)\]')
+NOTE_START = re.compile(r'^\[\^([^\]\s]+)\]:')
+INLINE_NOTE = re.compile(r'footnote\{([^}]*)\}')
+LOST_LINK = re.compile(r'\((?:\.\./)+[^\s()]*/(?=[^\s()/]*\))')
+
+
+def verse_english(book: dict, page: dict) -> dict[int, str]:
+    """The English of one Gītā chapter, by verse (0: what stands before the
+    first verse). Every source line is there once, unchanged; the translator's
+    footnotes are shown after the verse's text, and their marks as numbers.
+    A verse the source has no block for says why, in the site's words."""
+    chapter = page['chapter']
+    spec = book['verses']
+    together: dict[int, list[int]] = {}
+    for ref, home in spec.get('with', {}).items():
+        c, v = map(int, ref.split('.'))
+        if c == chapter:
+            together.setdefault(int(home.split('.')[1]), []).append(v)
+    said = {int(r.split('.')[1]): t for r, t in spec.get('missing', {}).items() if int(r.split('.')[0]) == chapter}
+    out: dict[int, str] = {}
+    ids: set[str] = set()
+
+    def shown(line: str) -> tuple[str, str]:
+        t = md_inline(e(line))
+        note = ''
+
+        def mark(m: re.Match, sep: str) -> str:
+            label = m.group(1)
+            short = label.rsplit('_', 1)[-1]
+            return (f'{MD_MARK.format("[^" + label[:len(label) - len(short)])}{short}{MD_MARK.format("]" + sep)}')
+        if m := NOTE_START.match(t):
+            note = m.group(1)
+            head = f'<sup>{mark(m, ":")}</sup>'
+            rest = t[m.end():]
+        else:
+            head, rest = '', t
+        rest = FOOTNOTE.sub(lambda m: f'<sup class="fn"><a href="#n-{m.group(1)}">{mark(m, "")}</a></sup>', rest)
+        rest = INLINE_NOTE.sub(lambda m: f'{MD_MARK.format("footnote{")}<small class="fn-in">{m.group(1)}</small>{MD_MARK.format("}")}', rest)
+        rest = LOST_LINK.sub(lambda m: '(' + MD_MARK.format(m.group(0)[1:]), rest)
+        return head + rest, note
+
+    rows: dict[int, list] = {}
+    for n, line in page['lines']:
+        rows.setdefault(page['meta'][n]['verse'], []).append((n, line, page['meta'][n]))
+    for verse, lines in rows.items():
+        wrap, text, notes, para = [], [], [], []
+        into = text
+
+        def flush() -> None:
+            if para:
+                into.append(''.join(para)); para.clear()
+        for n, line, m in lines:
+            if m['kind'] != 'body' or not line.strip():
+                flush(); into = text
+                wrap.append(f'<span id="l{n}">{e(line)}</span>')
+                continue
+            html_line, note = shown(line)
+            if note:
+                flush(); into = notes
+                anchor = '' if note in ids else f' id="n-{e(note)}"'
+                ids.add(note)
+                para.append(f'\0{anchor}\0')
+            para.append(f'<span id="l{n}">{html_line}</span>')
+        flush()
+
+        def note_html(x: str) -> str:
+            _, anchor, rest = x.split('\0', 2)
+            return f'<p class="fnote"{anchor}>{rest}</p>'
+        lead = spec.get('lead', {}).get(f'{chapter}.{verse}', 1) if verse else 0
+        paras = ''.join(f'<p class="tr">{x}</p>' if i < lead else f'<p>{x}</p>' for i, x in enumerate(text))
+        group = sorted([verse] + together.get(verse, []))
+        cap = f'<p class="vcap">Verses {chapter}.{group[0]}–{group[-1]}, translated together</p>' if len(group) > 1 else ''
+        cls = 'commentary commentary-en' + ('' if verse else ' chapter-lead')
+        out[verse] = (f'<div class="{cls}" lang="en"><span class="g" aria-hidden="true">{"".join(wrap)}</span>{cap}{paras}'
+                      + (f'<div class="fnotes">{"".join(note_html(x) for x in notes)}</div>' if notes else '') + '</div>')
+    # An anchor only where its note is on the page.
+    out = {v: re.sub(r'<a href="#n-([^"]+)">(.*?)</a>', lambda m: m.group(0) if m.group(1) in ids else m.group(2), t) for v, t in out.items()}
+    for home, verses in together.items():
+        for v in verses:
+            out[v] = (f'<p class="commentary commentary-none" lang="en">Translated together with verse '
+                      f'<a href="#v{home}">{chapter}.{home}</a>.</p>')
+    for v, words in said.items():
+        out[v] = f'<p class="commentary commentary-none" lang="en">{e(words)}</p>'
+    return out
+
+
+def gita_english_pages(book: dict, texts: list[tuple[str, str]], counts: list[int]) -> tuple[str, list[dict]]:
+    """An English Gītā with one source file per verse, as 18 chapter pages.
+    Fails closed: every verse must have its own text, or be named in the
+    manifest as translated with another verse or missing."""
+    spec = book['verses']
+    root = book['extract']['root']
+    chapters: dict[int, list[dict]] = {n: [] for n in range(1, 19)}
+    have: set[tuple[int, int]] = set()
+    for path, text in texts:
+        rel = path[len(root):].strip('/').split('/')
+        chapter = int(rel[0][:2]) if len(rel) == 2 else 1  # the file above the chapters: the introduction
+        name = rel[-1]
+        verse = 0 if name == '_index.md' else int(name[:2])
+        rows = vishvasa.take(text, book['extract'], path)
+        if not any(r['kind'] == 'body' and r['text'].strip() for r in rows):
+            raise ValueError(f'{path}: nothing of this translation')
+        if verse:
+            if (chapter, verse) in have:
+                raise ValueError(f'{path}: verse given twice')
+            have.add((chapter, verse))
+        chapters[chapter] += [{'text': r['text'], 'kind': r['kind'], 'verse': verse} for r in rows]
+    named = {tuple(map(int, ref.split('.'))) for ref in [*spec.get('with', {}), *spec.get('missing', {})]}
+    if have & named or have | named != {(c, v) for c, n in enumerate(counts, 1) for v in range(1, n + 1)}:
+        raise ValueError(f"{book['slug']}: verses without a translation differ from the manifest: "
+                         f"{sorted((have & named) | (have | named) ^ {(c, v) for c, n in enumerate(counts, 1) for v in range(1, n + 1)})[:5]}")
+    pages, no = [], 0
+    for chapter, rows in chapters.items():
+        first = no + 1
+        meta = {}
+        for r in rows:
+            no += 1
+            meta[no] = r
+        pages.append({'chapter': chapter, 'title': f'Chapter {chapter}', 'first_line': first, 'last_line': no,
+                      'lines': [(n, r['text']) for n, r in meta.items()], 'meta': meta,
+                      'hidden': {n for n, r in meta.items() if r['kind'] != 'body'}})
+    return ''.join(l for p in pages for _, l in p['lines']), pages
+
+
+def render_gita_english_index(book: dict, meta: dict[int, dict], english: list[dict]) -> str:
+    """The landing page of a verse-by-verse English Gītā."""
+    base = english_base(book)
+    items = ''.join(
+        f'<li><a href="{base}{n}/"><span class="num" lang="sa" aria-hidden="true">{deva_num(n)}</span>'
+        f'<span class="name" lang="sa-Latn"><span class="visually-hidden">Chapter {n}: </span>{e(title_case(to_iast(meta[n]["sanskrit"])))}</span>'
+        f'<span class="gloss">{e(meta[n]["english"])}</span></a></li>' for n in range(1, 19))
+    label, opts = gita_versions(gita_key(book), None, english)
+    body = f'''<div class="page"><header class="cover"><p class="deva-title" lang="sa">श्रीमद्भगवद्गीता</p><h1 lang="sa-Latn">Bhagavad Gītā</h1>
+<p class="byline">{e(book['byline'])}</p><p class="note">{e(book['description'])}</p></header>
+<div class="center">{version_picker(label, opts, remember=True)}</div>
+{begin_block(base + '1/', book['slug'])}
+<h2 class="contents-title smallcaps">Chapters</h2><ol class="chapter-list">{items}</ol>
+<div class="provenance"><p>{e(book['edition'])} {e(book['page_note'])}</p>
+<p><a href="/sources/#{e(book['slug'])}">Edition notes</a> · <a href="/downloads/{e(book['slug'])}.txt" download>Download the text as taken</a></p><p class="offline-note" data-offline-note hidden></p></div></div>'''
+    desc = f"The Bhagavad Gītā in English, translated by {book['translator']}: every verse in Sanskrit with its translation and Śaṅkara’s commentary."
+    return document(f"Bhagavad Gītā · {book['version']}", desc, body, base, og_type='book', offline_book=(base, 18),
+                    crumb=('Bhagavad Gītā', '/gita/'),
+                    structured=book_ld(book['title'], base, 'en', desc, translator=book['translator']))
 
 
 def reading_paragraphs(page: dict, lang: str = 'en', poetic: bool = False) -> str:
@@ -1108,7 +1284,7 @@ def english_segments(book: dict, text: str) -> list[dict]:
     return segment_gretil(text)
 
 
-def related_edition(book: dict, companions: dict[str,str], english: dict | None = None) -> str:
+def related_edition(book: dict, companions: dict[str,str], english: list[dict] = ()) -> str:
     """Other ways to read the same work, as one quiet picker. Nothing is
     aligned or merged: each choice opens its own edition."""
     slug=book['slug']
@@ -1134,7 +1310,7 @@ def render_english_index(book: dict, pages: list[dict], sections: dict[str,str] 
                     + '. These are Paramananda’s own English passages, in their original order, not synchronised with a Sanskrit edition.</p>')
     picker=''
     if book.get('work_id')=='gita':
-        label, opts = gita_versions('swarupananda', None, book)
+        label, opts = gita_versions(gita_key(book), None, GITA_ENGLISH)
         picker=f'<div class="center">{version_picker(label, opts, remember=True)}</div>'
     elif book.get('work_id') in WORK_EN:
         label, opts = work_options(book['work_id'], book['slug'])
@@ -1195,7 +1371,7 @@ def render_english_part(book: dict, page: dict, index: int, total: int) -> str:
     body, options = render_reading_page(book, page, index, total, prefix=prefix, lang='en',
         prose_class='poetic-lines' if poetic else '', default_lines=poetic, slug_for_sources=book['slug'],
         label=f'<p class="quiet">{e(book["translator"])}</p>' + (
-            version_picker(*gita_versions('swarupananda', index, book), remember=True) if book.get('work_id')=='gita' else ''))
+            version_picker(*gita_versions(gita_key(book), index, GITA_ENGLISH), remember=True) if book.get('work_id')=='gita' else ''))
     unit_label = 'Chapter' if book.get('segments') == 'chapters' else 'Reading page'
     name = f"{book['title']} · {page['title']}" if book.get('segments') == 'blocks' and page.get('title') else f"{book['title']} · {unit_label} {index}"
     return document(name, f"Read {page.get('title') or unit_label.lower() + ' ' + str(index)} of {book['title']}, in the English of {book['translator']}.",body,f'{prefix}{index}/',
@@ -1246,6 +1422,8 @@ def english_search_rows(book: dict, pages: list[dict]) -> list[list]:
                 continue
             if WRAPPER_LINE.match(line) or re.search('[\u0900-\u097f]', line) or line_kind(line) == 'iast':
                 continue
+            if by_verse(book):  # footnote marks are not words of the text
+                line = LOST_LINK.sub('(', INLINE_NOTE.sub(r' [\1]', re.sub(r'\[\^[^\]\s]+\](?::(?= ))?', '', line)))
             text = re.sub(r'\\(?=[|\[\]*_#()\\])|\*+|^\s*>\s?', '', line).strip()
             if re.search('[A-Za-z]', text):
                 rows.append([n, i, text])
@@ -1977,6 +2155,10 @@ def build(source_dir: Path, out: Path, manifest: dict | None = None) -> dict:
                 validate_git_file(data, spec, name)
             parts.append(data)
             english_source_names.append(name)
+        if by_verse(book):
+            text, pages = gita_english_pages(book, [(spec['path'], data.decode('utf-8')) for spec, data in zip(book['files'], parts)], g['verse_counts'])
+            english[book['slug']] = {'text': text, 'raw': text.encode('utf-8'), 'pages': pages}
+            continue
         if book.get('segments') == 'blocks':
             # Only the named translator's blocks (and the Sanskrit they
             # explain) are taken, line for line; nothing else is published.
@@ -2012,7 +2194,7 @@ def build(source_dir: Path, out: Path, manifest: dict | None = None) -> dict:
         shutil.copyfile(assets / file, out / 'assets' / file)
     write(out, 'manifest.webmanifest', web_manifest())
     write(out, 'sw.js', service_worker(assets))
-    gita_english = next((b for b in manifest['english'] if b.get('work_id') == 'gita'), None)
+    gita_english = GITA_ENGLISH
     write(out, 'gita/index.html', render_gita_index(chapters, verse_records, g, gita_english))
     grouped = defaultdict(list)
     for v in verse_records:
@@ -2040,9 +2222,11 @@ def build(source_dir: Path, out: Path, manifest: dict | None = None) -> dict:
     for book in manifest['english']:
         pages=english_pages[book['slug']]
         prefix=english_base(book).strip('/')
-        write(out, f"{prefix}/index.html", render_english_index(book, pages, pg_sections))
+        verse_by_verse=by_verse(book)
+        write(out, f"{prefix}/index.html", render_gita_english_index(book, chapters, gita_english) if verse_by_verse else render_english_index(book, pages, pg_sections))
         for i,page in enumerate(pages,1):
-            write(out, f"{prefix}/{i}/index.html", render_english_part(book,page,i,len(pages)))
+            write(out, f"{prefix}/{i}/index.html", render_gita_chapter(i, grouped[i], chapters, english=gita_english, translation=(book, page)) if verse_by_verse
+                  else render_english_part(book,page,i,len(pages)))
         write(out, f"downloads/{book['slug']}.txt", english[book['slug']]['raw'])
         english_records.append({'slug':book['slug'],'base':english_base(book),'pages':len(pages),'lines':pages[-1]['last_line'],
             'sha256':hashlib.sha256(english[book['slug']]['raw']).hexdigest(),
@@ -2102,7 +2286,7 @@ def build(source_dir: Path, out: Path, manifest: dict | None = None) -> dict:
         is_gita = book.get('work_id') == 'gita'
         work = book.get('work_id')
         group = 'gita' if is_gita else (gretil_group(WORKS[work][0]) if work in WORKS else book.get('shelf') or (WORK_EN[work][0]['shelf'] if work in WORK_EN else 'upanishad'))
-        title = f"Bhagavad Gītā · {book['translator']}" if is_gita else (f"{work_title(work)} · {book['translator']}" if work in WORK_EN else book['title'])
+        title = f"Bhagavad Gītā · {book.get('version') or book['translator']}" if is_gita else (f"{work_title(work)} · {book['translator']}" if work in WORK_EN else book['title'])
         offline_books.append({'title': title, 'base': english_base(book), 'total': len(english_pages[book['slug']]),
                               'group': group, 'lang': 'en', 'chapter_bytes': [],
                               'sources': [{'url': f"/downloads/{book['slug']}.txt", 'label': 'text file', 'bytes': len(english[book['slug']]['raw'])}]})

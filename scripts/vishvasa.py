@@ -17,6 +17,8 @@ import re
 OPEN = re.compile(r'^\s*<details\b[^>]*>\s*(?:<summary>(.*?)</summary>)?\s*$')
 SUMMARY = re.compile(r'^\s*<summary>(.*?)</summary>\s*$')
 CLOSE = re.compile(r'^\s*</details>\s*$')
+MIDLINE = re.compile(r'(?:<details\b[^>]*>\s*<summary>(.*?)</summary>|</details>)\s*$')
+MARKUP = re.compile(r'</?details\b')
 DEVANAGARI = re.compile(r'[ऀ-ॿ]')
 TITLE = re.compile(r'^title\s*=\s*"(.*)"\s*$')
 # vishvAsa opens each verse with its own (unpublished) block named
@@ -93,6 +95,20 @@ def take(text: str, spec: dict, name: str) -> list[dict]:
                 out.append({'text': line, 'kind': 'close', 'label': label, 'block': bid})
                 if bid in start_of and drop and any(p.search(r['text']) for r in out[start_of[bid]:] for p in drop):
                     del out[start_of[bid]:]
+            i += 1
+            continue
+        if (m := MIDLINE.search(line)) and not any(x[1] for x in stack) and not spec.get('loose') and len(MARKUP.findall(line)) == 1:
+            # A block opened or closed at the end of a text line, where
+            # nothing is being taken. Only the nesting has to be followed.
+            if m.group(1) is None:
+                if not stack:
+                    raise ValueError(f'{name}:{i + 1}: </details> without an opening')
+                stack.pop()
+            elif any(p.search(m.group(1).strip()) for p in keep):
+                raise ValueError(f'{name}:{i + 1}: a kept block opens inside a text line')
+            else:
+                block_id += 1
+                stack.append((m.group(1).strip(), False, block_id))
             i += 1
             continue
         if '<details' in line or '</details' in line:

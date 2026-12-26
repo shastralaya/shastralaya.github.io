@@ -331,6 +331,20 @@ h1,h2{overflow-wrap:break-word}
 /* A commentary under its verse. */
 .commentary{text-align:left;margin:1.1rem 0 0;padding-top:1rem;border-top:1px solid var(--rule);font-size:calc(var(--reading-size)*.86);line-height:1.85}
 .commentary p{margin:0 0 .8rem}
+/* An English translation under its verse: the verse itself first, then the
+   commentary, then the translator's own footnotes. */
+.commentary-en{font-size:calc(var(--reading-size)*.95);line-height:1.75}
+.commentary-en .g{display:none}
+.commentary-en .tr{font-size:1.12em;line-height:1.65;margin-bottom:1.1rem}
+.commentary-en sup{font-size:.7em;line-height:0;color:var(--red)}
+.commentary-en sup a{color:inherit;padding:.4em .25em}
+.commentary-en .fnotes{margin-top:1rem;font-size:.88em;line-height:1.6;color:var(--quiet)}
+.commentary-en .fnote{margin:0 0 .4rem;scroll-margin-top:5rem}
+.fn-in{font-size:.85em;color:var(--quiet)}
+.fn-in::before{content:" ["}
+.fn-in::after{content:"]"}
+.chapter-lead{margin:0 0 2.5rem;padding:0;border:0}
+.leaf-mode .chapter-lead{display:none}
 .commentary-none{color:var(--quiet);font-family:var(--text);font-style:italic;font-size:1rem}
 .verse-number{cursor:pointer}
 

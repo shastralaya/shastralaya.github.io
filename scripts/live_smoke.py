@@ -15,6 +15,7 @@ EXPECTED={
     '/gita/2/': ('<main id="main">','id="v47"','Bhagavad Gītā'),
     '/works/mukundamala/1/': ('<main id="main">','data-source-lines','Mukundamālā'),
     '/gita/swarupananda/2/': ('<main id="main">','reader-paper','Swami Swarupananda'),
+    '/gita/mahadeva-sastri/2/': ('<main id="main">','id="v47"','commentary-en'),
     '/gita/shankara/2/': ('<main id="main">','class="commentary"','data-compare'),
     '/search/': ('<main id="main">','data-verse-search','data-search-scope'),
     '/bookmarks/': ('<main id="main">','data-bookmarks-page','noindex'),

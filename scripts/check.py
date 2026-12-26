@@ -96,7 +96,7 @@ def check(out: Path) -> dict:
     if len(data)!=701 or sorted(set(row['chapter'] for row in data))!=list(range(1,19)):
         raise ValueError('Search index incomplete')
     for n in range(1,19):
-      for base in ['gita/']+[x['base'].lstrip('/') for x in explanations]:
+      for base in ['gita/']+[x['base'].lstrip('/') for x in explanations]+[b['base'].lstrip('/') for b in manifest['english'] if b.get('verses')]:
         page=(out/f'{base}{n}/index.html').read_text(encoding='utf-8')
         matches=re.findall(r'<article class="verse" id="v(\d+)">',page)
         actual=[str(v['verse']) for v in data if v['chapter']==n]

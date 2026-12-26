@@ -40,7 +40,7 @@ class PipelineTests(unittest.TestCase):
             if b.get('segments')=='blocks':
                 # Only named blocks are taken; each version belongs to a work.
                 self.assertTrue(b['extract']['keep'] and b['extract']['root'])
-                self.assertTrue(b['work_id'] in gretil_slugs or b.get('shelf') or any(x.get('shelf') for x in self.manifest['english'] if x.get('work_id')==b['work_id']))
+                self.assertTrue(b['work_id']=='gita' or b['work_id'] in gretil_slugs or b.get('shelf') or any(x.get('shelf') for x in self.manifest['english'] if x.get('work_id')==b['work_id']))
                 self.assertEqual(b['license'],'Public domain')
                 self.assertTrue(all(f['path'].startswith(b['extract']['root']+'/') for f in b['files']))
         for b in self.manifest['english']:
@@ -242,6 +242,35 @@ class PipelineTests(unittest.TestCase):
         self.assertIn('number>total',js)
         self.assertIn('location.assign(`${base}${number}/`)',js)
 
+    def test_verse_by_verse_gita_accounts_for_every_verse(self):
+        book=next(b for b in self.manifest['english'] if b.get('verses'))
+        counts=self.manifest['sanskrit'][0]['verse_counts']
+        root=book['extract']['root']
+        block='<details><summary>Mahadeva Sastri</summary>\n\n{}\n</details>\n'
+        texts=[(f['path'],block.format('One footnote{two} three[^ms_1_1_1].\n\n[^ms_1_1_1]: Four.')) for f in book['files']]
+        text,pages=build.gita_english_pages(book,texts,counts)
+        self.assertEqual(len(pages),18)
+        self.assertEqual(text,''.join(t for _,t in texts))
+        shown=build.verse_english(book,pages[12])
+        self.assertEqual(set(shown),set(range(0,36)))
+        self.assertIn('not in the text',shown[1])
+        self.assertIn('<small class="fn-in">two</small>',shown[2])
+        self.assertIn('href="#n-ms_1_1_1"',shown[2])
+        rows=build.english_search_rows(book,pages)
+        self.assertEqual(rows[0][2],'One  [two] three.')
+        lost=[t for t in texts if not t[0].rsplit('/',1)[1].startswith('02_')]
+        self.assertLess(len(lost),len(texts))
+        with self.assertRaises(ValueError):build.gita_english_pages(book,lost,counts)
+        with self.assertRaises(ValueError):build.gita_english_pages(book,[(texts[0][0],'plain\n')]+texts[1:],counts)
+
+    def test_vishvasa_follows_tags_at_the_end_of_text_lines(self):
+        import vishvasa
+        text='<details><summary>Other</summary>\n\nwords</details>\nloose<details><summary>Other</summary>\n\nx\n</details>\n<details><summary>Kept</summary>\n\ntaken\n</details>\n'
+        rows=vishvasa.take(text,{'keep':['^Kept$']},'t')
+        self.assertEqual([r['text'] for r in rows if r['kind']=='body'],['\n','taken\n'])
+        with self.assertRaises(ValueError):vishvasa.take('<details><summary>Kept</summary>\nwords</details>\n',{'keep':['^Kept$']},'t')
+        with self.assertRaises(ValueError):vishvasa.take('words<details><summary>Kept</summary>\nx\n</details>\n',{'keep':['^Kept$']},'t')
+
     def test_full_offline_build_has_no_portfolio_and_all_verses(self):
         with tempfile.TemporaryDirectory() as d:
             folder=Path(d);inputs=folder/'sources';inputs.mkdir();out=folder/'site'
@@ -259,6 +288,14 @@ class PipelineTests(unittest.TestCase):
             (inputs/'gita-chapters.json').write_text(json.dumps(chapters,ensure_ascii=False),encoding='utf-8')
             fake_manifest=copy.deepcopy(self.manifest)
             for b in fake_manifest['english']:
+                if b.get('verses'):
+                    # One synthetic file per verse, each with a footnote and a block that must never be published.
+                    for i,spec in enumerate(b['files'],1):
+                        raw=('+++\ntitle = "test"\n+++\n\n<details><summary>Mahadeva Sastri</summary>\n\nVerse english '+str(i)+'.\n\nComment[^ms_9_9_1] text.\n\n[^ms_9_9_1]: A note.\n</details>\n\n'
+                             '<details><summary>Govindacharya</summary>\n\nMACHINE TRANSLATION, NEVER PUBLISHED\n</details>\n').encode('utf-8')
+                        spec.update(bytes=len(raw),git_blob_sha1=fetch.git_blob_sha1(raw))
+                        (inputs/f"en-{b['slug']}-{i}.txt").write_bytes(raw)
+                    continue
                 if b.get('segments')=='blocks':
                     # Synthetic vishvAsa file: one kept block, one block that must never be published.
                     label=re.sub(r'\\(.)',r'\1',b['extract']['keep'][-1].strip('^$'))
@@ -343,6 +380,18 @@ class PipelineTests(unittest.TestCase):
             self.assertIn('Test Way 18',chapter)
             index=(out/'gita/index.html').read_text(encoding='utf-8')
             self.assertIn('/gita/swarupananda/',index)
+            # A second English Gītā, read under each verse; the first still leads.
+            self.assertLess(index.index('href="/gita/swarupananda/"'),index.index('href="/gita/mahadeva-sastri/"'))
+            second=(out/'gita/mahadeva-sastri/2/index.html').read_text(encoding='utf-8')
+            self.assertIn('data-book-id="gita-mahadeva-sastri"',second)
+            self.assertIn('Verses 2.42–44, translated together',second)
+            self.assertIn('Translated together with verse <a href="#v42">2.42</a>',second)
+            self.assertEqual(second.count('class="commentary commentary-en"'),70)
+            for page in ('gita/2','gita/shankara/2','gita/mahadeva-sastri/2'):
+                text=(out/page/'index.html').read_text(encoding='utf-8')
+                self.assertIn('[[&quot;mahadeva-sastri&quot;',text)
+                self.assertIn('data-compare-english="/gita/swarupananda/2/"',text)
+            self.assertIn('/gita/mahadeva-sastri/',packs['works']['gita']['bases'])
             for key,*_ in build.GITA_COMMENTARIES:
                 self.assertIn(f'/gita/{key}/',index)
                 self.assertIn(f'कृत्रिमा टीका {key}',(out/f'gita/{key}/2/index.html').read_text(encoding='utf-8'))

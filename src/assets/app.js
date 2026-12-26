@@ -56,7 +56,7 @@
   const wordsOf=(p,from=null)=>{
     const copy=document.createElement('div');
     copy.append(from?from.cloneContents():p.cloneNode(true));
-    for(const mark of copy.querySelectorAll('.g,.ref,.pg,.mk'))mark.remove();
+    for(const mark of copy.querySelectorAll('.g,.ref,.pg,.mk,.fn'))mark.remove();
     const lang=p.closest('[lang]')?.getAttribute('lang')||'en';
     let words=copy.textContent.split('\n').map(line=>line.replace(/\s+/g,' ').trim())
       .filter(line=>/\p{L}/u.test(line)&&!/^\[page [^\]]*\]$/i.test(line)).join(lang==='en'?' ':'\n');
@@ -285,7 +285,7 @@
         // A Gītā verse is one place, whichever of its lines is at the top.
         const verse=p.closest('.verse');
         if(verse&&!p.closest('.commentary')){
-          if(verse.id==='v1')return null;
+          if(verse.id==='v1'&&!text.querySelector('.chapter-lead'))return null;
           return {id:verse.id,offset:0,words:wordsOf(verse.querySelector('.verse-devanagari'))};
         }
         if(!word&&index===first&&!leafMode())return null;
@@ -434,7 +434,7 @@
     const place=placeOf(book,number);
     const prefix=place?.base||(book==='gita'?'/gita/':location.pathname);
     const link=document.createElement('a');link.href=`${prefix}${number}/${place?.id?'#continue':''}`;
-    link.textContent=`or continue from ${book==='gita'?'chapter':'page'} ${number}`;
+    link.textContent=`or continue from ${prefix.startsWith('/gita/')?'chapter':'page'} ${number}`;
     node.append(link);node.hidden=false;
   }
   // Home: the frontispiece becomes the way back into the last book opened.
@@ -456,7 +456,7 @@
     const place=placeOf(best.id,best.number);
     front.href=`${place?.base||best.href}${best.number}/${place?.id?'#continue':''}`;
     const caption=front.querySelector('[data-frontispiece-caption]');
-    const verseNumber=best.id==='gita'?/^v(\d+)$/.exec(place?.id)?.[1]:'';
+    const verseNumber=best.href.startsWith('/gita/')?/^v(\d+)$/.exec(place?.id)?.[1]:'';
     const where=verseNumber?`${best.number}.${verseNumber}`:`${best.href.startsWith('/gita/')?'chapter':'page'} ${best.number}`;
     if(caption)caption.textContent=`Continue ${best.title}, ${where}`;
     // The words above the link are the ones it leads to.
@@ -1109,7 +1109,11 @@
       try{
         const doc=await loadPage(key);
         const found=doc.querySelector(`#v${CSS.escape(sheet.dataset.verse)} .commentary`);
-        body.replaceChildren(found?document.importNode(found,true):Object.assign(document.createElement('p'),{className:'note',textContent:'No comment on this verse in the source.'}));
+        const copy=found&&document.importNode(found,true);
+        // Addresses belong to the page the comment comes from.
+        for(const node of copy?[copy,...copy.querySelectorAll('[id]')]:[])node.removeAttribute('id');
+        for(const a of copy?copy.querySelectorAll('.fn a'):[])a.replaceWith(...a.childNodes);
+        body.replaceChildren(copy||Object.assign(document.createElement('p'),{className:'note',textContent:'No comment on this verse in the source.'}));
       }catch(_){body.textContent=navigator.onLine===false?'Not kept on this device yet. Keep this commentary on the Offline page to read it with no connection.':'Could not open this commentary just now.';}
     };
     const open=verse=>{
@@ -1343,12 +1347,14 @@
   if(worker&&loadQ()?.state==='running')worker.then(()=>runDownloads());
   // A book's own page: keep it, or search inside it, right under Begin
   // reading. The Gītā's Sanskrit commentaries have no search of their own.
+  // Its English versions have one.
+  const GITA_EN=['swarupananda','mahadeva-sastri'];
   const bookTools=(()=>{
     const base=document.body.dataset.offlineBase||'';
     const after=document.querySelector('[data-continue-book]');
     if(!after||!BOOK_RE.test(base))return null;
     const [,shelf,slug]=base.split('/');
-    const id=shelf==='texts'?`en-${slug}`:shelf==='works'?slug:!slug?'gita':slug==='swarupananda'?'en-gita-swarupananda':'';
+    const id=shelf==='texts'?`en-${slug}`:shelf==='works'?slug:!slug?'gita':GITA_EN.includes(slug)?`en-gita-${slug}`:'';
     const row=document.createElement('div');row.className='book-tools';
     if(worker)row.innerHTML='<button type="button" data-offline-this-book aria-pressed="false" title="Keep every page on this device" class="is-checking">Keep offline</button>';
     if(id){const a=document.createElement('a');a.href=`/search/?book=${id}`;a.textContent='Search this book';row.append(a);}
